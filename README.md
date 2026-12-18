@@ -1,6 +1,7 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/banner.png" alt="PolishUp" width="680"></h1>
 
-<p align="center">Remove AI slop from your writing, designs and code.</p>
+<p align="center"><strong>Catch AI slop before you ship.</strong><br>
+Improve your writing, design and code.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/polishup-cli"><img alt="npm version" src="https://img.shields.io/npm/v/polishup-cli?label=npm"></a>
