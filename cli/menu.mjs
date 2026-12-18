@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
 import { AGENTS, getTarget, getManualTarget, inspect } from './installations.mjs';
 import { projectRootFor, hermesProfiles } from './hosts.mjs';
 import { BACK } from './prompts.mjs';

@@ -1,7 +1,7 @@
 {
   "name": "polishup-cli",
   "version": "0.3.0",
-  "description": "An AI agent skill for writing, design, code, and more. It combines task-specific research and practical guidance to create, refine, and review work while reducing generic AI output.",
+  "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity.",
   "author": "fachriaziz",
   "homepage": "https://github.com/fachriaziz/polishup#readme",
   "repository": {
@@ -30,6 +30,7 @@
     "node": ">=22"
   },
   "files": [
+    "assets/readme/",
     "skills/polishup/SKILL.md",
     "skills/polishup/LICENSE.txt",
     "skills/polishup/agents/",
@@ -45,6 +46,7 @@
     "cli/index.mjs",
     "cli/hosts.mjs",
     "cli/detection.mjs",
+    "cli/discovery.mjs",
     "cli/menu.mjs",
     "cli/prompts.mjs",
     "cli/plugins.mjs",

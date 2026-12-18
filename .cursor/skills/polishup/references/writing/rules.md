@@ -1,26 +1,39 @@
-# Writing Rules
+# Writing rules
 
-Apply to generated natural-language text, including explanations, UI copy, documents, code comments, and review comments. Use the [Writing index](index.md) when a decision needs deeper guidance.
+Apply to authored deliverables and prose reviews, including documents, interface text, translations and comments. Brief status and completion notes follow the shared rules, including both punctuation bans. Match reader, purpose, language, medium and voice.
 
-## Required rules
+## Required
 
-- Never generate an em dash (U+2014). Preserve it only within source material that must remain verbatim, including quotations, code, data, or other immutable content. Elsewhere use commas, periods, parentheses, or restructure the sentence. Check new text before delivery without normalizing protected source text.
-- Do not fabricate factual claims or evidence, including statistics, references, quotations, testimonials, or credentials. Use a verifiable basis and identify material verification gaps. A real citation must support the attached claim. Do not invent specificity, personal experience, opposing views, or consensus, or hide unsupported claims behind vague authority such as "experts say".
+- Never use em dashes (U+2014) or semicolons (U+003B) in authored or revised prose. This includes asides, lists, headings and creative work. Recast the clause, split independent thoughts, use parentheses for a short aside or turn a complex series into a list. Do not substitute a double hyphen, en dash or comma splice.
+- Preserve exact quotations, immutable strings, data and required syntax. Apply the rule to editable text inside code or markup. Review reports violations without modifying source. Avoid quoting a violation when a location suffices.
+- Preserve actors, negation, dates, units, numbers, scope, conditions, certainty and attribution. Keep a proposal distinct from a shipped feature. Never invent experience, opposing views, consensus, credentials, citations or examples presented as facts.
+- Check what each source actually supports, including implied benefits. State what remains unknown. Do not agree to please the reader or manufacture a debate around a settled fact.
 
-## Default writing style
+## Anti-slop defaults
 
-- For informational and action-oriented work, give the answer or action early. Use familiar words and established terms when equally precise; avoid invented technical labels or awkward synonyms. Make actors, actions, conditions, and consequences explicit where needed. Prefer digits for quantities that readers need to scan or compare, preserving exact values and project conventions.
-- Remove empty introductions, generic filler, repeated points, and padding. Avoid dramatic hooks, exaggerated stakes, stock metaphors, and inflated benefits. Replace hype and corporate abstractions with supported information. State uncertainty specifically instead of stacking vague hedges.
-- Explain the actual relationship or useful detail instead of repeating a fact as an insight. Do not append unsupported benefits or significance, such as "ensuring better outcomes". Add supported explanation, qualify the inference, or omit it; do not invent detail to make the sentence specific.
-- Use a measured, courteous tone for routine professional work. Avoid forced enthusiasm, familiarity, reassurance, and flattery. Do not agree with a factual claim just to please the reader or invent balance between unsupported positions. Match the requested genre and authorial character; preserve meaningful creative expression and necessary depth.
-- Use headings, lists, bold, emoji, and punctuation only when they help meaning or navigation. In routine informational writing, avoid stock "not X, but Y" reframing, self-answered questions, forced lists, and dramatic pauses. State the point directly; retain devices needed for an actual distinction or requested style.
-- Avoid sentence-by-sentence connectors, forced three-part slogans, repeated punchy fragments, and uniform paragraph templates. Preserve meaningful transitions, parallelism, and cadence; do not randomize rhythm or terminology.
-- Omit unrequested chat introductions, process narration, placeholder citations, and repetitive summaries from the delivered artifact. Retain necessary explanations and requested drafting notes.
+These patterns invite inspection. Keep a phrase or structure that expresses a real distinction, matches the intended voice or supports navigation. Mandatory rules above still apply.
 
-Preserve facts, qualifications, technical precision, and protected source text. Adapt defaults to language, genre, audience, and voice; the required rules retain their stated limits. Do not introduce mistakes, forced slang, or invented details to lower a detector score.
+| Watch for | Repair |
+| --- | --- |
+| “Great question”, “Absolutely”, “Here’s the revised version”, closing offers and process narration inside a deliverable | Deliver the artifact directly. Keep requested drafting notes separate |
+| “In today’s fast-paced world”, dramatic hooks, fake urgency and canned reassurance | Open with the answer, relevant event or action. Keep context that changes the decision |
+| “Unlock”, “elevate”, “seamless”, “game-changing” and corporate metaphors used as filler | Say who can do what and under which conditions. Keep literal uses such as unlocking an account |
+| “Experts say”, anonymous critics, unexplained consensus or several hedges in a row | Attribute the precise claim, specify uncertainty or omit it |
+| “Highlighting its importance”, “ensuring better outcomes” or a fact restated as an insight | Explain the supported mechanism, evidence or implication. Leave a useful fact alone when that is all the evidence supports |
+| Stock “not X but Y” pivots, self-answered questions and “the real problem” framing | State the point directly. Preserve a genuine correction or distinction |
+| Forced triads, repeated punchy fragments, slogan pairs and paragraphs built to the same template | Follow the argument. Preserve useful parallelism, deliberate rhythm and suspense |
+| “Furthermore” before every point, fake ranges between unrelated items and repeated mini-conclusions | Express the actual sequence, cause, contrast or dependency. Remove redundant transitions |
+| Invented technical labels, inflated verbs and rotating synonyms for one concept | Use the established term consistently. Keep distinct concepts distinct |
+| Excessive bold, emoji, title-like labels, numbered filler and one-item subsections | Use formatting to support retrieval and comparison. Prefer digits for quantities readers compare, respecting local conventions |
+| Placeholder citations, chat residue, leftover drafting instructions and generic closing summaries | Verify references and finish with a useful decision, implication or next step when needed |
+| Announcing the point, repeating the heading in the first sentence, or explaining the document instead of its subject | Start with the information the heading promises. Keep orientation that a reader needs to act |
+| “Some might argue”, invented objections, and dramatic verdicts about what everyone gets wrong | Address a real alternative with evidence or state the finding directly |
+| A polished account where decisions “were made” and no one owns the next step | Name the responsible party when known. Keep passive voice when the actor is unknown, protected or irrelevant |
+| Unsupported precision, a plausible citation attached to the wrong claim or an example presented as a customer story | Verify the exact passage, population and period. Label illustrative material and keep uncertainty local to the claim |
+| Forced slang, invented anecdotes, typos and random sentence variation to sound human | Preserve the author's perspective, level of formality and real detail. Stay courteous without flattery |
 
 ## Check the result
 
-Check clarity, useful detail, support for implied claims, information and voice preservation, useful formatting, and U+2014 outside protected text. Repair the affected passage without rewriting satisfactory text. Keep necessary depth; expand when needed for understanding.
+Compare the revision to its source. Keep reasoning, exceptions, technical precision and examples that teach a distinct case. Expand a missing step when brevity would leave the reader guessing. Scan final editable prose for both prohibited characters, including tables and labels. For longer artifacts, see the [optional text check](../tools.md#optional-text-check). Repair only affected passages.
 
-Evidence and examples: [Pew's 2026 language-pattern analysis](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) and [Paralect's practitioner examples](https://www.paralect.com/blog/signs-of-ai-slop-in-writing). Aggregate patterns and checklists do not establish individual authorship or universal language rules. The em dash prohibition is a project requirement; no frequency quotas or detector targets apply.
+Use [product copy](product-copy.md) for offers and feedback, [language and style](language-and-style.md) for sentence repairs or the [index](index.md) for other decisions. [Humanizer](https://github.com/blader/humanizer) and [Paralect](https://www.paralect.com/blog/signs-of-ai-slop-in-writing) provide editing examples. [Pew](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) describes aggregate patterns. The punctuation ban is PolishUp house style. No detector target or vocabulary quota applies.

@@ -8,5 +8,5 @@
   "homepage": "https://github.com/fachriaziz/polishup",
   "repository": "https://github.com/fachriaziz/polishup",
   "version": "0.3.0",
-  "description": "An AI agent skill for writing, design, code, and more. It combines task-specific research and practical guidance to create, refine, and review work while reducing generic AI output."
+  "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity."
 }

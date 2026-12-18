@@ -11,13 +11,13 @@ Inspect the affected component family, nearby uses, guidance, and implemented co
 - The version actually used. A design kit, documentation page, and implementation may differ.
 - Deliberate adaptations versus defects, drift, and migration differences.
 
-Preserve useful conventions and repair known barriers. A token names a shared design value; a component combines structure, behavior, and states; a pattern combines elements for a task. Check suitability and accessibility in use. These distinctions do not require a fixed project taxonomy.
+Preserve useful conventions and repair known barriers. A token names a shared design value. A component combines structure, behavior, and states. A pattern combines elements for a task. Check suitability and accessibility in use. These distinctions do not require a fixed project taxonomy.
 
 ## Choose components by task
 
 Before choosing a component, identify the user's decision, affected items, when the action takes effect, comparison needs, required information, recovery, and input methods.
 
-A visual match is insufficient if it changes single to multiple selection, commits unexpectedly, or cannot express a needed state. Inspect compositions too: a row containing a link and menu must distinguish their targets; making the entire card clickable does not resolve conflicting actions.
+A visual match is insufficient if it changes single to multiple selection, commits unexpectedly, or cannot express a needed state. Inspect compositions too: a row containing a link and menu must distinguish their targets. Making the entire card clickable does not resolve conflicting actions.
 
 Names vary between systems. Menus, pickers, tabs, and segmented choices can look similar while having different purposes and keyboard expectations. Use [Interaction Design](interaction-design.md#make-controls-recognizable) for detailed control selection.
 
@@ -32,7 +32,7 @@ Names vary between systems. Menus, pickers, tabs, and segmented choices can look
 | Recurring gap has coherent needs across uses | Consider a shared component or pattern | Account for compatibility and affected consumers |
 | Difference is temporary or migration-specific | Keep it explicit and bounded | Prevent accidental reuse as the new convention |
 
-Do not stretch a component through complex exceptions merely to claim reuse. A valid one-off need does not require several future consumers; recurring shapes do not necessarily share behavior.
+Do not stretch a component through complex exceptions merely to claim reuse. A valid one-off need does not require several future consumers. Recurring shapes do not necessarily share behavior.
 
 Share components when repeated needs, stable behavior, change cost, and maintenance justify it. Avoid fixed reuse counts, percentage-fit rules, or generalizing every duplicate.
 
@@ -49,29 +49,29 @@ For a new or materially adapted component, clarify in existing annotations or do
 
 States may coexist: selected content can remain focused or visible while loading. Cover plausible combinations and consequential transitions, not every mathematical combination.
 
-Smaller does not necessarily mean less important; disabled differs from read-only; loading is not merely a color. If a variant changes semantics or commitment, specify that difference. Removing a visible label affects discovery and accessible naming, even if an icon fits better.
+Smaller does not necessarily mean less important. Disabled differs from read-only. Loading is not merely a color. If a variant changes semantics or commitment, specify that difference. Removing a visible label affects discovery and accessible naming, even if an icon fits better.
 
 ## Maintain component consistency
 
 Compare the same role across screens: identification, action scope, state, feedback, and recovery should remain predictable. Compare different roles that look alike too: selecting, saving, navigating, and making a destructive commitment may need distinguishable treatment.
 
-Keep useful vocabulary and ordering. Consistency does not require identical coordinates or workflow steps. Adapt platform behavior where appropriate while retaining concepts and identity; a native-looking control should not contradict familiar native behavior.
+Keep useful vocabulary and ordering. Consistency does not require identical coordinates or workflow steps. Adapt platform behavior where appropriate while retaining concepts and identity. A native-looking control should not contradict familiar native behavior.
 
 Ask whether differences follow role, content, context, locale, platform, or intentional identity. Investigate unexplained differences before standardizing them.
 
 ## Coordinate themes and density
 
-Reuse supported themes and settings. Check real text, surface, border, icon, and state combinations; palette replacement or inversion does not establish contrast or hierarchy.
+Reuse supported themes and settings. Check real text, surface, border, icon, and state combinations. Palette replacement or inversion does not establish contrast or hierarchy.
 
 Compact density can support comparison, but must preserve readable content and usable targets. Responsive and multilingual variants should retain operations and meaning while adapting presentation. Use [Visual Design](visual-design.md) and [Responsive Design](responsive-design.md) for those decisions.
 
-Distinguish supported customization from unknown local overrides. A shared-role change may affect many screens; a local defect does not automatically justify changing the global default. Inspect relevant combinations of themes, states, content, and access settings rather than an exhaustive theoretical matrix.
+Distinguish supported customization from unknown local overrides. A shared-role change may affect many screens. A local defect does not automatically justify changing the global default. Inspect relevant combinations of themes, states, content, and access settings rather than an exhaustive theoretical matrix.
 
 ## Decide when to use tokens
 
 Tokens can coordinate recurring values, role-based themes, cross-tool exchange, and maintenance. Use existing tokens by intended role, not because today's color or size matches. Equal values can represent different roles and legitimately diverge later.
 
-[Atlassian's token guidance](https://atlassian.design/tokens/design-tokens/) demonstrates role-based selection; its names and hierarchy are organizational conventions.
+For example, a muted label and a disabled action might share a gray today. Keep the label legible when the disabled style changes. [Atlassian's token guidance](https://atlassian.design/foundations/tokens/design-tokens/) illustrates role-based selection. Its naming scheme is local to that system.
 
 Without tokens, use consistent project values or variables as needed. Add shared names when they resolve ambiguity or repeated work. Do not introduce a large palette, several alias layers, or a pipeline without a concrete need.
 
@@ -81,17 +81,17 @@ For exchange between tools, consult the [Design Tokens Community Group (DTCG) re
 
 Evaluate a system against tasks, platform, access needs, languages, identity, available implementation, and maintenance. A mature system offers defaults with potential adaptation and update costs.
 
-When guidance is missing, first inspect suitable platform controls and available project components. Select mature knowledge per aspect, such as a documented spacing scale, appropriate typography styles, semantic color relationships, and relevant interaction patterns. One system need not govern every aspect. Compare purpose, platform, font, density, states, enlargement, and localization; popularity or an attractive screenshot does not establish fit.
+When guidance is missing, first inspect suitable platform controls and available project components. Select mature knowledge per aspect, such as a documented spacing scale, appropriate typography styles, semantic color relationships, and relevant interaction patterns. One system need not govern every aspect. Compare purpose, platform, font, density, states, enlargement, and localization. Popularity or an attractive screenshot does not establish fit.
 
-Check related choices together: type with control height and padding; density with readability and target size; foreground colors with backgrounds; layout with input, reading direction, and platform behavior. Keep equivalent roles consistent within comparable contexts. Borrow principles and supported relationships without copying a source's whole identity, token names, or every house rule. Follow existing names and semantics when using an actual implementation rather than pretending renamed resources behave differently.
+Check related choices together: type with control height and padding, density with readability and target size, foreground colors with backgrounds, and layout with input, reading direction, and platform behavior. Keep equivalent roles consistent within comparable contexts. Borrow principles and supported relationships without copying a source's whole identity, token names, or every house rule. Follow existing names and semantics when using an actual implementation rather than pretending renamed resources behave differently.
 
 For a small project, establish only the needed spacing and type roles, semantic color pairs, control emphasis and states, and consistent borders, corner radii, and elevation. Use [Visual Design's spacing fallback](visual-design.md#choose-a-spacing-scale) only when no suitable convention exists. No token package, complete library, or named-system selection process is required. Inspect representative real content, a form/control, relevant failure or focus states, and a constrained layout before repeating the choices. Record consequential choices in existing project notes when useful.
 
-Keep source scope beside consequential examples: a calibrated font pair, native target size, or system-specific variant is not a universal standard. Use knowledge already available; consult further sources when an unresolved decision or version question warrants it. A narrow repair does not require a survey of design systems. Make a justified adaptation when needed without claiming it was prescribed or validated by a source.
+Keep source scope beside consequential examples: a calibrated font pair, native target size, or system-specific variant is not a universal standard. Use knowledge already available. Consult further sources when an unresolved decision or version question warrants it. A narrow repair does not require a survey of design systems. Make a justified adaptation when needed without claiming it was prescribed or validated by a source.
 
-A small site may need consistent controls; a growing product may justify shared components; a multi-product organization may need broader stewardship. A design kit and a code library are separate adoption decisions.
+A small site may need consistent controls. A growing product may justify shared components. A multi-product organization may need broader stewardship. A design kit and a code library are separate adoption decisions.
 
-Change established projects at a scope preserving usable consistency. Identify affected uses, incompatibilities, and transition needs when changing shared decisions. Do not silently mix incompatible versions or report planned migration as complete. A brief note can suffice; avoid governance and release machinery for a one-page task.
+Change established projects at a scope preserving usable consistency. Identify affected uses, incompatibilities, and transition needs when changing shared decisions. Do not silently mix incompatible versions or report planned migration as complete. A brief note can suffice. Avoid governance and release machinery for a one-page task.
 
 ## Check consistency across uses
 

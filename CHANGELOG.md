@@ -2,6 +2,27 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## Unreleased
+
+- Clarified mixed review and edit requests, static inspection limits, partial skill availability and focused routing. Aligned discovery prompts and checks across package formats.
+
+- Added an optional local text checker for punctuation, citation residue and simple named placeholder differences. It runs from the package CLI or a copied skill without extra dependencies.
+
+- Clarified anti-slop rules, house style and contextual decisions. Added targeted guidance for frontend behavior, documentation drift, chart accuracy, source verification and handoffs.
+
+- Expanded on-demand guidance for validation timing, recoverable feedback, accessible input, data selection, multilingual messages, performance diagnosis, safe retries and concurrent edits. Consolidated overlapping design review advice.
+
+- Separated visual defaults from interface behavior and code correctness from implementation choices. Updated discovery text and fixed two product-copy rows that rendered inside neighboring entries.
+
+- Added guidance for direct local fixes, justified scope expansion and avoiding unnecessary infrastructure. Expanded checks for generic prose, misleading dashboards, assistant controls and shortcut fixes. Kept Indonesian examples in multilingual writing.
+
+- Restored detailed anti-slop defaults and added checks for preserving knowledge during editing. Both em dashes and semicolons are prohibited in authored prose. Added direct references for product copy and code review.
+
+- Focused skill selection on substantive quality work and made research depend on the task, risk and available evidence. Added guidance for preserving language, reviewing interactions and tracing failures across callers.
+- Added local discovery warnings, recovery locations and per-step native plugin reporting. Restoring a deleted tracked OpenCode command now requires an explicit replacement decision.
+- Moved manual installation staging and backups beside the destination. Existing backups remain at their original locations.
+- Added a bilingual evaluation pilot, reference and package checks, and a separate publication channel for historical releases.
+
 ## [0.3.0] - 2026-11-26
 
 ### Added

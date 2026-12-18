@@ -1,26 +1,27 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { AGENTS, loadPayload, getManualTarget, getTarget, plan, apply } from './installations.mjs';
+import { AGENTS, loadPayload, getManualTarget, getTarget, plan, apply, revision } from './installations.mjs';
 import { checkUpdate, forwardedTargetArgs, runNewVersion } from './update.mjs';
 import { BACK, createPrompts } from './prompts.mjs';
 import { selectSetup } from './menu.mjs';
-import { PLUGIN_HOSTS, pluginCommands, pluginInvocation, runPlugin } from './plugins.mjs';
+import { PLUGIN_HOSTS, pluginCommands, repository, runPlugins } from './plugins.mjs';
+import { discover, recoveryPaths } from './discovery.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const metadata = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
 const helpCommand = metadata.private ? 'node "<path-to-polishup>/cli/index.mjs"' : `npx ${metadata.name}`;
 const HELP = `PolishUp ${metadata.version}
 
-Usage: ${helpCommand} [install|update|uninstall|color] [options]
+Usage: ${helpCommand} [install|update|uninstall|color|text] [options]
 
   install                  Guided setup (the default for a new installation)
   update                   Update an existing installation
   uninstall                Remove an installation
   color check|generate     Check color pairs or generate palette candidates
+  text check <file|->      Inspect prose and optional --source placeholder counts
 
 Choose the harness and location in the menu. Flags are optional:
   --agent <id[,id...]>      Select one or more harnesses (for example codex,claude)
@@ -68,7 +69,26 @@ function groupTargets(targets) {
   return [...groups.values()];
 }
 
+function showDiscovery(target, hashes, details = false) {
+  for (const copy of discover(target, hashes)) {
+    const warning = !copy.identical && !copy.lower;
+    if (!details && !warning) continue;
+    const status = copy.error ? `unknown: ${copy.error}`
+      : `${copy.version ? 'managed package ' + copy.version : 'unmanaged'} | ${copy.revision.slice(0, 12)} | ${copy.identical ? 'identical' : 'different'}`;
+    console.log(`  ${warning ? 'Warning' : 'Also present'} (${AGENTS[target.agent]}, ${copy.scope}): ${copy.skillDir || ''} | ${status}. ${copy.reason}`);
+  }
+}
+
+function showRecovery(target) {
+  for (const location of recoveryPaths(target)) console.log(`  Recovery: ${location}`);
+}
+
 async function main() {
+  if (process.argv[2] === 'text') {
+    const { runCli } = await import('../skills/polishup/scripts/text.mjs');
+    process.exitCode = await runCli(process.argv.slice(3));
+    return;
+  }
   if (process.argv[2] === 'color') {
     const { runCli } = await import('../skills/polishup/scripts/color.mjs');
     process.exitCode = await runCli(process.argv.slice(3));
@@ -98,19 +118,22 @@ async function main() {
     const nativePlugins = async (selected, scope) => {
       if (values.profile || values.destination || values.replace) throw new Error('--profile, --destination, and --replace do not apply to native plugins. The host manages plugin locations and conflicts.');
       const operations = selected.map(agent => ({ agent, commands: pluginCommands(agent, action, scope) }));
-      console.log(`PolishUp ${metadata.version} | native plugin | ${action} | ${scope}`);
+      console.log(`PolishUp CLI ${metadata.version} | native plugin | ${action} | ${scope} | Git source ${repository} | installed revision unknown`);
       for (const { agent, commands } of operations) for (const args of commands) console.log(`  ${agent} ${args.join(' ')}`);
-      if (values['dry-run']) { console.log('Dry run: no native commands were executed.'); return; }
-      const invocations = operations.map(({ agent }) => pluginInvocation(agent));
-      ui.close();
-      for (const [index, { agent }] of operations.entries()) {
-        await runPlugin({ agent, action, scope }, { invocation: invocations[index], env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env });
-        console.log(`${PLUGIN_HOSTS[agent]}: native plugin ${action} completed.`);
-        if (action !== 'uninstall') {
-          const standalone = getTarget({ agent, scope }).skillDir;
-          if (fs.existsSync(standalone)) console.log(`  Standalone skill also present: ${standalone}. To use only the plugin, remove that copy with ${helpCommand} uninstall --agent ${agent} --scope ${scope}.`);
+      for (const agent of selected) {
+        for (const location of ['project', 'user']) {
+          try {
+            const standalone = getTarget({ agent, scope: location }).skillDir;
+            if (fs.existsSync(standalone)) console.log(`  Standalone skill also present (${agent}, ${location}): ${standalone}. Native plugins are managed separately.`);
+          } catch (error) { console.log(`  Cannot inspect standalone skill: ${error.message}`); }
         }
       }
+      if (values['dry-run']) { console.log('Dry run: no native commands were executed.'); return; }
+      ui.close();
+      await runPlugins({ agents: selected, action, scope }, {
+        env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env,
+        report: (agent, args, status) => console.log(`${PLUGIN_HOSTS[agent]}: ${args.join(' ')}: ${status}`),
+      });
       console.log('Refresh plugins or start a new session in the host. Other plugins and standalone skill copies were not removed.');
     };
     if (values.plugin) {
@@ -129,12 +152,15 @@ async function main() {
       if (selection.action === 'exit') return;
       if (selection.action === 'details') {
         for (const { target, state } of selection.installations) {
-          const changed = state.changed.length + state.extra.length + Number(state.commandChanged ||
-            (target.commandFile && state.consumer?.commandHash && !state.commandHash));
+          const changed = state.changed.length + state.extra.length + Number(state.commandChanged);
           console.log(`${AGENTS[target.agent]} | ${target.scope}${target.profile ? ` | profile ${target.profile}` : ''} | ${state.receipt.version}`);
-          console.log(`  ${target.skillDir}`);
+          console.log(`  ${target.skillDir} | revision ${revision(state.hashes).slice(0, 12)}`);
+          if (target.commandFile) console.log(`  OpenCode command: ${state.commandStatus}`);
+          showDiscovery(target, state.hashes, true);
+          showRecovery(target);
           console.log(`  ${changed ? 'Local changes found; replacement requires approval.' : 'Managed files match their installation record.'}`);
         }
+        for (const { target } of selection.issues) showRecovery(target);
         console.log('Local file inspection only; harness activation and registry updates were not checked.');
         const next = await ui.choose('Installation details', [{ value: 'exit', label: 'Exit' }], { back: true });
         if (next === BACK) { draft = undefined; continue; }
@@ -172,6 +198,7 @@ async function main() {
         } catch (error) { entries.push({ targets: group, error }); }
       }
       const prepared = entries.filter(entry => entry.operation || entry.error);
+      for (const { targets } of prepared) if (targets.length) showRecovery(targets[0]);
       const valid = prepared.filter(entry => entry.operation);
       const failedBeforeApply = prepared.filter(entry => entry.error);
       console.log(`PolishUp ${metadata.version} | ${action} | ${scope}`);
@@ -189,14 +216,8 @@ async function main() {
             console.log(`  Other registered consumer: ${AGENTS[consumer.agent]} (${consumer.scope}${consumer.profile ? `, ${consumer.profile}` : ''})`);
           }
         }
-        for (const targetWithCommand of targets.filter(item => item.commandFile)) {
-          console.log(`  OpenCode command: ${targetWithCommand.commandFile}`);
-          const base = scope === 'project' ? target.projectRoot : os.homedir();
-          for (const folder of ['.agents', '.claude']) {
-            const compatible = path.join(base, folder, 'skills', 'polishup');
-            if (fs.existsSync(compatible)) console.log(`  Also present: ${compatible}. The selected OpenCode location takes precedence.`);
-          }
-        }
+        if (target.commandFile) console.log(`  OpenCode command: ${target.commandFile} (${operation.current.commandStatus})`);
+        if (action !== 'uninstall') for (const item of targets) showDiscovery(item, payload.hashes);
       }
 
       if (action === 'update') {

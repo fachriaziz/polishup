@@ -166,12 +166,14 @@ export function getManualTarget({ destination, scope, cwd = process.cwd(), home 
   if ((platform === 'win32' ? name.toLowerCase() : name) !== 'polishup') throw new Error('The manual destination must name the final `polishup` skill folder.');
   const projectRoot = projectRootFor(cwd);
   const stateBase = scope === 'project' ? projectRoot : path.resolve(home);
-  const key = createHash('sha256').update(platform === 'win32' ? skillDir.toLowerCase() : skillDir).digest('hex').slice(0, 24);
   const profileKey = platform === 'win32' ? skillDir.toLowerCase() : skillDir;
+  const key = createHash('sha256').update(profileKey).digest('hex').slice(0, 24);
   return {
     agent: 'manual', scope, profile: profileKey, projectRoot,
     configRoot: path.dirname(skillDir), skillDir,
-    stateRoot: path.join(stateBase, '.polishup', 'manual', key),
+    // The final name is fixed, so every spelling of this parent shares one lock.
+    stateRoot: path.join(path.dirname(skillDir), '.polishup-manual'),
+    legacyStateRoot: path.join(stateBase, '.polishup', 'manual', key),
     storageGroup: `manual-${scope}`,
     consumer: { agent: 'manual', scope, profile: profileKey },
     invocation: HOSTS.manual.invocation,

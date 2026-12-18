@@ -5,6 +5,12 @@ node_modules/
 /coverage/
 /.cache/
 
+# Local installer receipts, locks, recovery backups and export staging
+.polishup/
+.polishup-manual/
+.polishup-install.json
+.polishup-export-*/
+
 # Credentials and local environment
 .env
 .env.*

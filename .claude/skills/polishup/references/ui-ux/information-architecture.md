@@ -1,6 +1,6 @@
 # Information Architecture
 
-Use to organize information and capabilities, select navigation, sequence work, or diagnose findability and continuity. Preserve effective structures; a navigation edit does not require rebuilding the product architecture.
+Use to organize information and capabilities, select navigation, sequence work, or diagnose findability and continuity. Preserve effective structures. A navigation edit does not require rebuilding the product architecture.
 
 ## Map content and tasks
 
@@ -12,7 +12,7 @@ Distinguish:
 - **Navigation:** routes for discovering and moving between destinations.
 - **Task flow:** actions, dependencies, alternatives, and continuation toward an outcome.
 
-A sitemap is not a task flow; a sidebar is not the architecture. Include relevant cross-person or external handoffs without requiring a complete journey map.
+A sitemap is not a task flow. A sidebar is not the architecture. Include relevant cross-person or external handoffs without requiring a complete journey map.
 
 Make consequential scope differences visible, such as changing one project versus the whole workspace. Investigate mismatches with user expectations rather than silently copying them or declaring them wrong.
 
@@ -22,7 +22,7 @@ Organize by useful relationships: subject, object, task, stage, time, location, 
 
 Keep sibling categories distinguishable. Hybrid schemes can work when their sections and meanings remain clear. Role-based entries help only when people recognize their role and can handle overlapping roles. Internal departments are useful categories only if they match how users seek information.
 
-Prioritize by importance, consequence, frequency, sequence, and affected groups. Rare emergency or recovery paths may need prominence; stakeholder ownership does not automatically justify primary navigation.
+Prioritize by importance, consequence, frequency, sequence, and affected groups. Rare emergency or recovery paths may need prominence. Stakeholder ownership does not automatically justify primary navigation.
 
 Keep names and meanings stable. Cross-links or aliases can support several plausible entry points while retaining one maintained resource. Avoid cross-listing everything until categories lose meaning.
 
@@ -30,7 +30,7 @@ Keep names and meanings stable. Cross-links or aliases can support several plaus
 
 ## Balance navigation breadth and depth
 
-Information scent means the clues that help users predict a destination, such as labels, descriptions, and recognizable images. Make these clues match what users will find. “Resources” can fit a small familiar site; a developer portal may need “API reference” and “Setup guides.”
+Information scent means the clues that help users predict a destination, such as labels, descriptions, and recognizable images. Make these clues match what users will find. “Resources” can fit a small familiar site. A developer portal may need “API reference” and “Setup guides.”
 
 Flattening exposes choices but increases scanning. Extra levels reduce local clutter but add categorical decisions and recovery effort. Assess understanding, route choice, arrival, correction, and completion together.
 
@@ -43,28 +43,28 @@ Do not impose a three-click rule, a fixed menu-item count, or a memory-based max
 | Move among major product areas | Persistent primary destinations | Content-space cost and priority |
 | Explore a substantial section | Local navigation, overview, grouped submenu | Scope is clear rather than duplicating primary navigation |
 | Move from an object to related work | Contextual routes | Discovery from other entry points remains possible |
-| Understand containment | Breadcrumbs or another location cue | Hierarchy is real; this is not the only navigation |
+| Understand containment | Breadcrumbs or another location cue | Hierarchy is real. This is not the only navigation |
 | Find a specific resource in a large collection | Search with suitable browsing and filters | Scope and result distinctions are understandable |
-| Complete dependent decisions | Guided sequence | Order has a purpose; comparison and revision remain possible |
+| Complete dependent decisions | Guided sequence | Order has a purpose. Comparison and revision remain possible |
 | Complete independent or recurring work | Task overview or workspace | Prerequisites and completion states are clear |
 
-Retain useful project and platform conventions. A small page may need only section links; a large product may combine several scopes.
+Retain useful project and platform conventions. A small page may need only section links. A large product may combine several scopes.
 
 Support arrival through notifications, search, saved links, and shared resources. Identify the destination, relevant object or workspace, and useful next routes. Handle missing prerequisites, changed permissions, or unavailable resources without an unrelated restart.
 
-Distinguish a destination from an action and an account/workspace switch from movement within it. Breadcrumbs describe containment; browser Back retraces visits; “Back to results” should restore relevant result context. They need not lead to the same place.
+Distinguish a destination from an action and an account/workspace switch from movement within it. Breadcrumbs describe containment. Browser Back retraces visits. “Back to results” should restore relevant result context. They need not lead to the same place.
 
 ## Integrate browsing, search, and refinement
 
-Support the current information-seeking task rather than classifying people permanently as search or browse users. Known-item lookup may favor search; learning available options may need categories and comparison.
+Support the current information-seeking task rather than classifying people permanently as search or browse users. Known-item lookup may favor search. Learning available options may need categories and comparison.
 
 Use facets for meaningful, sufficiently reliable attributes. A facet defines a dimension, a filter constrains the set, and sorting changes its order. Avoid creating nested categories for every attribute combination.
 
 Show the relevant query, collection or workspace, restrictions, and ordering. Distinguish global from within-collection search. Allow broadening the query or removing constraints without restarting. Scope changes should not silently preserve incompatible restrictions or discard useful ones.
 
-Explain filter combinations when they affect results. Selecting two statuses might include either status, while an owner filter narrows both. Choose AND or OR for the intended task. Update results immediately when useful; costly queries or dependent filters may justify an Apply action.
+Explain filter combinations when they affect results. Selecting two statuses might include either status, while an owner filter narrows both. Choose AND or OR for the intended task. Update results immediately when useful. Costly queries or dependent filters may justify an Apply action.
 
-Results need enough information to judge relevance and distinguish similar items. For no matches, preserve the query and offer a route to broaden it. Distinguish no matches, unavailable data, and failed search. [Baymard's applied-filter guidance](https://baymard.com/research-articles/how-to-design-applied-filters) illustrates scope visibility in ecommerce; adapt the principle without adding a filter sidebar to every list.
+Results need enough information to judge relevance and distinguish similar items. For no matches, preserve the query and offer a route to broaden it. Distinguish no matches, unavailable data, and failed search. [Baymard's applied-filter guidance](https://baymard.com/research-articles/how-to-design-applied-filters) illustrates scope visibility in ecommerce. Adapt the principle without adding a filter sidebar to every list.
 
 ## Sequence work around dependencies and meaningful stages
 
@@ -76,11 +76,11 @@ Identify entry, decisions, dependencies, alternative paths, completion, and cons
 | People need overview and flexible order | Coherent groups reduce simultaneous demands |
 | Short work remains understandable in one place | Long work benefits from checkpoints and supported resumption |
 
-A crowded page can hide priorities; unnecessary stages can hide context and increase revision effort. Independent sections may fit an overview better than a rigid wizard. Choose by content, effort, dependencies, recovery, and device constraints, not screen count or frontend architecture.
+A crowded page can hide priorities. Unnecessary stages can hide context and increase revision effort. Independent sections may fit an overview better than a rigid wizard. Choose by content, effort, dependencies, recovery, and device constraints, not screen count or frontend architecture.
 
 For linear work, distinguish completed, current, remaining, and optional stages. For branching work, do not promise a fixed remaining count that answers can change. The indicator need not be navigation.
 
-Allow appropriate revision. Explain when an answer invalidates dependent work; preserve unaffected sections and identify the next required action. Distinguish final submission from saving a draft or proceeding.
+Allow appropriate revision. Explain when an answer invalidates dependent work. Preserve unaffected sections and identify the next required action. Distinguish final submission from saving a draft or proceeding.
 
 ## Preserve context and return paths
 
@@ -94,7 +94,7 @@ For external payment or approval, handle users leaving, not returning, returning
 
 ## Plan progressive disclosure
 
-Keep necessary information available now; defer supporting detail or uncommon options when people can recognize how to access them.
+Keep necessary information available now. Defer supporting detail or uncommon options when people can recognize how to access them.
 
 Do not conceal material prices, prerequisites, essential comparison attributes, or necessary recovery paths to simplify appearance. If comparison requires repeatedly opening several groups, consider an overview, parallel presentation, or persistent summary. Preserve context and a clear return from deeper routes.
 
@@ -112,7 +112,7 @@ Do not conceal material prices, prerequisites, essential comparison attributes, 
 
 Use goal-based tasks without revealing the category label. Include plausible ambiguity and consequential cases. Accept several valid routes when the product supports them.
 
-Evaluate destination accuracy, route choices, backtracking, effort, and confidence together. A direct route to the wrong destination fails; backtracking may reflect comparison. Use equivalent tasks and relevant participants when comparing designs, accounting for learning and test order. No score band or participant count fits every study.
+Evaluate destination accuracy, route choices, backtracking, effort, and confidence together. A direct route to the wrong destination fails. Backtracking may reflect comparison. Use equivalent tasks and relevant participants when comparing designs, accounting for learning and test order. No score band or participant count fits every study.
 
 ### Standards relevant to this scope
 
@@ -127,6 +127,6 @@ A tree test or successful task session does not establish conformance.
 
 ## Keep responsibilities distinct
 
-Use [UX Research](ux-research.md#choose-research-methods) for unresolved needs and research selection; [Interaction Design](interaction-design.md) for controls, feedback, validation, and recovery; [Responsive Design](responsive-design.md) for changing presentation; and [Data Visualization](data-visualization.md) for data-specific exploration.
+Use [UX Research](ux-research.md#choose-research-methods) for unresolved needs and research selection. Use [Interaction Design](interaction-design.md) for controls, feedback, validation, and recovery. Use [Responsive Design](responsive-design.md) for changing presentation. Use [Data Visualization](data-visualization.md) for data-specific exploration.
 
-[Content Structure](../writing/content-structure.md) concerns explanation within content; [Language & Style](../writing/language-and-style.md) concerns expression. Engineering implements routing, retrieval, persistence, and permission enforcement. Specify the experience without claiming uninspected implementation behavior.
+[Content Structure](../writing/content-structure.md) concerns explanation within content. [Language & Style](../writing/language-and-style.md) concerns expression. Engineering implements routing, retrieval, persistence, and permission enforcement. Specify the experience without claiming uninspected implementation behavior.

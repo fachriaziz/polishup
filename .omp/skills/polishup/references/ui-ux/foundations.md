@@ -1,23 +1,13 @@
-# UI/UX Foundations
+# UI/UX foundations
 
-Use for shared design principles. Topic references can be read independently.
+Use for trade-offs across tasks, roles and access needs. Judge outcomes in their actual context, following the principle in [ISO 9241-11](https://www.iso.org/standard/63500.html). This guidance does not establish conformance.
 
-## Judge quality in context
+| Tension | Decision |
+| --- | --- |
+| Speed versus informed choice | Remove repeated entry and redundant steps. Keep a meaningful review point before a costly irreversible action |
+| Density versus comprehension | Keep comparable records together for expert work. Reveal rare detail when needed without hiding critical state, cost or recovery |
+| Consistency versus task fit | Reuse established components and platform behavior. Adapt when the task, input method or content exposes a concrete barrier |
+| Expression versus access | Preserve identity and purposeful imagery. Adjust the specific pairing, hierarchy or movement that impairs use. Apply [visual defaults](visual-defaults.md) to new styling |
+| Uncertainty versus effort | Reuse settled decisions. Investigate assumptions that could reverse the design, especially for hard-to-recover choices |
 
-Judge the design by what people can understand and accomplish in context. Account for affected groups, access needs, languages, devices, and input methods. An operations tool and a cultural website can need different density, pacing, and expression.
-
-Polish, novelty, familiarity, and fewer steps can help, but none alone proves usability. Usability concerns outcomes of use in context, as framed by [ISO 9241-11](https://www.iso.org/standard/63500.html); this reference does not reproduce the standard or establish conformance.
-
-## Preserve effective design
-
-Reuse project behavior, content, identity, components, and platform conventions. Make changes within the requested scope; a concrete problem can justify a repair or a proposal for wider work. Distinguish defects, plausible risks, trade-offs, and preferences.
-
-Design for access and informed choice from the start. Follow the [default pattern restrictions](rules.md) for new styling, respecting user requests and relevant existing project direction. Avoid unsupported content; expressive design remains possible within the brief. Minimalism and visual complexity are not quality measures by themselves.
-
-## Use evidence proportionately
-
-Reuse relevant evidence. Investigate unknowns that could change the design, especially costly or hard-to-reverse choices. Revisit affected assumptions without reopening settled decisions.
-
-Use [UX Research](ux-research.md) for unresolved needs and research, and [Design Evaluation](design-evaluation.md) for diagnosis and verification. Screenshots support visible findings; behavior, accessibility, and user outcomes require suitable checks. State material limits and stop when scoped needs are met.
-
-UI/UX guides experience and interaction. [Writing](../writing/index.md) guides meaning and expression; [Code](../code/index.md) guides implementation quality. Add another domain only when its decisions are part of the task.
+For uncertain needs use [UX research](ux-research.md). For observed problems use [evaluation](design-evaluation.md). A screenshot supports visible findings only. Route meaning to [Writing](../writing/index.md) and implementation to [Code](../code/index.md) when those decisions are in scope.

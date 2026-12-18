@@ -5,7 +5,7 @@ import { detectHarnesses } from './detection.mjs';
 
 export const PLUGIN_HOSTS = { codex: 'Codex / ChatGPT desktop', claude: 'Claude Code' };
 const selector = 'polishup@polishup-local';
-const repository = 'fachriaziz/polishup';
+export const repository = 'fachriaziz/polishup';
 
 export function pluginCommands(agent, action, scope = 'user') {
   if (!Object.hasOwn(PLUGIN_HOSTS, agent)) throw new Error('Native plugin installation supports Codex and Claude Code. Use the skill installer for other agents.');
@@ -46,16 +46,42 @@ export function pluginInvocation(agent, { env = process.env, platform = process.
 
 const runNative = (executable, args, { cwd = process.cwd(), env = process.env } = {}) => new Promise((resolve, reject) => {
   const child = spawn(executable, args, { cwd, env, stdio: 'inherit', shell: false, windowsHide: true });
+  let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+    child.kill('SIGINT');
+  };
+  process.once('SIGINT', cancel);
   child.once('error', error => reject(new Error(`Cannot run native plugin manager: ${error.message}`)));
   child.once('close', (code, signal) => {
-    if (code === 0) resolve();
-    else if (code === 130 || signal === 'SIGINT') reject(new Error('Cancelled.'));
+    process.off('SIGINT', cancel);
+    if (cancelled || code === 130 || signal === 'SIGINT') reject(new Error('Cancelled.'));
+    else if (code === 0) resolve();
     else reject(new Error(`Native plugin manager failed (${signal || `exit ${code}`}). Check its output and host CLI version before retrying.`));
   });
 });
 
-export async function runPlugin({ agent, action, scope = 'user' }, { invocation, run = runNative, cwd, env = process.env, platform } = {}) {
-  const commands = pluginCommands(agent, action, scope);
-  const resolved = invocation || pluginInvocation(agent, { env, platform });
-  for (const args of commands) await run(resolved.executable, [...resolved.prefix, ...args], { cwd, env });
+export async function runPlugins({ agents, action, scope = 'user' }, {
+  resolve = pluginInvocation, run = runNative, report = () => {}, cwd, env = process.env, platform,
+} = {}) {
+  const steps = agents.flatMap(agent => pluginCommands(agent, action, scope).map(args => ({ agent, args })));
+  let index = 0;
+  try {
+    // Resolve every launcher before allowing any host to change its state.
+    const hosts = new Map(agents.map(agent => [agent, resolve(agent, { env, platform })]));
+    while (index < steps.length) {
+      const { agent, args } = steps[index];
+      const { executable, prefix } = hosts.get(agent);
+      try { await run(executable, [...prefix, ...args], { cwd, env }); }
+      catch (error) {
+        report(agent, args, error.message === 'Cancelled.' ? 'cancelled' : 'failed');
+        index++;
+        throw error;
+      }
+      index++;
+      report(agent, args, 'completed');
+    }
+  } finally {
+    for (const { agent, args } of steps.slice(index)) report(agent, args, 'not run');
+  }
 }

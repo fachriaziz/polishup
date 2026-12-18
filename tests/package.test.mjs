@@ -24,6 +24,7 @@ test('source plugin contains one portable skill and ready native resources', asy
     const manifest = JSON.parse(fs.readFileSync(path.join(root, file)));
     assert.equal(manifest.name, 'polishup');
     assert.equal(manifest.version, metadata.version);
+    assert.equal(manifest.description, metadata.description, file);
     if (manifest.skills) assert.ok(fs.statSync(path.resolve(root, manifest.skills)).isDirectory());
     for (const forbidden of ['hooks', 'mcpServers', 'apps', 'agents', 'rules']) assert.equal(Object.hasOwn(manifest, forbidden), false);
   }
@@ -43,14 +44,26 @@ test('source plugin contains one portable skill and ready native resources', asy
   const antigravity = JSON.parse(fs.readFileSync(path.join(root, '.antigravity-plugin/plugin.json')));
   assert.equal(antigravity.$schema, 'https://antigravity.google/schemas/v1/plugin.json');
   assert.ok(antigravity.suggestedPrompts.length > 0 && antigravity.suggestedPrompts.length <= 3);
+  assert.deepEqual(antigravity.suggestedPrompts, portable.extensions['com.openai'].interface.defaultPrompt);
   const { loadPayload } = await import('../cli/installations.mjs');
   const payload = loadPayload(root);
-  assert.equal(Object.keys(payload.files).length, 39);
+  const inventory = fs.readdirSync(skillRoot, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => path.relative(skillRoot, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+  assert.deepEqual(Object.keys(payload.files).sort(), inventory.sort());
+  for (const file of ['scripts/color.mjs', 'scripts/text.mjs', 'scripts/NOTICE.txt', 'references/research.md', 'references/tools.md',
+    'references/colors.md', 'references/code/implementation.md', 'references/ui-ux/accessibility.md',
+    'references/writing/multilingual-writing.md']) assert.ok(inventory.includes(file), file);
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(lock.version, metadata.version);
+  assert.equal(lock.packages[''].version, metadata.version);
   assert.match(payload.files['agents/openai.yaml'].toString('utf8'), /display_name: "PolishUp"/);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '.codex-plugin/plugin.json'))).interface,
     portable.extensions['com.openai'].interface);
   const claudeMarketplace = JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin/marketplace.json')));
   assert.equal(claudeMarketplace.plugins[0].source, './');
+  assert.ok(claudeMarketplace.description?.trim(), 'Claude marketplace needs a description');
+  assert.equal(claudeMarketplace.plugins[0].description, metadata.description);
   assert.equal(payload.files['LICENSE.txt'].toString('utf8'), license);
   assert.deepEqual(metadata.dependencies, { '@clack/core': '1.6.0', '@clack/prompts': '1.9.0' }, 'Only the CLI prompt libraries are runtime dependencies; the skill and helper remain self-contained');
 });
@@ -78,9 +91,11 @@ test('npm packs the complete installer directly from source without development 
   const { loadPayload } = await import('../cli/installations.mjs');
   const core = Object.keys(loadPayload(root).files).map(file => 'skills/polishup/' + file);
   const expected = [...core, 'README.md', 'LICENSE', 'package.json', '.opencode/commands/polishup.md',
+    'assets/readme/banner.png', 'assets/readme/mark.svg', 'assets/readme/hero-before.png', 'assets/readme/hero-after.png',
+    'assets/readme/hero-before.html', 'assets/readme/hero-after.html', 'assets/readme/road-running.jpg',
     'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
     '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
-    'cli/plugins.mjs',
+    'cli/plugins.mjs', 'cli/discovery.mjs',
     'cli/index.mjs', 'cli/hosts.mjs', 'cli/detection.mjs', 'cli/menu.mjs', 'cli/prompts.mjs', 'cli/installations.mjs', 'cli/update.mjs'];
   assert.deepEqual(packed.files.map(file => file.path).sort(), expected.sort());
   const included = new Set(packed.files.map(file => file.path));
