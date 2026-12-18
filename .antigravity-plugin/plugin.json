@@ -3,10 +3,10 @@
   "name": "polishup",
   "displayName": "PolishUp",
   "version": "0.3.0",
-  "description": "An AI agent skill for writing, design, code, and more. It combines task-specific research and practical guidance to create, refine, and review work while reducing generic AI output.",
+  "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity.",
   "suggestedPrompts": [
     "Use PolishUp to review this draft without changing it.",
     "Use PolishUp to refine this interface while preserving its visual identity.",
-    "Use PolishUp to plan a Blender product render using research relevant to my version and delivery requirements."
+    "Use PolishUp to simplify this code while preserving its behavior and public contracts."
   ]
 }

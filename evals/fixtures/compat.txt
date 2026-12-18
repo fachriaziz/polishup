@@ -1,0 +1,2 @@
+Internal client v1 (deployed): queue.push(value, callback), callback(error, id). Errors use Error objects. Returns undefined.
+Internal client v2 (draft only): await queue.add(value).

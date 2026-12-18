@@ -47,7 +47,7 @@ export function makeReport(operation, details) {
     engine: { name: 'colorjs.io', version: engineVersion }, ...details };
 }
 
-export function reportExitCode(report) {
+function reportExitCode(report) {
   if (report.checks.some(check => check.result === 'fail')) return 1;
   if (report.status === 'incomplete' || report.checks.some(check => check.result === 'incomplete')) return 3;
   return 0;

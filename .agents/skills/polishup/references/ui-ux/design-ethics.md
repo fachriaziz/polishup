@@ -8,7 +8,7 @@ Identify what the person wants to accomplish, what the product asks them to acce
 
 A recorded click does not prove understanding or preference. User agency means being able to understand choices, decline, reconsider, and act within legitimate product and role limits. It does not require unlimited options.
 
-Name conflicts between business objectives and user interests. Recommend an approach preserving legitimate objectives without concealing consequences. Sensitive contexts, including children's services, may require relevant expertise; do not invent universal age thresholds or transfer adult patterns unchanged.
+Name conflicts between business objectives and user interests. Recommend an approach preserving legitimate objectives without concealing consequences. Sensitive contexts, including children's services, may require relevant expertise. Do not invent universal age thresholds or transfer adult patterns unchanged.
 
 Aim for trust justified by actual capabilities. Credible appearance or increased expressed trust alone does not establish reliability.
 
@@ -31,9 +31,9 @@ A [CHI 2026 systematic review](https://dl.acm.org/doi/full/10.1145/3772318.37903
 
 ## Explain choices before action
 
-Before users act, explain what changes, who is affected, when it happens, relevant costs, required disclosures, and whether it can be reversed. Put important charges or access changes beside the choice; detailed terms can provide more information.
+Before users act, explain what changes, who is affected, when it happens, relevant costs, required disclosures, and whether it can be reversed. Put important charges or access changes beside the choice. Detailed terms can provide more information.
 
-Alternatives must be perceivable and operable through relevant access modes. Primary and secondary actions can differ visually; identical button sizes or colors are not a universal ethical test. Check whether people can actually find and understand the alternative.
+Alternatives must be perceivable and operable through relevant access modes. Primary and secondary actions can differ visually. Identical button sizes or colors are not a universal ethical test. Check whether people can actually find and understand the alternative.
 
 Separate required from optional choices. Explain genuine dependencies and preserve unaffected functionality where feasible. Do not promise an alternative the product lacks or use vague security claims to justify unrelated collection.
 
@@ -43,9 +43,9 @@ Explain recommendations when the basis matters: “For teams with shared approva
 
 ## Explain permissions and data use
 
-Distinguish platform permission, product preference, and legal basis for processing. Technical access does not itself establish legal consent; a product toggle cannot override platform denial.
+Distinguish platform permission, product preference, and legal basis for processing. Technical access does not itself establish legal consent. A product toggle cannot override platform denial.
 
-Connect requests to the task, practical scope, purpose, and material sharing or retention consequences. Request necessary access without unrelated collection. For optional access, permit refusal; explain affected functionality and genuine alternatives without repeated prompts.
+Connect requests to the task, practical scope, purpose, and material sharing or retention consequences. Request necessary access without unrelated collection. For optional access, permit refusal. Explain affected functionality and genuine alternatives without repeated prompts.
 
 Time requests so their purpose is understandable. A preceding click or extra dialog does not prove comprehension.
 
@@ -67,23 +67,25 @@ Confirmation must describe the real result: request received, renewal stopped, a
 
 Identify the harm before adding confirmation, delay, reauthentication, or constraints. Consider impact, scope, reversibility, accidental activation, affected people, accessibility, and urgent use.
 
-Compare clearer scope, previews, safer defaults, and reliable recovery. Shared-workspace deletion may justify reviewing affected resources; reversible preferences usually need less interruption. Typed phrases and timers are not universal safeguards.
+Compare clearer scope, previews, safer defaults, and reliable recovery. Shared-workspace deletion may justify reviewing affected resources. Reversible preferences usually need less interruption. Typed phrases and timers are not universal safeguards.
 
 Apply safeguards according to risk. Do not add obstacles only to options the provider dislikes. More steps or a Confirm click do not prove understanding or excuse unclear design.
 
 ## Support trust with evidence
 
+For [generated content](https://developer.apple.com/design/human-interface-guidelines/generative-ai), distinguish a suggestion from an applied change. Before a consequential action, show what will change and let people edit or decline. Preserve the original on cancellation or failure. Avoid fabricated confidence scores and staged progress.
+
 Use qualifications, reviews, guarantees, certification, comparison claims, and trust marks only with an established basis, scope, and permission. Do not invent customers, testimonials, security assurances, compliance, or live activity. Distinguish drafting placeholders from publishable claims.
 
 Where useful, let people inspect the basis: issuer, applicable scope, current status, and actual guarantee. A lock icon, badge, or professional layout does not prove security or lawful processing.
 
-Keep messages and outcomes consistent. Declined options should not silently return; “private” must match behavior; deletion notices must not exceed confirmed erasure. Check the underlying behavior; changing copy alone cannot fix these mismatches.
+Keep messages and outcomes consistent. Declined options should not silently return. “Private” must match behavior. Deletion notices must not exceed confirmed erasure. Check the underlying behavior. Changing copy alone cannot fix these mismatches.
 
 ## Check applicable requirements
 
 When compliance determines the deliverable, establish jurisdiction, users, product category, activity, and current rule status. Check official requirements and relevant interpretation or identify the need for qualified review.
 
-Distinguish law, proposals, nonbinding guidance, and organizational policy. Consent, cancellation, platform, and children's-service requirements differ by scope; do not turn a jurisdiction-specific example into a universal UI rule or rely on a superseded requirement.
+Distinguish law, proposals, nonbinding guidance, and organizational policy. Consent, cancellation, platform, and children's-service requirements differ by scope. Do not turn a jurisdiction-specific example into a universal UI rule or rely on a superseded requirement.
 
 General design recommendations are not compliance findings. Verify current official text when a concrete legal obligation matters instead of treating this reference as a legal manual.
 

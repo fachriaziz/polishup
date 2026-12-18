@@ -332,7 +332,9 @@ test('a legacy shared-project receipt can attach another documented host', async
 test('Hermes project scope requires a Git root and never grants repository trust', async t => {
   const f = fixture(t);
   const { getTarget } = await api();
-  fs.rmSync(path.join(f.cwd, '.git'), { recursive: true });
+  // A developer's temp directory may itself be inside a repository.
+  const exists = fs.existsSync;
+  t.mock.method(fs, 'existsSync', file => path.basename(file) !== '.git' && exists(file));
   assert.throws(() => getTarget({ ...f, agent: 'hermes', scope: 'project' }), /Git project root/i);
 });
 
@@ -364,10 +366,11 @@ test('invalid receipt paths and junction destinations are rejected', async t => 
   const outside = path.join(f.base, 'outside');
   fs.mkdirSync(outside);
   const linkedProject = path.join(f.base, 'linked');
+  fs.mkdirSync(path.join(outside, '.git'));
   fs.symlinkSync(outside, linkedProject, process.platform === 'win32' ? 'junction' : 'dir');
   const linkedTarget = getTarget({ ...f, cwd: linkedProject, agent: 'claude', scope: 'project' });
   assert.throws(() => plan(linkedTarget, payload, 'install'), /link|junction/i);
-  assert.deepEqual(fs.readdirSync(outside), []);
+  assert.deepEqual(fs.readdirSync(outside), ['.git']);
 });
 
 test('a failed command commit restores the previous skill and command', async t => {
@@ -409,7 +412,7 @@ test('a stale operation or interrupted-operation lock cannot overwrite newer sta
   assert.throws(() => plan(target, payload, 'uninstall'), /interrupted operation|lock/i);
 });
 
-test('CLI optional flags support noninteractive lifecycle and the complete licensed payload', t => {
+test('CLI optional flags support noninteractive lifecycle and the complete licensed payload', async t => {
   const f = fixture(t);
   const flags = ['--agent', 'codex', '--scope', 'project'];
   const preview = run(['install', ...flags, '--dry-run'], f);
@@ -419,7 +422,8 @@ test('CLI optional flags support noninteractive lifecycle and the complete licen
   assert.equal(run(flags, f).status, 0);
   const skill = path.join(f.cwd, '.agents/skills/polishup');
   const receipt = JSON.parse(fs.readFileSync(path.join(skill, '.polishup-install.json')));
-  assert.equal(Object.keys(receipt.files).length, 39);
+  const { loadPayload } = await api();
+  assert.deepEqual(receipt.files, loadPayload(root).hashes);
   assert.match(fs.readFileSync(path.join(skill, 'agents/openai.yaml'), 'utf8'), /display_name: "PolishUp"/);
   assert.equal(fs.readFileSync(path.join(skill, 'LICENSE.txt'), 'utf8'),
     fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'));

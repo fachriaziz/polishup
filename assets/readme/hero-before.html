@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolishUp Road One · Before</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #fbf8ff; background: radial-gradient(ellipse at 14% 40%, #7e36b259, transparent 53%), radial-gradient(ellipse at 86% 35%, #5a42d96e, transparent 48%), #170f31; font: 16px/1.6 "Plus Jakarta Sans", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid #ffcfef; outline-offset: 4px; }
+.wrap { width: min(1320px, calc(100% - 100px)); margin-inline: auto; }
+header { min-height: 66px; margin-top: 16px; padding: 0 20px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 15px; border: 1px solid #ffffff45; border-radius: 40px; background: #ffffff15; backdrop-filter: blur(10px); }
+.brand { justify-self: start; font-size: 24px; font-weight: 800; letter-spacing: -.075em; }
+nav { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+nav a, .header-action { padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: 650; }
+nav a:hover, .header-action:hover { background: #ffffff24; }
+.header-action { justify-self: end; border: 1px solid #ffffff45; }
+.hero { text-align: center; padding-block: 34px 28px; }
+h1, h2, p, figure { margin: 0; }
+.badge { display: inline-block; background: #ffffff16; border: 1px solid #dcb9ff76; border-radius: 50px; padding: 4px 12px; font-size: 13px; }
+h1 { margin-top: 13px; font-size: clamp(44px, 6.3vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -.07em; }
+h1 span { display: block; color: transparent; background: linear-gradient(95deg,#ecaaff,#b39eff 56%,#a2c0ff); background-clip: text; }
+.lede { color: #eee4fa; margin: 13px auto 17px; max-width: 580px; }
+.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.actions a { padding: 10px 15px; border-radius: 30px; font-weight: 800; font-size: 14px; border: 1px solid #ffffff50; }
+.actions a:first-child { background: linear-gradient(95deg,#843dbd,#5439b8); box-shadow: 0 6px 22px #b963e34d; }
+.actions a:last-child { background: #ffffff18; }
+.product-stage { width: min(640px, 100%); margin: 25px auto 0; padding: 10px; background: #ffffff16; border-radius: 20px; border: 1px solid #ffffff40; }
+.hero-photo { display: block; width: 100%; height: clamp(190px, 28vw, 275px); object-fit: cover; object-position: 50% 49%; border-radius: 13px; }
+.stage-caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 4px 0; font-size: 13px; }
+.stage-caption a:hover { color: #f3ceff; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; padding-block: 13px 25px; }
+.facts div { padding: 7px 14px; border: 1px solid #ffffff40; border-radius: 14px; background: #ffffff14; }
+.facts dt { color: #e4d6f5; font-size: 12px; }
+.facts dd { margin: 0; font-size: 14px; font-weight: 800; }
+.details { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; padding-block: 27px 56px; border-top: 1px solid #ffffff40; }
+.details h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.04em; margin-bottom: 7px; }
+.details p { max-width: 45ch; color: #eee4fa; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 36px); }
+  header { grid-template-columns: 1fr auto; padding: 10px 13px; gap: 4px 8px; border-radius: 23px; }
+  nav { grid-row: 2; grid-column: 1 / -1; margin-left: -8px; }
+  .header-action { grid-column: 2; grid-row: 1; }
+  .hero { padding-top: 28px; }
+  nav a { padding-block: 11px; }
+  .details { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+  <a class="brand" href="#top">PolishUp</a>
+  <nav aria-label="Main navigation">
+    <a href="#road-one">Road One</a>
+    <a href="#details">Details</a>
+    <a href="#fit">Fit guide</a>
+  </nav>
+  <a class="header-action" href="#fit">Find your fit</a>
+</header>
+<main class="wrap">
+  <section class="hero" id="road-one" aria-labelledby="hero-title">
+    <p class="badge">✦ Your next evolution</p>
+    <h1 id="hero-title">Unlock your <span>running potential.</span></h1>
+    <p class="lede">Elevate every stride with Road One, a revolutionary running experience for your daily journey.</p>
+    <div class="actions">
+      <a href="#details">Discover now</a>
+      <a href="#fit">Learn more</a>
+    </div>
+    <figure class="product-stage">
+      <img class="hero-photo" src="road-running.jpg" width="1500" height="1000" alt="Runner in citron shoes in motion on asphalt." fetchpriority="high">
+      <figcaption class="stage-caption"><strong>Road One</strong><a href="https://unsplash.com/photos/person-running-in-neon-green-sneakers-wD5hNp3O-1g">Photo by Marc Kleen</a></figcaption>
+    </figure>
+  </section>
+  <dl class="facts">
+    <div><dt>Surface</dt><dd>Pavement</dd></div>
+    <div><dt>Ride</dt><dd>Neutral</dd></div>
+    <div><dt>Use</dt><dd>Daily runs</dd></div>
+  </dl>
+  <div class="details">
+    <section id="details">
+      <h2>Product details</h2>
+      <p>Road One pairs a breathable mesh upper with a neutral platform and rubber contact zones at the heel and forefoot. PolishUp Road One is a product concept. The running photograph is illustrative.</p>
+    </section>
+    <section id="fit">
+      <h2>Fit guide</h2>
+      <p>Measure both feet in running socks while standing. Use the longer measurement when comparing it with a size chart. This concept has no confirmed size chart yet.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

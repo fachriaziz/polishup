@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { HOSTS, getManualTarget, getTarget, getStorageGroup } from './hosts.mjs';
@@ -10,6 +9,7 @@ export { getManualTarget, getTarget };
 export const PACKAGE_NAME = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).name;
 const RECEIPT = '.polishup-install.json';
 const hash = value => createHash('sha256').update(value).digest('hex');
+export const revision = hashes => hash(JSON.stringify(hashes));
 const exists = file => fs.existsSync(file);
 const command = fs.readFileSync(assertSafePath(fileURLToPath(new URL('../.opencode/commands/polishup.md', import.meta.url))), 'utf8').replace(/\r\n/g, '\n');
 
@@ -45,6 +45,10 @@ function filesIn(directory, prefix = '') {
   return files;
 }
 
+function fileHashes(files) {
+  return Object.fromEntries(Object.keys(files).sort().map(file => [file, hash(files[file])]));
+}
+
 export function loadPayload(packageRoot) {
   packageRoot = assertSafePath(packageRoot);
   const metadata = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
@@ -57,9 +61,9 @@ export function loadPayload(packageRoot) {
   if (fs.existsSync(agents)) Object.assign(files, filesIn(agents, 'agents/'));
   const scripts = path.join(skillRoot, 'scripts');
   if (fs.existsSync(scripts)) Object.assign(files, filesIn(scripts, 'scripts/'));
-  const hashes = Object.fromEntries(Object.keys(files).sort().map(file => [file, hash(files[file])]));
+  const hashes = fileHashes(files);
   if (metadata.name !== PACKAGE_NAME || !/^\d+\.\d+\.\d+$/.test(metadata.version)) throw new Error('Invalid PolishUp package identity.');
-  return { version: metadata.version, files, hashes, revision: hash(JSON.stringify(hashes)), packageRoot, skillRoot };
+  return { version: metadata.version, files, hashes, revision: revision(hashes), packageRoot, skillRoot };
 }
 
 function readReceipt(file) {
@@ -82,12 +86,21 @@ function readReceipt(file) {
   return receipt;
 }
 
-export function inspect(target) {
-  for (const file of [target.skillDir, target.stateRoot, ...(target.commandFile ? [target.commandFile] : [])]) assertSafePath(file);
-  const present = exists(target.skillDir);
-  const files = present ? filesIn(target.skillDir) : {};
-  const receiptPath = path.join(target.skillDir, RECEIPT);
+export function readSkill(skillDir) {
+  assertSafePath(skillDir);
+  const present = exists(skillDir);
+  const files = present ? filesIn(skillDir) : {};
+  const receiptPath = path.join(skillDir, RECEIPT);
   const receipt = present && exists(receiptPath) ? readReceipt(receiptPath) : null;
+  delete files[RECEIPT];
+  return { exists: present, receipt, hashes: fileHashes(files) };
+}
+
+export function inspect(target) {
+  assertSafePath(target.stateRoot);
+  if (target.commandFile) assertSafePath(target.commandFile);
+  const { exists: present, receipt, hashes } = readSkill(target.skillDir);
+  const receiptPath = path.join(target.skillDir, RECEIPT);
   let consumers = [];
   if (receipt?.schema === 1) {
     consumers = [{ agent: receipt.agent, scope: receipt.scope, profile: receipt.profile ?? null,
@@ -100,17 +113,18 @@ export function inspect(target) {
     consumers = receipt.consumers;
     if (new Set(consumers.map(consumerId)).size !== consumers.length) throw new Error(`Duplicate consumers in installation receipt: ${receiptPath}`);
   }
-  delete files[RECEIPT];
-  const hashes = Object.fromEntries(Object.keys(files).sort().map(file => [file, hash(files[file])]));
   const commandHash = target.commandFile && exists(target.commandFile) ? hash(fs.readFileSync(target.commandFile)) : null;
   const changed = receipt ? Object.keys(receipt.files).filter(file => hashes[file] !== receipt.files[file]) : [];
   const extra = receipt ? Object.keys(hashes).filter(file => !Object.hasOwn(receipt.files, file)) : [];
   const consumer = consumers.find(item => consumerId(item) === consumerId(target.consumer));
-  const expectedCommandHash = consumer?.commandHash ?? (receipt?.schema === 1 && consumer ? receipt.commandHash : null);
-  const commandChanged = Boolean(commandHash && (!consumer || commandHash !== expectedCommandHash));
+  const expected = consumer?.commandHash;
+  const commandStatus = !target.commandFile ? null
+    : !commandHash ? (expected ? 'missing' : 'absent')
+    : !expected ? 'unmanaged' : commandHash === expected ? 'managed' : 'modified';
+  const commandChanged = ['missing', 'modified', 'unmanaged'].includes(commandStatus);
   return { exists: present, receipt, hashes, commandHash, changed, extra,
-    consumers, consumer, hasTarget: Boolean(consumer), commandChanged,
-    signature: hash(JSON.stringify({ hashes, commandHash, receipt })) };
+    consumers, hasTarget: Boolean(consumer), commandChanged, commandStatus,
+    signature: hash(JSON.stringify({ present, hashes, commandHash, receipt })) };
 }
 
 function consumerId(consumer) {
@@ -121,6 +135,36 @@ export function compareVersions(a, b) {
   const left = a.split('.').map(Number), right = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1;
   return 0;
+}
+
+function contains(parent, child) {
+  const relative = path.relative(parent, child);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function checkLock(root) {
+  const lock = assertSafePath(path.join(root, 'lock'));
+  if (exists(lock)) throw new Error(`Another or interrupted operation holds ${lock}. Inspect it before removing the lock.`);
+}
+
+function checkManualPaths(target) {
+  assertSafePath(target.skillDir);
+  checkLock(target.legacyStateRoot);
+  const parent = path.dirname(target.skillDir);
+  if (parent.toLowerCase().split(path.sep).includes('.polishup-manual')) {
+    throw new Error('Cannot install inside a manual transaction directory.');
+  }
+  let ancestor = parent;
+  while (!exists(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+  const device = fs.statSync(ancestor).dev;
+  const backups = assertSafePath(path.join(target.stateRoot, 'backups'));
+  for (const dir of [ancestor, target.stateRoot, backups, target.skillDir]) {
+    if (!exists(dir)) continue;
+    const stat = fs.statSync(dir);
+    if (!stat.isDirectory()) throw new Error(`Expected a directory: ${dir}`);
+    if (stat.dev !== device) throw new Error(`Cannot move across filesystems: ${dir}`);
+    if (dir !== target.skillDir) fs.accessSync(dir, fs.constants.W_OK | fs.constants.X_OK);
+  }
 }
 
 export function plan(target, payload, action = 'install', { selectedConsumers = [target.consumer] } = {}) {
@@ -135,11 +179,11 @@ export function plan(target, payload, action = 'install', { selectedConsumers = 
     throw new Error('Selected installation consumers do not share this target location.');
   }
   const current = inspect(target);
-  if (exists(path.join(target.stateRoot, 'lock'))) throw new Error(`Another or interrupted operation holds ${path.join(target.stateRoot, 'lock')}. Inspect it before removing the lock.`);
-  const sourceRelative = path.relative(target.skillDir, payload.skillRoot);
-  if (sourceRelative === '' || (sourceRelative !== '..' && !sourceRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(sourceRelative))) {
+  checkLock(target.stateRoot);
+  if (contains(target.skillDir, payload.skillRoot) || contains(payload.skillRoot, target.skillDir)) {
     throw new Error('The source skill cannot replace or remove itself or its containing directory.');
   }
+  if (target.agent === 'manual') checkManualPaths(target);
   const selectedIds = new Set(selectedConsumers.map(consumerId));
   const registeredSelection = current.consumers.filter(item => selectedIds.has(consumerId(item)));
   if (action === 'update' && registeredSelection.length === 0) throw new Error(`No selected installation to update at ${target.skillDir}. Run polishup install first.`);
@@ -150,7 +194,9 @@ export function plan(target, payload, action = 'install', { selectedConsumers = 
   if (current.exists && !current.receipt) conflicts.push('Unmanaged skill folder');
   if (current.changed.length) conflicts.push(`Locally modified or missing files: ${current.changed.join(', ')}`);
   if (current.extra.length) conflicts.push(`Custom files: ${current.extra.join(', ')}`);
-  if (current.commandChanged) conflicts.push('Unmanaged or modified OpenCode command');
+  if (current.commandStatus === 'missing') {
+    if (action !== 'uninstall') conflicts.push('Missing previously installed OpenCode command');
+  } else if (current.commandChanged) conflicts.push('Unmanaged or modified OpenCode command');
   if (action !== 'uninstall' && current.receipt && compareVersions(current.receipt.version, payload.version) > 0) conflicts.push('A newer package version is installed; replacement would downgrade it');
   const identical = current.receipt && registeredSelection.length === selectedConsumers.length && current.receipt.schema === 2 &&
     current.receipt.version === payload.version &&
@@ -169,6 +215,7 @@ export function apply(operation, { replace = false, dryRun = false } = {}) {
   if (conflicts.length && !replace) throw new Error(`Installation conflict: ${conflicts.join('; ')}. Back up and replace only after an explicit choice.`);
   if (kind === 'none') return { changed: false };
   if (kind === 'detach') return detachConsumer(operation);
+  if (target.agent === 'manual') checkManualPaths(target);
   assertSafePath(target.stateRoot);
   assertSafePath(path.join(target.stateRoot, 'backups'));
   fs.mkdirSync(target.stateRoot, { recursive: true });
@@ -185,7 +232,6 @@ export function apply(operation, { replace = false, dryRun = false } = {}) {
   let recoveryFailed = false;
   try {
     assertSafePath(backup);
-    if (inspect(target).signature !== current.signature) throw new Error('Installation changed after inspection. Run the command again.');
     fs.mkdirSync(staging);
     if (action !== 'uninstall') {
       fs.mkdirSync(path.join(staging, 'skill'));
@@ -206,6 +252,8 @@ export function apply(operation, { replace = false, dryRun = false } = {}) {
       fs.writeFileSync(path.join(staging, 'skill', RECEIPT), JSON.stringify(receipt, null, 2) + '\n');
       if (target.commandFile) fs.writeFileSync(path.join(staging, 'command.md'), command);
     }
+    if (target.agent === 'manual') checkManualPaths(target);
+    if (inspect(target).signature !== current.signature) throw new Error('Installation changed after inspection. Run the command again.');
     fs.mkdirSync(backup, { recursive: true });
     if (exists(target.skillDir)) { fs.renameSync(target.skillDir, path.join(backup, 'skill')); skillSaved = true; }
     if (target.commandFile && exists(target.commandFile)) { fs.renameSync(target.commandFile, path.join(backup, 'command.md')); commandSaved = true; }
@@ -233,7 +281,7 @@ export function apply(operation, { replace = false, dryRun = false } = {}) {
       if (commandSaved) fs.renameSync(path.join(backup, 'command.md'), target.commandFile);
     } catch (recoveryError) {
       recoveryFailed = true;
-      throw new Error(`${error.message}. Recovery also failed: ${recoveryError.message}. Preserve ${backup} and ${staging}.`);
+      throw new Error(`${error.message}. Recovery also failed: ${recoveryError.message}. Preserve ${backup}, ${staging} and ${lock}.`);
     }
     throw error;
   } finally {

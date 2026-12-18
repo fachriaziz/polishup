@@ -6,8 +6,12 @@ Apply [Code rules](rules.md) and other rules relevant to the output.
 
 | Reference | Use when |
 | --- | --- |
+| [Frontend action](review.md#trace-a-frontend-action) | Distinguishing interactive behavior from a convincing demo or stale local state |
+| [Diagnosis and review](review.md) | Tracing symptoms, callers, legacy records, partial completion and retries |
 | [Readability](implementation.md#readability) | Choosing names, organizing control flow, or deciding which comments and documentation help |
+| [Scope examples](implementation.md#choose-the-scope-from-the-failure) | Deciding whether a local fix is enough or a shared change is necessary |
 | [Simplicity](implementation.md#simplicity) | Choosing reuse, fix location, change scope, confirmation, dependencies, configuration, or generated-file updates |
-| [Correctness](implementation.md#correctness) | Checking API and version compatibility, clarifying required behavior, connecting it to product paths, distinguishing result states, handling failures, or checking relevant risks |
+| [Retries and concurrent edits](correctness.md#retries-and-concurrent-edits) | Lost responses, duplicate effects, stale edits and retry amplification |
+| [Correctness](correctness.md) | Checking API and version compatibility, clarifying required behavior, connecting it to product paths, distinguishing result states, handling failures, or checking relevant risks |
 
-These sections belong to one reference, not required stages or separate files. Use the relevant section when needed. Platform-specific and specialized engineering guidance remains outside this domain.
+Use review to test a claim, implementation to choose the scope of a fix and correctness to check its contract. Consult specialist guidance for platform-specific constraints.

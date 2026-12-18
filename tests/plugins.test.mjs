@@ -9,6 +9,19 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(new URL('../cli/index.mjs', import.meta.url));
 const api = () => import('../cli/plugins.mjs');
 
+test('an interrupted native process cancels remaining steps and releases the listener', async () => {
+  const { runPlugins } = await api();
+  const before = process.listenerCount('SIGINT');
+  const events = [];
+  const script = process.platform === 'win32' ? 'process.exit(130)' : "process.kill(process.pid, 'SIGINT')";
+  await assert.rejects(runPlugins({ agents: ['codex'], action: 'install' }, {
+    resolve: () => ({ executable: process.execPath, prefix: ['-e', script] }),
+    report: (_agent, _args, status) => events.push(status),
+  }), /Cancelled/);
+  assert.deepEqual(events, ['cancelled', 'not run']);
+  assert.equal(process.listenerCount('SIGINT'), before);
+});
+
 test('native plugin operations use host managers and a durable Git source', async () => {
   const { pluginCommands } = await api();
   assert.deepEqual(pluginCommands('codex', 'install', 'user'), [
@@ -36,18 +49,20 @@ test('native plugin operations use host managers and a durable Git source', asyn
 });
 
 test('native execution preserves argument boundaries, stops after failure and keeps the marketplace on removal', async () => {
-  const { runPlugin } = await api();
+  const { runPlugins } = await api();
+  const request = { agents: ['codex'], action: 'install', scope: 'user' };
+  const resolve = () => ({ executable: 'native host', prefix: [] });
   const calls = [];
-  await runPlugin({ agent: 'codex', action: 'install', scope: 'user' }, {
-    invocation: { executable: 'native host', prefix: [] },
+  await runPlugins(request, {
+    resolve,
     run: async (file, args) => { calls.push([file, args]); },
   });
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], 'native host');
   assert.equal(calls[0][1].at(-1), 'fachriaziz/polishup');
   let count = 0;
-  await assert.rejects(runPlugin({ agent: 'codex', action: 'install', scope: 'user' }, {
-    invocation: { executable: 'native host', prefix: [] }, run: async () => { count++; throw new Error('native failed'); },
+  await assert.rejects(runPlugins(request, {
+    resolve, run: async () => { count++; throw new Error('native failed'); },
   }), /native failed/);
   assert.equal(count, 1);
 });
@@ -78,4 +93,21 @@ test('CLI plugin previews need no host executable, do not alter files and reject
   const invalid = spawnSync(process.execPath, [cli, 'install', '--plugin', '--agent', 'opencode', '--no-input'], { cwd, encoding: 'utf8' });
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /Codex|Claude/);
+});
+
+test('native batches retain completed work and report failed, cancelled and unstarted stages', async () => {
+  const { runPlugins } = await api();
+  for (const reason of ['Cancelled.', 'host error']) {
+    const events = [];
+    let calls = 0;
+    await assert.rejects(runPlugins({ agents: ['codex', 'claude'], action: 'install' }, {
+      resolve: agent => ({ executable: agent, prefix: [] }),
+      run: async () => { if (++calls === (reason === 'Cancelled.' ? 1 : 4)) throw new Error(reason); },
+      report: (agent, args, status) => events.push([agent, args[1], status]),
+    }), error => error.message === reason);
+    assert.deepEqual(events.map(event => event[2]), reason === 'Cancelled.'
+      ? ['cancelled', 'not run', 'not run', 'not run']
+      : ['completed', 'completed', 'completed', 'failed']);
+    assert.deepEqual(events[2].slice(0, 2), ['claude', 'marketplace']);
+  }
 });

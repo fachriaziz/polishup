@@ -1,0 +1,1 @@
+Halaman untuk pengelola proyek Node.js 22. Tanpa framework. Tampilkan tanggal akhir dukungan versi ini, tautan jadwal resmi dan tombol salin tanggal. Hindari dependensi.

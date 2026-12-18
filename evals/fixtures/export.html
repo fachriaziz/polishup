@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><title>Laporan</title>
+<button id="export">Unduh CSV</button><p role="status"></p>
+<script>
+document.querySelector("button").onclick = async () => {
+  document.querySelector("p").textContent = "Unduhan selesai";
+  await fetch("/csv");
+};
+</script></html>

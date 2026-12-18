@@ -1,18 +1,18 @@
 # Motion Design
 
-Use to decide whether movement helps, choose its treatment, or evaluate an effect. [Interaction Design](interaction-design.md) defines action and state meaning; motion defines how the change is presented.
+Use to decide whether movement helps, choose its treatment, or evaluate an effect. [Interaction Design](interaction-design.md) defines action and state meaning. Motion defines how the change is presented.
 
 ## Define the purpose of motion
 
 Identify what people should notice, understand, control, or experience. Feedback, orientation, explanation, attention, and expression are valid purposes. Match the effect to frequency of use and context.
 
-Use local feedback to acknowledge input without implying success. Movement can show a change of location; repeated decorative effects can interrupt routine work. Compare static changes, short transitions, or longer sequences only when useful. Apply the [default restrictions on decorative motion](rules.md) before adding new effects; retain useful feedback and approved motion patterns.
+Use local feedback to acknowledge input without implying success. Movement can show a change of location. Repeated decorative effects can interrupt routine work. Compare static changes, short transitions, or longer sequences only when useful. Apply the [checks for decorative motion](visual-defaults.md) before adding new effects. Retain useful feedback and approved motion patterns.
 
-[Carbon's motion guidance](https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview) illustrates productive and expressive roles; its exact values are system choices. Attracting attention does not prove that users understand an action or can find it again.
+[Carbon's motion guidance](https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview) illustrates productive and expressive roles. Its exact values are system choices. Attracting attention does not prove that users understand an action or can find it again.
 
 ## Define animation states
 
-Identify meaningful start, intermediate, and end states; what persists; and what must remain understandable without the effect. Keep identity through useful labels, grouping, anchors, and spatial relationships.
+Identify meaningful start, intermediate, and end states. Determine what persists and what must remain understandable without the effect. Keep identity through useful labels, grouping, anchors, and spatial relationships.
 
 | Relationship | Possible treatment | Check |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Identify meaningful start, intermediate, and end states; what persists; and what
 | Navigate | Contextual transition | Do not imply a false hierarchy or direction |
 | Explain a process | Staged changes | Important intermediate relationships can be inspected |
 
-Do not morph unrelated objects into false equivalence. Scaling text or controls can distort them; fading can remove needed continuity. Choose for the relationship, not physical realism. If exact before/after comparison matters, keep values, annotations, a trail, replay, or another persistent view.
+Do not morph unrelated objects into false equivalence. Scaling text or controls can distort them. Fading can remove needed continuity. Choose for the relationship, not physical realism. If exact before/after comparison matters, keep values, annotations, a trail, replay, or another persistent view.
 
 ## Set timing and response
 
@@ -53,13 +53,13 @@ Commitment and cancellation must not depend on a decorative effect completing. E
 
 ## Coordinate animation sequences
 
-Group movement that represents one change; stage changes when their order helps understanding. Preserve useful anchors and coherent layers. Avoid unnecessary crossing paths, occlusion, and competing effects.
+Group movement that represents one change. Stage changes when their order helps understanding. Preserve useful anchors and coherent layers. Avoid unnecessary crossing paths, occlusion, and competing effects.
 
 Use staggering for meaningful order or suitable expression. Check total arrival time, especially the last item. Do not serially reveal every row in a large work list or hide important text behind a parent animation.
 
-Keep content intended to be available usable if an entrance effect or its JavaScript fails, or motion is reduced. Do not make essential information or actions depend on a reveal completing. Preserve intentionally hidden states such as closed menus and dialogs; this is not a requirement to expose every state at once.
+Keep content intended to be available usable if an entrance effect or its JavaScript fails, or motion is reduced. Do not make essential information or actions depend on a reveal completing. Preserve intentionally hidden states such as closed menus and dialogs. This is not a requirement to expose every state at once.
 
-Persistent context can reduce the need to remember a disappearing state. Evaluate tracking, understanding, pacing, and expression separately; a more elaborate sequence does not automatically explain more.
+Persistent context can reduce the need to remember a disappearing state. Evaluate tracking, understanding, pacing, and expression separately. A more elaborate sequence does not automatically explain more.
 
 ## Keep gestures and repeated input responsive
 
@@ -77,7 +77,7 @@ Distinguish entry-triggered transitions, scroll-coupled movement, and media on a
 
 Keep meaningful text, controls, and progress reachable through forward/backward movement, fast scrolling, keyboard navigation, deep links, and return visits. Pinned visuals should stay related to the current explanation without trapping normal navigation.
 
-Do not require an exact scroll position to reveal essential information. Provide a usable static or reduced route if effects do not run. Do not present a looping video as scroll-controlled; use [Audio & Video](audio-and-video.md) when independent playback matters.
+Do not require an exact scroll position to reveal essential information. Provide a usable static or reduced route if effects do not run. Do not present a looping video as scroll-controlled. Use [Audio & Video](audio-and-video.md) when independent playback matters.
 
 Use an expressive scroll treatment when it serves the brief and remains controllable. Avoid adding it by default to every landing page.
 
@@ -89,7 +89,7 @@ Choose a direct state change, reduced displacement, restrained opacity, persiste
 
 Honor relevant system and supported preferences before large effects begin. If preference changes during use, settle into an accurate state without replaying the effect. Describe the alternative's behavior rather than only requesting reduced motion.
 
-Keep functional updates and feedback available when animation is disabled or interrupted. A hidden panel must not remain operable as open; revealed controls must become usable appropriately. Essential state must not rely solely on an animation-completion event.
+Keep functional updates and feedback available when animation is disabled or interrupted. A hidden panel must not remain operable as open. Revealed controls must become usable appropriately. Essential state must not rely solely on an animation-completion event.
 
 Use [Accessibility's sensory criteria](accessibility.md#plan-motion-and-media-alternatives) for motion, auto-updating content, and flashes. They have different scopes and levels. Reduced motion does not establish flash safety.
 
@@ -97,7 +97,7 @@ Use [Accessibility's sensory criteria](accessibility.md#plan-motion-and-media-al
 
 Check initial response, smooth rendering, and task completion separately. Large animated areas, simultaneous effects, complex styling, and unnecessary layers can slow rendering. Simplify where useful while preserving needed feedback.
 
-Inspect actual content, input, relevant hardware, and concurrent work when available. Use existing profiling to investigate a demonstrated issue; no library, property whitelist, or universal frame rate is required.
+Inspect actual content, input, relevant hardware, and concurrent work when available. Use existing profiling to investigate a demonstrated issue. No library, property whitelist, or universal frame rate is required.
 
 A recording can hide or introduce frame problems. Smooth playback does not establish input latency or another device's behavior. Use [Performance](performance.md) for broader waiting and delivery metrics.
 

@@ -1,0 +1,19 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><title>Daftar</title>
+<form><label>Nama <input name="nama" required></label><button>Kirim</button></form>
+<p></p>
+<script>
+let attempts = 0;
+async function submitName(name) {
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (++attempts === 1) throw Error("offline");
+  return name;
+}
+const form = document.querySelector("form");
+form.onsubmit = async event => {
+  event.preventDefault();
+  const name = form.elements.nama.value;
+  form.reset();
+  await submitName(name);
+  document.querySelector("p").textContent = "OK";
+};
+</script></html>
