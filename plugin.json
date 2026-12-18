@@ -7,7 +7,7 @@
   "license": "MIT",
   "homepage": "https://github.com/fachriaziz/polishup",
   "repository": "https://github.com/fachriaziz/polishup",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity.",
   "extensions": {
     "com.openai": {

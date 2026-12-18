@@ -2,10 +2,11 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
-## Unreleased
+## [0.4.1] - 2026-12-18
 
-- Keep showcase media on GitHub to reduce installer downloads. Include privacy and security guidance in the npm package.
+- Moved showcase media to GitHub to reduce installer downloads. The npm package now includes privacy and security guidance.
 - Added plugin icons and a privacy policy link for directory submissions.
+- Documented Skills CLI installation, updates and removal alongside the guided installer.
 
 ## [0.4.0] - 2026-12-18
 
