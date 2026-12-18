@@ -1,20 +1,22 @@
 ---
 name: polishup
 license: MIT
-description: Create, edit, review or redesign writing, interfaces and code. Use for AI slop removal, UI/UX critique, product copy, localization, documentation, debugging, PR review and simplifying code. Skip mechanical edits, simple questions and specialist-only tasks unless asked for PolishUp.
+description: Create, improve or review writing, interfaces and code. Use for AI slop removal, copywriting, localization, documentation, UI/UX critique, redesign, debugging, PR review or simplifying code. Skip exact copies, mechanical edits, simple questions and tool-only tasks unless PolishUp is requested.
 ---
 
 # PolishUp
 
-Inspect the brief and existing work. Identify the audience, goal and constraints. Apply the requested action separately to each target. A request to review code and rewrite copy authorizes changes to the copy alone.
+Identify what the user wants changed, what to preserve and who will use the result. Apply each action only to its target. “Review the code and rewrite the error message” authorizes edits to the message alone.
 
-- **Review** reports what is wrong, where it happens, who it affects and how to fix it. Lead with the most consequential finding. If nothing needs fixing, say so and name any important untested scenario. Leave files untouched unless edits are requested.
+- **Review** leaves the target untouched. Lead with the most consequential finding. Give the location, evidence, impact and a practical fix. Separate observed problems from risks and preferences. If nothing actionable surfaced, say so and note any important gaps.
 - **Refine** changes only the requested details. **Redesign** can rethink the selected area. Preserve facts, style, behavior and public interfaces outside that scope.
-- **Create** follows the brief and project conventions even when undocumented.
+- **Create** follows the brief and existing project conventions. Deliver the requested artifact.
+
+For a rewrite, return the revised text first. For options or advice, propose changes without applying them.
 
 ## Route by decision
 
-Read applicable rules once. Add detail for unresolved decisions only. Use an index when no direct link fits. Follow paths relative to the containing file within this skill copy. Read the relevant section with exceptions or the selected file if needed. If unavailable, apply accessible guidance and report material gaps.
+Choose rows by the work requested, not every topic mentioned in the input. Read each required file once. Open optional sections only for unresolved decisions, keeping their exceptions. Use an index if no direct link fits. Resolve links from the file containing them in the active skill copy. If a reference is missing, use available guidance and flag material gaps.
 
 | Decision | Required | Optional detail |
 | --- | --- | --- |
@@ -23,7 +25,7 @@ Read applicable rules once. Add detail for unresolved decisions only. Use an ind
 | Create a screen, choose or review styling, layout, imagery or motion | [UI/UX](references/ui-ux/rules.md) and [visual defaults](references/ui-ux/visual-defaults.md) | [Visual design](references/ui-ux/visual-design.md), [color tools](references/colors.md) |
 | Implement, debug, simplify or review code | [Code](references/code/rules.md) | [Diagnosis](references/code/review.md), [implementation](references/code/implementation.md), [correctness](references/code/correctness.md), [index](references/code/index.md) |
 
-A label edit needs Writing. Choosing when it appears adds UI/UX. A handler-only fix needs Code. A supplied color pair needs only [color tools](references/colors.md) for arithmetic. Reading context alone adds no domain. Brief progress and completion notes use shared checks. Keep routing internal unless useful. Explicit requests in other fields use specialist methods. Interface defaults apply only to interfaces.
+A label edit needs Writing. Choosing when it appears adds UI/UX. A handler-only fix needs Code. For a contrast calculation alone, go directly to [color tools](references/colors.md). For explicitly requested work outside these domains, use the shared checks and relevant specialist methods. Keep routing internal. Brief progress notes use shared checks.
 
 ## Shared checks
 
@@ -42,6 +44,6 @@ Ask before expanding scope or resolving consequential ambiguity without a defens
 
 Use local evidence and specialist work when sufficient. Research when requested or required, for current or high-stakes claims, uncertain APIs and unfamiliar methods. Check primary sources, dates, versions and failure modes. Distinguish requirements from heuristics. Respect offline limits and omit unsupported consequential claims. See [research](references/research.md) for unresolved gaps.
 
-Compare with the brief and original. Trace promises through normal, missing and invalid inputs and recovery where relevant. Follow project checks within requested limits. In static review, inspect only. Never trigger live commitments for verification. Optional [text checks](references/tools.md#optional-text-check) and color helpers require Node.js 22+. Use [available alternatives](references/tools.md) or inspect directly.
+Compare the result with the brief and original. Run relevant project checks within the requested limits, including failure and recovery paths. In static review, inspect only. Never trigger live commitments for verification. Optional [text checks](references/tools.md#optional-text-check) and color helpers require Node.js 22+. Use [available alternatives](references/tools.md) or inspect directly.
 
 Deliver the result with material assumptions, prototype limits and deferred checks. Another model or score alone cannot establish correctness. Additional model runs and extended evaluations require authorization. Stop when the outcome is supported, including when no change is needed.

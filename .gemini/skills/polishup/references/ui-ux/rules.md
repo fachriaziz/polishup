@@ -24,6 +24,8 @@ For screen creation or decisions about styling, layout, imagery or motion, also 
 
 ## Check the result
 
-Check the affected task at realistic density. Choose relevant checks only. Trace a primary action to its destination and back using authorized evidence. Stop before a live commitment. For implementation evidence, [trace the frontend action](../code/review.md#trace-a-frontend-action). Open menus near scroll edges, check overlays and focus, and ensure content remains visible if a reveal fails. Try long labels and missing data. Inspect actual foreground and background pairs. A screenshot alone cannot verify interaction or accessibility. State what was checked.
+Match checks to the evidence. With a screenshot, describe visible issues at the shown size. A missing focus ring in a still image does not establish a keyboard defect. With source only, [trace the frontend action](../code/review.md#trace-a-frontend-action) and identify what still needs a running app.
+
+When interaction is available and permitted, follow the affected action to its destination and back. Stop before a live commitment. Choose relevant checks such as menus near scroll edges, overlay focus, failed reveals, long labels, missing data and actual foreground/background pairs. State what was checked.
 
 Use [visual review](visual-design.md#review-generic-design-patterns), [interaction states](interaction-design.md#define-relevant-states), [evaluation](design-evaluation.md), [Writing rules](../writing/rules.md) for UI text or the [index](index.md) for other decisions.

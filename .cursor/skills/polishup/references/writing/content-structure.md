@@ -2,6 +2,8 @@
 
 Use to organize information, develop paragraphs, connect ideas, and choose formats. Reuse the purpose, audience, and content. Preserve a structure that already works.
 
+[Prerequisites](#order-prerequisites-and-explanations) · [Technical docs](#document-a-working-path) · [Headings](#use-headings-for-navigation) · [Format](#choose-a-presentation-format) · [Repetition](#remove-repetition-and-check-structure)
+
 ## Choose a content structure
 
 Organize around the reader's task and the relationships in the material, rather than the order in which notes arrived. Select and combine structures as needed:

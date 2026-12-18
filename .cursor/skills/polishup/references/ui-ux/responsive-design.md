@@ -2,6 +2,8 @@
 
 Use when space, content, language, orientation, or input changes can affect usability. Reuse [Visual Design](visual-design.md) for hierarchy and [Interaction Design](interaction-design.md) for control behavior.
 
+[Breakpoints](#choose-content-based-breakpoints) · [Variable content](#handle-variable-text-and-data) · [Zoom](#support-text-resizing-and-zoom) · [Input methods](#support-different-input-methods) · [Preserving work](#preserve-work-during-layout-changes)
+
 ## Identify changing conditions
 
 Identify what varies: the available region, task, content, language, enlargement, input, orientation, obstructions, and concurrent work. A desktop can have a narrow split window. A large touch device can use a keyboard. Do not infer exclusive capabilities from a device label.

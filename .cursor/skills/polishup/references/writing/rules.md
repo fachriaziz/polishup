@@ -11,7 +11,9 @@ Apply to authored deliverables and prose reviews, including documents, interface
 
 ## Make the first sentence useful
 
-Name the task in words the reader would use. For a product introduction, say who can do what before naming the mechanism. Replace vague labels with an action or example. Keep precise terms people need to find a setting or run a command. Match visible labels exactly. If a sentence could describe a dozen products, add the detail that helps this reader decide.
+For instructions and product introductions, lead with what the reader can do. Use familiar words and keep exact labels needed to find a setting or run a command. Replace vague promises with a concrete action or example. Preserve intentional openings in stories, campaigns and quoted material.
+
+When revising one line across turns, keep the wording the user approved and change the part they identified. A request for alternatives calls for distinct options. Once the user chooses one, use it verbatim unless they ask for further edits.
 
 ## Anti-slop defaults
 

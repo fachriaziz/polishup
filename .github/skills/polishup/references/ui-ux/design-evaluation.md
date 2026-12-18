@@ -2,6 +2,8 @@
 
 Use to diagnose problems, select evaluation methods, prioritize findings, choose the extent of change, or verify repairs. A narrow task does not require a full audit, participant study, score, or separate report. Topic references supply design criteria. This reference supplies judgment and evaluation methods.
 
+[Evidence](#match-checks-to-available-evidence) · [Findings](#document-findings-with-evidence) · [Priority](#prioritize-findings) · [Verification](#verify-the-changes) · [When to stop](#know-when-to-stop)
+
 ## Define the review scope
 
 Reuse the brief, relevant tasks, conventions, findings, and constraints. Determine whether the work must identify a problem, choose an alternative, verify a repair, or assess a defined experience.

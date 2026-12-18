@@ -2,6 +2,8 @@
 
 Use to establish or compare visual concepts, research inspiration, select imagery, adapt crops, or check representation and reuse. [Visual Design](visual-design.md) covers hierarchy and layout. [UX Research](ux-research.md) covers unresolved product needs.
 
+[References](#research-visual-references) · [Concepts](#compare-visual-concepts) · [Cropping](#check-cropping-and-placement) · [Usage rights](#check-permission-for-the-intended-use)
+
 ## Define visual direction
 
 Reuse purpose, primary tasks, audience, real content, identity, platform, and delivery constraints. Preserve an established direction except for changes within the requested scope. A mismatch can justify a repair or a proposal for wider work. Judge the specific surface: the same product's marketing page, work dashboard, documentation, and gallery can need different density, emphasis, and expression.

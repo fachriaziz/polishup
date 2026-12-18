@@ -2,6 +2,8 @@
 
 Use for video, audio, players, background media, sound feedback, and time-based interaction. [Art Direction](art-direction.md) covers selection and identity. [Motion Design](motion-design.md) covers interface movement.
 
+[Autoplay](#choose-autoplay-deliberately) · [Controls](#provide-usable-playback-controls) · [Accessibility](#plan-media-accessibility) · [Loading](#balance-media-quality-and-loading)
+
 ## Choose media by user need
 
 Choose media when timing, movement, voice, demonstration, atmosphere, or narrative adds value, or when media consumption is the main task.

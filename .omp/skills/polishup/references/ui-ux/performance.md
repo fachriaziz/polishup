@@ -2,6 +2,8 @@
 
 Use for loading feedback, content availability, slow operations, work preservation, and performance measurement. [Interaction Design](interaction-design.md) defines states and recovery. This reference covers waiting and delivery.
 
+[Loading feedback](#choose-loading-feedback) · [Layout shifts](#prevent-disruptive-layout-shifts) · [Recovery](#preserve-work-during-interruptions) · [Long tasks](#support-long-running-operations) · [Metrics](#choose-relevant-metrics)
+
 ## Identify the operation and wait
 
 Identify the operation and what must be available or confirmed for the next meaningful action. Loading a shell, fetching choices, transferring, processing, saving, and confirming are different stages.

@@ -50,6 +50,21 @@ test('help and the install alias do not require an interactive terminal', t => {
   assert.deepEqual(fs.readdirSync(f.cwd), ['.git']);
 });
 
+test('reinstalling shows the shortcut without rewriting the skill or claiming activation', t => {
+  const f = fixture(t);
+  const args = ['--agent', 'codex', '--scope', 'project', '--no-input'];
+  const first = run(['install', ...args], f);
+  assert.equal(first.status, 0, first.stderr);
+  const again = run(['install', ...args], f);
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /0 changed, 1 unchanged/);
+  assert.match(again.stdout, /In Codex: \$polishup review/);
+  assert.doesNotMatch(again.stdout, /already up to date|activated/i);
+  const removed = run(['uninstall', ...args], f);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.doesNotMatch(removed.stdout, /In Codex:/);
+});
+
 test('help uses commands appropriate to the package publication status', async t => {
   const f = fixture(t);
   await fs.promises.cp(path.join(root, 'cli'), path.join(f.source, 'cli'), { recursive: true });

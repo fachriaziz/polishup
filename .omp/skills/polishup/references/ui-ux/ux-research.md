@@ -2,6 +2,8 @@
 
 Use when the design goal, user need, evidence, or direction is unresolved. For a settled narrow task, use the relevant section without reopening product strategy.
 
+[Assumptions](#assess-evidence-and-assumptions) · [When to ask](#ask-research-or-proceed) · [Methods](#choose-research-methods) · [Success criteria](#define-requirements-and-success-criteria)
+
 ## Frame the problem
 
 Inspect the brief, current product, content, components, brand guidance, design files, constraints, feedback, and prior research as relevant. Reuse established decisions. A project requirement states what is requested. It does not prove user demand.

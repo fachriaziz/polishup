@@ -274,29 +274,29 @@ async function main() {
         const names = targets.map(target => AGENTS[target.agent]).join(' + ');
         if (operation.kind === 'none') {
           unchanged++;
-          console.log(`${names}: ${action === 'uninstall' ? 'not installed' : 'unchanged; already up to date'}.`);
-          continue;
-        }
-        if (operation.conflicts.length && !replace) {
+          console.log(`${names}: ${action === 'uninstall' ? 'not installed' : 'installed files match this version'}.`);
+        } else if (operation.conflicts.length && !replace) {
           console.log(`${names}: skipped because conflicts were not approved for replacement.`);
           failed = true;
           skipped++;
           continue;
+        } else {
+          try {
+            const result = apply(operation, { replace });
+            changed++;
+            console.log(`${names}: ${action === 'uninstall' ? result.detached ? 'association removed; shared files retained' : 'removed' : operation.current.exists ? 'updated and verified' : 'installed and verified'}.`);
+            if (result.backup) console.log(`  Previous files retained at: ${result.backup}`);
+          } catch (error) {
+            console.log(`${names}: failed: ${error.message}`);
+            failed = true;
+            failedCount++;
+            continue;
+          }
         }
-        try {
-          const result = apply(operation, { replace });
-          changed++;
-          console.log(`${names}: ${action === 'uninstall' ? result.detached ? 'association removed; shared files retained' : 'removed' : operation.current.exists ? 'updated and verified' : 'installed and verified'}.`);
-          if (result.backup) console.log(`  Previous files retained at: ${result.backup}`);
-          if (action !== 'uninstall') for (const target of targets) console.log(`  In ${AGENTS[target.agent]}: ${target.invocation}`);
-        } catch (error) {
-          console.log(`${names}: failed: ${error.message}`);
-          failed = true;
-          failedCount++;
-        }
+        if (action !== 'uninstall') for (const target of targets) console.log(`  In ${AGENTS[target.agent]}: ${target.invocation}`);
       }
       console.log(`Result: ${changed} changed, ${unchanged} unchanged, ${skipped} skipped, ${failedCount} failed.`);
-      if (changed && action !== 'uninstall') {
+      if ((changed || unchanged) && action !== 'uninstall') {
         console.log('Start a new chat in your agent and try the shortcut above. The installer checks files only.');
       }
       if (failed) process.exitCode = 1;

@@ -2,6 +2,8 @@
 
 Use to choose components, keep repeated design decisions consistent, or decide what shared structure a project needs. Tokens, component libraries, and a complete design system are optional.
 
+[Reuse or extend](#reuse-combine-extend-or-create) · [States](#define-component-structure-and-states) · [Themes](#coordinate-themes-and-density) · [Tokens](#decide-when-to-use-tokens)
+
 ## Reuse project conventions
 
 Inspect the affected component family, nearby uses, guidance, and implemented controls. Identify:

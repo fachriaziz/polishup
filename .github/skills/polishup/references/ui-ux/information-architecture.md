@@ -2,6 +2,8 @@
 
 Use to organize information and capabilities, select navigation, sequence work, or diagnose findability and continuity. Preserve effective structures. A navigation edit does not require rebuilding the product architecture.
 
+[Navigation](#choose-navigation-by-scope-and-movement) · [Search and filters](#integrate-browsing-search-and-refinement) · [Task sequence](#sequence-work-around-dependencies-and-meaningful-stages) · [Return paths](#preserve-context-and-return-paths) · [Progressive disclosure](#plan-progressive-disclosure)
+
 ## Map content and tasks
 
 Reuse established goals and constraints. For an unfamiliar collection, inspect representative real content, core objects, attributes, relationships, ownership, tasks, and exceptions within the affected area.

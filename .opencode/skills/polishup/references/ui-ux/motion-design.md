@@ -2,6 +2,8 @@
 
 Use to decide whether movement helps, choose its treatment, or evaluate an effect. [Interaction Design](interaction-design.md) defines action and state meaning. Motion defines how the change is presented.
 
+[Timing](#set-timing-and-response) · [Easing](#choose-easing-and-motion-behavior) · [Scrolling](#keep-scroll-driven-motion-usable) · [Reduced motion](#provide-reduced-motion-alternatives) · [Interruption](#check-animation-and-interruption)
+
 ## Define the purpose of motion
 
 Identify what people should notice, understand, control, or experience. Feedback, orientation, explanation, attention, and expression are valid purposes. Match the effect to frequency of use and context.

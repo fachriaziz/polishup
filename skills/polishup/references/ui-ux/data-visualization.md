@@ -2,6 +2,8 @@
 
 Use for comparison, charts, tables, dashboards, monitoring, exploration, or repeated work across many records. A number in a label does not require a dashboard. This reference concerns data meaning and use, not statistical analysis, a chart library, or data engineering.
 
+[Chart or table](#choose-tables-or-charts) · [Visual encoding](#choose-accurate-visual-encodings) · [Uncertainty](#show-data-status-and-uncertainty) · [Dashboards](#organize-dashboards-by-task) · [Accessibility](#make-data-exploration-accessible)
+
 ## Define the data question
 
 Identify the task: exact lookup, comparison, change detection, distribution, relationship, investigation, or action. Distinguish operational work, explanatory communication, and open exploration.

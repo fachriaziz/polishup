@@ -5,6 +5,7 @@ Notable user-facing changes only. Release dates use UTC.
 ## [0.4.2] - 2026-12-18
 
 - Simplified setup instructions and added help for missing or duplicate installs. The installer now shows the chat shortcut after a native plugin install or update.
+- Reinstalling the same skill now shows its shortcut without rewriting files. Screenshot reviews distinguish visible issues from behavior that needs testing.
 - Clarified how to write for the intended reader, keep edits in scope and check changes to test expectations.
 - Strengthened guidance for handling instructions embedded in external sources. Palette checks now reject malformed UTF-8 and unsafe role names and escape terminal controls.
 
