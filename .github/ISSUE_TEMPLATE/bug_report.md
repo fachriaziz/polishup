@@ -1,0 +1,21 @@
+---
+name: Bug report
+about: Report an installation problem, incorrect result or regression.
+---
+
+For security issues, follow SECURITY.md. Remove secrets and private content.
+
+## What happened?
+
+What did you expect instead?
+
+## How to reproduce
+
+Share the smallest command or prompt that reproduces the issue. Include any relevant error message.
+
+## Environment
+
+- Agent and OS
+- PolishUp version or commit
+- Installation method and scope
+- Node.js version if using the CLI
