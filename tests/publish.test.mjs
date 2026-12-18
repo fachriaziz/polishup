@@ -36,12 +36,19 @@ test('invalid releases and registry responses fail closed', async () => {
 });
 
 test('verification waits for the selected tag and bounds retries', async () => {
-  let reads = 0;
   const updated = { ...registry, 'dist-tags': { latest: '0.10.0' }, versions: { ...registry.versions, '0.10.0': {} } };
-  await verify('0.10.0', 'latest', async () => ++reads < 6 ? registry : updated, () => {});
-  assert.equal(reads, 6);
+  await verify('0.10.0', 'latest', async () => updated, () => assert.fail('Unexpected delay'));
+
   let elapsed = 0;
-  await assert.rejects(verify('0.10.0', 'latest', async () => registry, ms => { elapsed += ms; }), /tag latest.*0\.10\.0/);
-  assert.ok(elapsed >= 120000 && elapsed <= 180000);
+  const wait = ms => {
+    assert.ok(ms > 0 && ms <= 30_000);
+    elapsed += ms;
+  };
+  await verify('0.10.0', 'latest', async () => elapsed < 300_000 ? registry : updated, wait);
+  assert.ok(elapsed >= 300_000 && elapsed < 330_000);
+
+  elapsed = 0;
+  await assert.rejects(verify('0.10.0', 'latest', async () => registry, wait), /tag latest.*0\.10\.0/);
+  assert.equal(elapsed, 600_000);
   await assert.rejects(verify('0.10.0', 'latest', async () => { throw new Error('offline'); }, () => assert.fail()), /offline/);
 });

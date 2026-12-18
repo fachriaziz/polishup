@@ -44,10 +44,16 @@ export async function readRegistry(request = fetch) {
 
 export async function verify(version, channel, read = readRegistry, wait = delay) {
   // npm can accept a publication minutes before the tag becomes visible.
-  for (const seconds of [0, 3, 6, 12, 24, 30, 30, 30, 30]) {
-    if (seconds) await wait(seconds * 1000);
+  let remaining = 10 * 60_000;
+  let interval = 3_000;
+  while (true) {
     const registry = await read();
     if (registry.name === 'polishup-cli' && registry.versions?.[version] && registry['dist-tags']?.[channel] === version) return;
+    if (!remaining) break;
+    const pause = Math.min(interval, remaining);
+    await wait(pause);
+    remaining -= pause;
+    interval = Math.min(interval * 2, 30_000);
   }
   throw new Error(`Registry tag ${channel} did not resolve to ${version}. Check npm before retrying the workflow.`);
 }
