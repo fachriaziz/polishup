@@ -17,7 +17,7 @@
         "category": "Productivity",
         "websiteURL": "https://github.com/fachriaziz/polishup",
         "supportURL": "https://github.com/fachriaziz/polishup/issues",
-        "privacyPolicyURL": "https://github.com/fachriaziz/polishup/blob/4132331884c59b275f48e04e4ad6b086771bd80a/PRIVACY.md",
+        "privacyPolicyURL": "https://github.com/fachriaziz/polishup/blob/main/PRIVACY.md",
         "logo": "./assets/readme/mark.svg",
         "composerIcon": "./assets/readme/mark.svg",
         "shortDescription": "Refine writing, UI and code",

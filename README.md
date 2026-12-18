@@ -104,4 +104,4 @@ The [color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polish
 
 From a checkout, run `npm ci --ignore-scripts` and `npm test`. Edit the canonical skill under `skills/polishup/`, then run `npm run sync` and repeat the tests.
 
-[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Support](https://github.com/fachriaziz/polishup/issues) · [MIT license](https://github.com/fachriaziz/polishup/blob/main/LICENSE) · [Color.js notice](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/scripts/NOTICE.txt)
+[Privacy](https://github.com/fachriaziz/polishup/blob/main/PRIVACY.md) · [Security](https://github.com/fachriaziz/polishup/blob/main/SECURITY.md) · [Support](https://github.com/fachriaziz/polishup/issues) · [MIT license](https://github.com/fachriaziz/polishup/blob/main/LICENSE) · [Color.js notice](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/scripts/NOTICE.txt)

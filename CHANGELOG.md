@@ -5,7 +5,7 @@ Notable user-facing changes only. Release dates use UTC.
 ## Unreleased
 
 - Keep showcase media on GitHub to reduce installer downloads. Include privacy and security guidance in the npm package.
-- Added plugin icons and a versioned privacy policy link for directory submissions.
+- Added plugin icons and a privacy policy link for directory submissions.
 
 ## [0.4.0] - 2026-12-18
 

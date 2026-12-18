@@ -3,7 +3,7 @@ name: Bug report
 about: Report an installation problem, incorrect result or regression.
 ---
 
-For security issues, follow SECURITY.md. Remove secrets and private content.
+For security issues, [report privately](https://github.com/fachriaziz/polishup/security/advisories/new). Remove secrets and private content.
 
 ## What happened?
 
