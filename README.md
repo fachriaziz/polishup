@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#showcase">Showcase</a> · <a href="#usage">Usage</a> · <a href="#compatibility">Compatibility</a> · <a href="#local-tools">Local tools</a>
+  <a href="#install">Install</a> · <a href="#showcase">Showcase</a> · <a href="#usage">Usage</a> · <a href="#install-by-agent">Agents</a> · <a href="#update-or-uninstall">Updates</a> · <a href="#local-tools">Local tools</a>
 </p>
 
 ## Install
@@ -21,13 +21,37 @@ Run this in your project folder with Node.js 22 or later.
 npx polishup-cli
 ```
 
-Choose your agent, then select **This project** for the current Git repository or **Personal installation** for all projects. Outside a Git repository, **This project** uses the current folder.
+Choose your agent and select **This project** or **Personal installation**. Start a new chat and ask for PolishUp by name.
 
-If your project has an older CLI installed, use `npx polishup-cli@latest`.
+[Install by agent](#install-by-agent) · [Update or uninstall](#update-or-uninstall)
 
-### Install by agent
+## Showcase
 
-For a direct install, choose **one** command. Native installs use the agent’s own CLI and your active account.
+Same brief and photo. The revised page highlights daily running and gives shoppers one clear next step.
+
+| Before · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-before.html) | After · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-after.html) |
+| --- | --- |
+| ![Road One with a generic headline and competing actions](https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/hero-before.png) | ![Road One with a daily running headline and one primary action](https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/hero-after.png) |
+
+[Photo by Marc Kleen on Unsplash](https://unsplash.com/photos/person-running-in-neon-green-sneakers-wD5hNp3O-1g)
+
+## Usage
+
+Ask PolishUp to **create**, **refine**, **redesign** or **review**. A review leaves your files unchanged.
+
+| Task | Example prompt |
+| --- | --- |
+| [Writing](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/writing/index.md) | Rewrite this payment error so customers know how to try again. Keep `{amount}` unchanged. |
+| [UI design](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/ui-ux/index.md) | Redesign the checkout for mobile. Match the spacing in this screenshot and keep our brand colors. |
+| [Code review](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/code/index.md) | Could clicking Pay twice charge a customer twice? Review the checkout code and suggest a fix. Leave the files unchanged. |
+
+**Share context.** Tell the agent who the work is for and what to keep. A screenshot or writing sample helps it match your style.
+
+PolishUp flags unsupported claims, repetitive layouts and unnecessary code. It avoids em dashes and semicolons in new prose while preserving exact quotes, data and code syntax.
+
+## Install by agent
+
+Choose one command. Use `--scope user` instead of `--scope project` for a personal skill. Native installs use your agent’s CLI and active account.
 
 | Agent | Project skill | Native install |
 | --- | --- | --- |
@@ -41,103 +65,48 @@ For a direct install, choose **one** command. Native installs use the agent’s 
 | Gemini CLI | `npx polishup-cli --agent gemini --scope project` | N/A |
 | GitHub Copilot | `npx polishup-cli --agent copilot --scope project` | N/A |
 
-For a personal skill, replace `--scope project` with `--scope user`. Claude Code also supports `--scope project` with `--native`. Add `--dry-run` to preview any command above.
-
-**Other options**
+Claude Code also supports `--native --scope project`. Hermes requires a trusted project for project installs.
 
 - [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
 - **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
 
-Start a new chat in your agent and try this prompt.
+### Chat shortcuts
 
-> Use PolishUp to rewrite “An error occurred during the authentication process” for a sign-in screen. Keep it short and don’t guess what went wrong.
-
-See [Compatibility](#compatibility) for agent shortcuts.
-
-## Showcase
-
-Both examples use the same photo and brief for a fictional running shoe. The second design tells shoppers the shoe is for daily runs and gives them one clear next step.
-
-| Before · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-before.html) | After · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-after.html) |
-| --- | --- |
-| ![Road One with a generic headline and competing actions](https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/hero-before.png) | ![Road One with a daily running headline and one primary action](https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/hero-after.png) |
-
-[Photo by Marc Kleen on Unsplash](https://unsplash.com/photos/person-running-in-neon-green-sneakers-wD5hNp3O-1g)
-
-## Usage
-
-Ask PolishUp to **create** something new, **refine** a draft, **redesign** a screen or **review** your work without editing files.
-
-| Task | Example prompt |
-| --- | --- |
-| [Writing](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/writing/index.md) | Rewrite this payment error so customers know how to try again. Keep `{amount}` unchanged. |
-| [UI design](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/ui-ux/index.md) | Redesign the checkout for mobile. Match the spacing in this screenshot and keep our brand colors. |
-| [Code review](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/code/index.md) | Could clicking Pay twice charge a customer twice? Review the checkout code and suggest a fix. Leave the files unchanged. |
-
-**Show the agent what you have in mind.** Tell it who the work is for and what to keep. Share a screenshot or writing sample and point out what you like about it.
-
-PolishUp looks for patterns like made-up claims, a card for every sentence or a new dependency for a one-line fix. Your examples help it tell an intentional choice from something worth changing.
-
-PolishUp leaves em dashes and semicolons out of new and revised text. Exact quotes, fixed data and required code syntax stay intact.
-
-## Compatibility
-
-| Agent | Installer ID | In agent chat |
+| Agent | Standalone skill | Native install |
 | --- | --- | --- |
-| Codex | `codex` | `$polishup review …` |
-| Claude Code, OpenCode, Antigravity | `claude`, `opencode`, `antigravity` | `/polishup review …` |
-| Cursor | `cursor` | Select PolishUp in the Agent slash menu |
-| Oh My Pi | `omp` | `/skill:polishup review …` |
-| Hermes | `hermes` | `/skill polishup`, then describe the task |
-| Gemini CLI, GitHub Copilot | `gemini`, `copilot` | Ask for PolishUp by name |
+| Codex | `$polishup` | `$polishup:polishup` |
+| Claude Code | `/polishup` | `/polishup:polishup` |
+| Antigravity | `/polishup` | Ask for PolishUp by name |
+| OpenCode | `/polishup` | N/A |
+| Cursor | Select PolishUp in the Agent slash menu | N/A |
+| Oh My Pi | `/skill:polishup` | N/A |
+| Hermes | `/skill polishup` | `/skill polishup` |
+| Gemini CLI, GitHub Copilot | Ask for PolishUp by name | N/A |
 
-Shortcuts vary by app. Hermes requires a trusted project for project installs.
+## Update or uninstall
 
-For personal Google accounts, choose **Antigravity**. [Google moved individual users to Antigravity CLI](https://github.com/google-gemini/gemini-cli/discussions/28017). Gemini CLI remains available for eligible enterprise and API key users.
-
-For native plugins, use `$polishup:polishup review …` in Codex or `/polishup:polishup review …` in Claude Code. In Antigravity, ask for PolishUp by name.
-
-### If PolishUp is missing or appears twice
-
-Open the project where you installed PolishUp and start a new chat. Try the shortcut for your installation method. If you see two copies, check for both a plugin and a standalone skill, or a project install and a personal install. Remove only the copy you no longer need.
-
-### Update or uninstall
-
-Use the same method you used for setup. For native Codex and Claude Code plugins, add `update` or `uninstall` immediately after `polishup-cli` and keep the original flags.
+Use the same method you used to install PolishUp.
 
 | Installer | Update | Remove |
 | --- | --- | --- |
 | PolishUp CLI | `npx polishup-cli update` | `npx polishup-cli uninstall` |
 | Skills CLI (project) | `npx skills update polishup -p` | `npx skills remove polishup` |
+| Native Codex | `npx polishup-cli update --native --agent codex` | `npx polishup-cli uninstall --native --agent codex` |
+| Native Claude Code | `npx polishup-cli update --native --agent claude` | `npx polishup-cli uninstall --native --agent claude` |
 | Native Antigravity | Save local edits and repeat the native install command | `agy plugin uninstall polishup` |
 | Hermes Skills Hub | `hermes skills update polishup` | `hermes skills uninstall polishup` |
 
-Check for updates with `npx polishup-cli update --dry-run` for standalone skills or `hermes skills check` for Hermes Hub. Use `agy plugin list` to see installed Antigravity versions.
-
-### Session notices
-
-The PolishUp CLI sets up notices for Codex, Claude Code, OpenCode 2 (terminal), Oh My Pi (interactive sessions) and Gemini CLI. Native Codex and Claude Code plugins include the same check. If you installed with one of these methods, update once to get the hooks.
-
-Antigravity and Hermes support the skill without session notices. Use the update command for your installer.
-
-When a session starts, PolishUp checks for missing core files and looks for a new release on npm at most once a day. It shows each new version once per installation. **No files are updated automatically by PolishUp.**
-
-Hooks require Node.js 22+ and may need host approval. Start project sessions from the project root. Set `POLISHUP_NO_NOTICES=1` before launching your agent to disable notices. Skills CLI and manual copies omit these hooks.
-
-For the native Claude Code plugin, you can [enable automatic updates](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) in the marketplace settings.
-
-For manual copies, preserve local edits before replacing or removing the skill folder and any command file you added.
+For a Claude Code project plugin, add `--scope project` to either command. For manual installs, back up local edits before replacing or removing the skill folder.
 
 ## Local tools
 
-These optional checks require Node.js 22 or later. Replace `draft.txt` with the path to your text file.
-
 ```sh
-npx polishup-cli@latest color check "#222222" "#ffffff"
-npx polishup-cli@latest text check draft.txt
+npx polishup-cli color check "#222222" "#ffffff"
+npx polishup-cli text check draft.txt
 ```
 
-The [color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) check contrast between two colors and can generate palette previews. The [text checker](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) finds em dashes, semicolons and leftover citation markers. Add `--source original.txt` to check for missing or extra variables like `{name}` in a translation. These checks cannot tell you who wrote the text.
+- [Color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) check contrast and generate palette previews.
+- [Text checker](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) flags em dashes, semicolons and leftover citation markers. Add `--source original.txt` to compare translation placeholders like `{name}`.
 
 ## Development
 

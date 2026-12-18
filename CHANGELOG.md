@@ -2,6 +2,10 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.5.1] - 2026-12-18
+
+- Simplified the README and grouped installation commands, chat shortcuts and updates by agent. No runtime changes.
+
 ## [0.5.0] - 2026-12-18
 
 - Added session notices for new releases and missing skill files in Codex, Claude Code, OpenCode 2, Oh My Pi and Gemini CLI. Update once to install the hooks. Set `POLISHUP_NO_NOTICES=1` to disable checks.
