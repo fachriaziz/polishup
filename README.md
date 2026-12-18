@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/polishup-cli"><img alt="npm version" src="https://img.shields.io/npm/v/polishup-cli?label=npm"></a>
+  <a href="https://www.skills.sh/fachriaziz/polishup/polishup"><img alt="PolishUp on skills.sh" src="https://img.shields.io/badge/skills.sh-PolishUp-222222"></a>
   <a href="https://github.com/fachriaziz/polishup/actions/workflows/checks.yml"><img alt="CI checks on main" src="https://github.com/fachriaziz/polishup/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/fachriaziz/polishup/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-365a8c"></a>
 </p>
@@ -77,6 +78,8 @@ npx polishup-cli@latest install --plugin --agent claude
 ```
 
 Codex uses personal scope. Claude Code also accepts `--scope project`. Add `--dry-run` to preview changes.
+
+Start a new session after installation. Use `$polishup:polishup review …` in Codex or `/polishup:polishup review …` in Claude Code.
 
 ### Update or uninstall
 
