@@ -1,7 +1,6 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/banner.png" alt="PolishUp" width="680"></h1>
 
-<p align="center"><strong>Catch AI slop before you ship.</strong><br>
-Improve your writing, design and code.</p>
+<p align="center">PolishUp helps AI agents write clearly, design better interfaces and keep code simple.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/polishup-cli"><img alt="npm version" src="https://img.shields.io/npm/v/polishup-cli?label=npm"></a>
@@ -60,7 +59,7 @@ Ask PolishUp to **create** something new, **refine** a draft, **redesign** a scr
 
 **Show the agent what you have in mind.** Tell it who the work is for and what to keep. Share a screenshot or writing sample and point out what you like about it.
 
-PolishUp looks for patterns like made-up claims, a card for every sentence or a new dependency for a one-line fix. Your examples help it tell an intentional choice from something worth changing.
+PolishUp also checks for **AI slop**, like made-up claims, a card for every sentence or a new dependency for a one-line fix. Your examples help it tell an intentional choice from something worth changing.
 
 PolishUp leaves em dashes and semicolons out of new and revised text. Exact quotes, fixed data and required code syntax stay intact.
 
