@@ -2,7 +2,7 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
-## Unreleased
+## [0.4.0] - 2026-12-18
 
 - Clarified mixed review and edit requests, static inspection limits, partial skill availability and focused routing. Aligned discovery prompts and checks across package formats.
 

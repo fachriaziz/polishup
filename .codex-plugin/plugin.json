@@ -1,6 +1,6 @@
 {
   "name": "polishup",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity.",
   "skills": "./skills/",
   "author": {
