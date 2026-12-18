@@ -91,17 +91,20 @@ test('npm packs the complete installer directly from source without development 
   const { loadPayload } = await import('../cli/installations.mjs');
   const core = Object.keys(loadPayload(root).files).map(file => 'skills/polishup/' + file);
   const expected = [...core, 'README.md', 'LICENSE', 'package.json', '.opencode/commands/polishup.md',
-    'assets/readme/banner.png', 'assets/readme/mark.svg', 'assets/readme/hero-before.png', 'assets/readme/hero-after.png',
-    'assets/readme/hero-before.html', 'assets/readme/hero-after.html', 'assets/readme/road-running.jpg',
+    'assets/readme/mark.svg', 'PRIVACY.md', 'SECURITY.md',
     'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
     '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
     'cli/plugins.mjs', 'cli/discovery.mjs',
     'cli/index.mjs', 'cli/hosts.mjs', 'cli/detection.mjs', 'cli/menu.mjs', 'cli/prompts.mjs', 'cli/installations.mjs', 'cli/update.mjs'];
   assert.deepEqual(packed.files.map(file => file.path).sort(), expected.sort());
   const included = new Set(packed.files.map(file => file.path));
+  const ui = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'))).extensions['com.openai'].interface;
+  for (const file of [ui.logo, ui.composerIcon]) assert.ok(included.has(path.posix.normalize(file)), file);
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     const target = match[1].split('#')[0];
+    const repoPath = target.match(/^https:\/\/(?:github\.com\/fachriaziz\/polishup\/(?:blob|tree)|raw\.githubusercontent\.com\/fachriaziz\/polishup)\/main\/(.+)$/);
+    if (repoPath) assert.ok(fs.existsSync(path.join(root, repoPath[1])), target);
     if (!target || /^[a-z][a-z\d+.-]*:/i.test(target)) continue;
     const relative = path.posix.normalize(decodeURIComponent(target));
     assert.ok(included.has(relative), `README.md links to an unpackaged file: ${target}`);

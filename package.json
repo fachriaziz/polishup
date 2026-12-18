@@ -14,6 +14,14 @@
   "keywords": [
     "agent-skills",
     "ai-agents",
+    "ai-slop",
+    "claude-code",
+    "codex",
+    "cursor",
+    "opencode",
+    "frontend-design",
+    "code-review",
+    "copywriting",
     "writing",
     "ui-ux",
     "code-quality"
@@ -30,7 +38,9 @@
     "node": ">=22"
   },
   "files": [
-    "assets/readme/",
+    "assets/readme/mark.svg",
+    "PRIVACY.md",
+    "SECURITY.md",
     "skills/polishup/SKILL.md",
     "skills/polishup/LICENSE.txt",
     "skills/polishup/agents/",

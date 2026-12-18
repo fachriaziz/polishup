@@ -38,7 +38,10 @@ test('invalid releases and registry responses fail closed', async () => {
 test('verification waits for the selected tag and bounds retries', async () => {
   let reads = 0;
   const updated = { ...registry, 'dist-tags': { latest: '0.10.0' }, versions: { ...registry.versions, '0.10.0': {} } };
-  await verify('0.10.0', 'latest', async () => ++reads === 1 ? registry : updated, 0);
-  assert.equal(reads, 2);
-  await assert.rejects(verify('0.10.0', 'latest', async () => registry, 0), /tag/);
+  await verify('0.10.0', 'latest', async () => ++reads < 6 ? registry : updated, () => {});
+  assert.equal(reads, 6);
+  let elapsed = 0;
+  await assert.rejects(verify('0.10.0', 'latest', async () => registry, ms => { elapsed += ms; }), /tag latest.*0\.10\.0/);
+  assert.ok(elapsed >= 120000 && elapsed <= 180000);
+  await assert.rejects(verify('0.10.0', 'latest', async () => { throw new Error('offline'); }, () => assert.fail()), /offline/);
 });

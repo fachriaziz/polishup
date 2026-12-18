@@ -42,13 +42,14 @@ export async function readRegistry(request = fetch) {
   return response.json();
 }
 
-export async function verify(version, channel, read = readRegistry, wait = 3000) {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt) await delay(wait);
+export async function verify(version, channel, read = readRegistry, wait = delay) {
+  // npm can accept a publication minutes before the tag becomes visible.
+  for (const seconds of [0, 3, 6, 12, 24, 30, 30, 30, 30]) {
+    if (seconds) await wait(seconds * 1000);
     const registry = await read();
     if (registry.name === 'polishup-cli' && registry.versions?.[version] && registry['dist-tags']?.[channel] === version) return;
   }
-  throw new Error(`Inspect registry tag ${channel} before retrying`);
+  throw new Error(`Registry tag ${channel} did not resolve to ${version}. Check npm before retrying the workflow.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
