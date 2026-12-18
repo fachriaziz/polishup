@@ -5418,7 +5418,8 @@ function generatePalette(input) {
     if (!object(input.roles) || Object.keys(input.roles).length < 1 || Object.keys(input.roles).length > 64) throw new Error("Supply 1 to 64 named roles.");
     if (!Array.isArray(pairs) || pairs.length < 1 || pairs.length > 128) throw new Error("Supply 1 to 128 explicit role pairs.");
     for (let [name, value] of Object.entries(input.roles)) {
-      if (!name.trim() || name.length > 128) throw new Error("Role names must contain 1 to 128 characters.");
+      if (!name.trim() || name.length > 128 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(name))
+        throw new Error("Role names must contain 1 to 128 characters without line breaks or control characters.");
       if (fields(value, ["color", "locked"], `role ${name}`), value.locked !== void 0 && typeof value.locked != "boolean") throw new Error("Role locked must be a boolean.");
       parseLiteral(value.color), roles[name] = { color: value.color, original: value.color, locked: value.locked === !0 };
     }
@@ -5530,25 +5531,29 @@ function reportExitCode(report) {
   return report.checks.some((check) => check.result === "fail") ? 1 : report.status === "incomplete" || report.checks.some((check) => check.result === "incomplete") ? 3 : 0;
 }
 async function readInput(file) {
-  let text;
+  let stream;
   if (file === "-") {
     if (process.stdin.isTTY) throw new Error("Pipe JSON to stdin when using --input -.");
-    let chunks = [], size = 0;
-    for await (let chunk of process.stdin) {
-      if (size += chunk.length, size > 1048576) throw new Error("Palette input exceeds 1 MiB.");
-      chunks.push(chunk);
-    }
-    text = Buffer.concat(chunks).toString("utf8");
+    stream = process.stdin;
   } else {
     let stat = fs.statSync(file);
     if (!stat.isFile() || stat.size > 1048576) throw new Error("Palette input must be a file of at most 1 MiB.");
-    text = fs.readFileSync(file, "utf8");
+    stream = fs.createReadStream(file);
   }
+  let chunks = [], size = 0;
+  for await (let chunk of stream) {
+    if (size += chunk.length, size > 1048576) throw new Error("Palette input exceeds 1 MiB.");
+    chunks.push(chunk);
+  }
+  let text = new TextDecoder("utf-8", { fatal: !0 }).decode(Buffer.concat(chunks));
   try {
-    return JSON.parse(text.replace(/^\uFEFF/, ""));
+    return JSON.parse(text);
   } catch {
     throw new Error("Palette input must contain valid JSON.");
   }
+}
+function terminalText(value) {
+  return value.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, (char) => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
 }
 function printReport(report, json) {
   if (json) {
@@ -5556,12 +5561,12 @@ function printReport(report, json) {
     return;
   }
   console.log(`${report.operation}: ${report.status}`);
-  for (let item of report.harmony || []) console.log(`  ${item.name}: ${item.color}`);
-  for (let [role, item] of Object.entries(report.roles || {})) console.log(`  ${role}: ${item.color}${item.locked ? " (locked)" : ""}`);
+  for (let item of report.harmony || []) console.log(`  ${item.name}: ${terminalText(item.color)}`);
+  for (let [role, item] of Object.entries(report.roles || {})) console.log(`  ${role}: ${terminalText(item.color)}${item.locked ? " (locked)" : ""}`);
   for (let check of report.checks)
-    console.log(`  ${check.foregroundRole || check.foreground} / ${check.backgroundRole || check.background}: ${check.result}, ${check.ratio === null ? check.reason : `${check.ratio.toFixed(4)}:1, minimum ${check.minimum}:1`}`);
+    console.log(`  ${terminalText(check.foregroundRole || check.foreground)} / ${terminalText(check.backgroundRole || check.background)}: ${check.result}, ${check.ratio === null ? check.reason : `${check.ratio.toFixed(4)}:1, minimum ${check.minimum}:1`}`);
   for (let limitation of report.limitations || []) console.log(`  Limit: ${limitation}`);
-  report.preview && console.log(`  Preview: ${report.preview}`);
+  report.preview && console.log(`  Preview: ${terminalText(report.preview)}`);
 }
 async function runColorCommand(args) {
   let help = `Usage: color check <foreground> <background> [--minimum <ratio>] [--json]
@@ -5617,7 +5622,7 @@ async function runCli(args) {
   try {
     return await runColorCommand(args);
   } catch (error) {
-    return args.includes("--json") ? console.log(JSON.stringify(makeReport(`color.${args[0] || "unknown"}`, { status: "error", message: error.message }))) : console.error(`PolishUp: ${error.message}`), 2;
+    return args.includes("--json") ? console.log(JSON.stringify(makeReport(`color.${args[0] || "unknown"}`, { status: "error", message: error.message }))) : console.error(`PolishUp: ${terminalText(error.message)}`), 2;
   }
 }
 process.argv[1] && fs2.realpathSync(process.argv[1]) === fs2.realpathSync(fileURLToPath(import.meta.url)) && (process.exitCode = await runCli(process.argv.slice(2)));

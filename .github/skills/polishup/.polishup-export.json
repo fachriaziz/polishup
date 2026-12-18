@@ -1,18 +1,18 @@
 {
   "schema": 1,
   "generatedBy": "polishup-native-export",
-  "revision": "8092fe13d162c9d2792ed31de48f62ac9736a47f44160e8f99b0e4bccbdf9779",
+  "revision": "803b1125dc9eab5ffd0a954c28b1c563a4ccc0c82dea7ecc12557f75ad0e1ed5",
   "files": {
     "LICENSE.txt": "5e05d64213ea78ab26f0ebd7a09810c00bcbd67136f48a7cd93cfe6235c40f90",
-    "SKILL.md": "daa2fb883793e2b5dc5f845d812c3a200a89945bd9ba6818957382cac0c47b84",
+    "SKILL.md": "9f8c577e6f9bcdd47048b22d1f1a3bd37ac32ba580dc5b4b1c867586bd14abe8",
     "agents/openai.yaml": "049b9db8ee1cdaf14ce7ce46a92d8c125c1c794c51f0559d9bae14588defad8d",
     "references/code/correctness.md": "05f142ef4ddcdce3fecd13fc8efd1eabc86f6b1d4838c1a4c13b4af0881b43c9",
     "references/code/implementation.md": "cca55dc7b8afc5797b2af9053ae77ac9a9404c08ff16620c9195c6fadd710f23",
     "references/code/index.md": "ff8fb6bf6e5a2f99702b9c38fc906aff52404ab4a661be7db746ab56d733937d",
     "references/code/review.md": "2b95f0fa0cdc19eb8cc2e2503277cc393a8a9cd133d71fa14b39dc5b600b1cbf",
     "references/code/rules.md": "f183d169b42680b0a377c4b55905fb67f51adc29459aeba42ca5dc2994688d00",
-    "references/colors.md": "cbaccfc760f976e587fcb2b8e98a11992a8fbfc131db8a2039f132348b8d0f6b",
-    "references/research.md": "3b952267e6eadb147f45a0bc0aa7e2270aad3668e5d75761dd086d25415a43b5",
+    "references/colors.md": "bbfbc716982910ed01c82a730b4d8a814e18c5fd7021adaafa64512753125b82",
+    "references/research.md": "1ed7a6806446660b41fcea9889460ee79803a6742bf59650abe4c4e804e2f88c",
     "references/tools.md": "39a86fcdf2ef9c160376ad9b2a852bbdcfdfff7d9381f21aef1ece26df0497d8",
     "references/ui-ux/accessibility.md": "e85cc278341a5a1bd5c5548048b6ac7b3c60a09f50b9a642819a4dce8be12bef",
     "references/ui-ux/art-direction.md": "4f1e231184872f2c25dbe72bc8ef363c604f1cca2d773dcdf3cca58ef10b7379",
@@ -45,7 +45,7 @@
     "references/writing/rules.md": "a2e1b9d723077ab0272345fc23f79a38a63618b522edb57f2e29412736956ab8",
     "references/writing/voice-and-tone.md": "e7f9b7567022e1520c148edd44133fb36bce42b4c4f9cde40a337f79a7d677c1",
     "scripts/NOTICE.txt": "487c85563853230680bcb55508c06e0df7f292c7eba0f1045e13a3246d06d84f",
-    "scripts/color.mjs": "9da1ceb9d7b1bed42c390cebe512a1f0fd70159e0c4ce63bcd2f1508aa647446",
+    "scripts/color.mjs": "d468b1a778d14f2ea643d75126902021df95c16aed63db9e6b11b10effd1fe67",
     "scripts/text.mjs": "ebe92e0332745aa60a8ebbbe95d706589cb06af76e3e67711566bb80cb1e9e77"
   }
 }

@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { makeReport, runColorCommand } from './color.mjs';
+import { makeReport, runColorCommand, terminalText } from './color.mjs';
 
 export async function runCli(args) {
   try { return await runColorCommand(args); }
   catch (error) {
     if (args.includes('--json')) console.log(JSON.stringify(makeReport(`color.${args[0] || 'unknown'}`, { status: 'error', message: error.message })));
-    else console.error(`PolishUp: ${error.message}`);
+    else console.error(`PolishUp: ${terminalText(error.message)}`);
     return 2;
   }
 }

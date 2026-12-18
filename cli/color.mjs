@@ -55,36 +55,41 @@ function reportExitCode(report) {
 
 async function readInput(file) {
   const maxBytes = 1024 * 1024;
-  let text;
+  let stream;
   if (file === '-') {
     if (process.stdin.isTTY) throw new Error('Pipe JSON to stdin when using --input -.');
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of process.stdin) {
-      size += chunk.length;
-      if (size > maxBytes) throw new Error('Palette input exceeds 1 MiB.');
-      chunks.push(chunk);
-    }
-    text = Buffer.concat(chunks).toString('utf8');
+    stream = process.stdin;
   } else {
     const stat = fs.statSync(file);
     if (!stat.isFile() || stat.size > maxBytes) throw new Error('Palette input must be a file of at most 1 MiB.');
-    text = fs.readFileSync(file, 'utf8');
+    stream = fs.createReadStream(file);
   }
-  try { return JSON.parse(text.replace(/^\uFEFF/, '')); }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of stream) {
+    size += chunk.length;
+    if (size > maxBytes) throw new Error('Palette input exceeds 1 MiB.');
+    chunks.push(chunk);
+  }
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+  try { return JSON.parse(text); }
   catch { throw new Error('Palette input must contain valid JSON.'); }
+}
+
+export function terminalText(value) {
+  return value.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
 function printReport(report, json) {
   if (json) { console.log(JSON.stringify(report, null, 2)); return; }
   console.log(`${report.operation}: ${report.status}`);
-  for (const item of report.harmony || []) console.log(`  ${item.name}: ${item.color}`);
-  for (const [role, item] of Object.entries(report.roles || {})) console.log(`  ${role}: ${item.color}${item.locked ? ' (locked)' : ''}`);
+  for (const item of report.harmony || []) console.log(`  ${item.name}: ${terminalText(item.color)}`);
+  for (const [role, item] of Object.entries(report.roles || {})) console.log(`  ${role}: ${terminalText(item.color)}${item.locked ? ' (locked)' : ''}`);
   for (const check of report.checks) {
-    console.log(`  ${check.foregroundRole || check.foreground} / ${check.backgroundRole || check.background}: ${check.result}, ${check.ratio === null ? check.reason : `${check.ratio.toFixed(4)}:1, minimum ${check.minimum}:1`}`);
+    console.log(`  ${terminalText(check.foregroundRole || check.foreground)} / ${terminalText(check.backgroundRole || check.background)}: ${check.result}, ${check.ratio === null ? check.reason : `${check.ratio.toFixed(4)}:1, minimum ${check.minimum}:1`}`);
   }
   for (const limitation of report.limitations || []) console.log(`  Limit: ${limitation}`);
-  if (report.preview) console.log(`  Preview: ${report.preview}`);
+  if (report.preview) console.log(`  Preview: ${terminalText(report.preview)}`);
 }
 
 export async function runColorCommand(args) {

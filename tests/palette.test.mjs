@@ -81,6 +81,29 @@ test('invalid palette contracts fail explicitly', () => {
   }
 });
 
+test('role names cannot inject lines or terminal controls into reports', () => {
+  for (const name of ['surface\npass', 'surface\x1b[0m', 'surface\u2028pass']) {
+    const input = roleInput();
+    input.roles[name] = input.roles.surface;
+    assert.throws(() => generatePalette(input), /role names/i);
+  }
+});
+
+test('palette input rejects damaged UTF-8 in files and pipes before writing a preview', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'polishup-input-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bytes = Buffer.from(JSON.stringify(roleInput()));
+  bytes[bytes.indexOf('surface')] = 0xff;
+  fs.writeFileSync(path.join(dir, 'input.json'), bytes);
+  for (const input of ['input.json', '-']) {
+    const result = spawnSync(process.execPath, [entry, 'color', 'generate', '--input', input,
+      '--preview', 'preview.html', '--json'], { cwd: dir, input: bytes, encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(JSON.parse(result.stdout).message, /utf-8/i);
+    assert.equal(fs.existsSync(path.join(dir, 'preview.html')), false);
+  }
+});
+
 test('preview contains escaped labels and checked pairs without executable scripts', () => {
   const input = { roles: { '<img src=x onerror=alert(1)>': { color: '#000', locked: true }, bg: { color: '#fff', locked: true } },
     pairs: [{ foreground: '<img src=x onerror=alert(1)>', background: 'bg', minimum: 4.5 }] };

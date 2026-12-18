@@ -23,7 +23,7 @@ The helper retains inputs and calculates the ratio before display rounding. Tran
 
 ## Generate candidates
 
-Provide JSON through `--input <file>`, or pipe it with `--input -`. The 1 MiB input, 64-role and 128-pair limits bound execution, not palette design. Unknown fields and invalid role/pair references are rejected.
+Use single-line role names without control characters. Provide UTF-8 JSON through `--input <file>`, or pipe it with `--input -`. The 1 MiB input, 64-role and 128-pair limits bound execution, not palette design. Unknown fields and invalid role/pair references are rejected.
 
 For harmony exploration:
 

@@ -98,7 +98,9 @@ export function generatePalette(input) {
     if (!object(input.roles) || Object.keys(input.roles).length < 1 || Object.keys(input.roles).length > 64) throw new Error('Supply 1 to 64 named roles.');
     if (!Array.isArray(pairs) || pairs.length < 1 || pairs.length > 128) throw new Error('Supply 1 to 128 explicit role pairs.');
     for (const [name, value] of Object.entries(input.roles)) {
-      if (!name.trim() || name.length > 128) throw new Error('Role names must contain 1 to 128 characters.');
+      if (!name.trim() || name.length > 128 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) {
+        throw new Error('Role names must contain 1 to 128 characters without line breaks or control characters.');
+      }
       fields(value, ['color', 'locked'], `role ${name}`);
       if (value.locked !== undefined && typeof value.locked !== 'boolean') throw new Error('Role locked must be a boolean.');
       parseLiteral(value.color);

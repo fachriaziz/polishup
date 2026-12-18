@@ -57,6 +57,18 @@ test('CLI JSON is parseable and preserves distinct check outcomes', () => {
   }
 });
 
+test('terminal reports escape control characters without rewriting JSON values', () => {
+  const color = 'var(--text)\npass\x1b[0m';
+  const plain = invoke(['check', color, '#fff']);
+  assert.equal(plain.status, 3);
+  assert.ok(plain.stdout.includes('var(--text)\\u000apass\\u001b[0m'));
+  const json = invoke(['check', color, '#fff', '--json']);
+  assert.equal(JSON.parse(json.stdout).checks[0].foreground, color);
+  const bad = invoke(['check', 'bad\x1b[0m', '#fff']);
+  assert.equal(bad.status, 2);
+  assert.ok(!bad.stderr.includes('\x1b'));
+});
+
 test('CLI rejects invalid invocations with error JSON and no installation', () => {
   for (const args of [['check', '#000'], ['check', 'bad', '#fff'], ['check', '#000', '#fff', '--minimum', '4.5junk'], ['unknown'], ['check', '#000', '#fff', '--fix']]) {
     const response = invoke([...args, '--json']);
