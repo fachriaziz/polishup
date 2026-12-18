@@ -9,6 +9,22 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(new URL('../cli/index.mjs', import.meta.url));
 const api = () => import('../cli/plugins.mjs');
 
+test('native Antigravity and Hermes use their own user-level managers', async () => {
+  const { pluginCommands, pluginInvocation } = await api();
+  for (const agent of ['antigravity', 'hermes']) {
+    assert.throws(() => pluginCommands(agent, 'install', 'project'), /scope user/);
+    const result = spawnSync(process.execPath, [cli, 'install', '--native', '--agent', agent, '--dry-run', '--no-input'], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(agent === 'hermes' ? 'hermes skills install fachriaziz/polishup/skills/polishup' :
+      'agy plugin install https://github.com/fachriaziz/polishup'));
+    assert.doesNotMatch(result.stdout, /check npm daily/);
+  }
+  assert.throws(() => pluginInvocation('antigravity', { launcher: 'antigravity.exe' }), /agy CLI/);
+  assert.throws(() => pluginCommands('antigravity', 'update'), /no plugin update/);
+  assert.deepEqual(pluginCommands('antigravity', 'uninstall'), [['plugin', 'uninstall', 'polishup']]);
+  for (const action of ['update', 'uninstall']) assert.deepEqual(pluginCommands('hermes', action), [['skills', action, 'polishup']]);
+});
+
 test('an interrupted native process cancels remaining steps and releases the listener', async () => {
   const { runPlugins } = await api();
   const before = process.listenerCount('SIGINT');

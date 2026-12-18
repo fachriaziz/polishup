@@ -7,12 +7,12 @@ export const HOSTS = {
   codex: { projectDir: '.agents', label: 'Codex', invocation: '$polishup review ...' },
   claude: { projectDir: '.claude', label: 'Claude Code', invocation: '/polishup review ...' },
   opencode: { projectDir: '.opencode', label: 'OpenCode', invocation: '/polishup review ...' },
+  antigravity: { projectDir: '.agents', label: 'Antigravity', invocation: '/polishup review ...' },
   cursor: { projectDir: '.cursor', label: 'Cursor', invocation: '/polishup review ... (select the skill in Agent chat)' },
+  hermes: { projectDir: '.agents', label: 'Hermes', invocation: '/skill polishup (then state the task and target)' },
   omp: { projectDir: '.omp', label: 'Oh My Pi (OMP)', invocation: '/skill:polishup review ... (when skill commands are enabled)' },
   gemini: { projectDir: '.gemini', label: 'Gemini CLI', invocation: 'Use the polishup skill to review ...; approve native activation when prompted.' },
   copilot: { projectDir: '.github', label: 'GitHub Copilot', invocation: 'Use the polishup skill to review ...' },
-  antigravity: { projectDir: '.agents', label: 'Antigravity', invocation: '/polishup review ...' },
-  hermes: { projectDir: '.agents', label: 'Hermes', invocation: '/skill polishup (then state the task and target)' },
   manual: { label: 'Manual destination', invocation: 'Read the installed SKILL.md and follow its linked references.' },
 };
 
@@ -145,6 +145,7 @@ export function getTarget({ agent, scope, cwd = process.cwd(), home = os.homedir
   const storageGroup = getStorageGroup(agent, scope);
   const target = {
     agent, scope, profile: effectiveProfile, projectRoot, configRoot,
+    hookRoot: agent === 'codex' && !(scope === 'user' && env.CODEX_HOME) ? path.join(base, '.codex') : configRoot,
     skillDir: path.join(configRoot, 'skills', 'polishup'),
     stateRoot: path.join(configRoot, '.polishup'),
     storageGroup,

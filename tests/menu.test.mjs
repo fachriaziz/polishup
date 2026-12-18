@@ -105,9 +105,29 @@ test('an existing Hermes installation keeps its selected location without a seco
   assert.equal(selected.profile, undefined);
 });
 
-function runInteractive(args, input, context) {
+test('setup flags only older installations and leaves the choice to the user', async t => {
+  const context = fixture(t);
+  const { getTarget, apply, plan, loadPayload } = await import('../cli/installations.mjs');
+  const { selectSetup } = await menu();
+  const payload = loadPayload(fileURLToPath(new URL('../', import.meta.url)));
+  for (const [scope, version] of [['project', '0.9.0'], ['user', '1.0.0']]) {
+    const target = getTarget({ ...context, agent: 'claude', scope });
+    apply(plan(target, { ...payload, version }, 'install'));
+  }
+  const ui = answers({ selections: ['update'] });
+  await selectSetup({ ui, context, bundledVersion: '0.10.0' });
+  assert.match(ui.calls[0].choices[1].label, /0\.10\.0/);
+  assert.match(ui.calls[1].choices[0].label, /0\.9\.0 -> 0\.10\.0/);
+  assert.doesNotMatch(ui.calls[1].choices[1].label, /->/);
+  const exit = answers({ selections: ['exit'] });
+  const result = await selectSetup({ ui: exit, context, bundledVersion: '0.9.0' });
+  assert.equal(exit.calls[0].choices[1].label, 'Update');
+  assert.deepEqual(result.installations.map(entry => entry.state.receipt.version), ['0.9.0', '1.0.0']);
+});
+
+function runInteractive(args, input, context, setup = '') {
   const entry = fileURLToPath(new URL('../cli/index.mjs', import.meta.url));
-  const program = `process.stdin.isTTY=true;process.argv=${JSON.stringify([process.execPath, entry, ...args])};await import(${JSON.stringify(new URL('../cli/index.mjs', import.meta.url).href)});`;
+  const program = `${setup}process.stdin.isTTY=true;process.argv=${JSON.stringify([process.execPath, entry, ...args])};await import(${JSON.stringify(new URL('../cli/index.mjs', import.meta.url).href)});`;
   const bootstrap = path.join(context.root, 'bootstrap.mjs');
   fs.writeFileSync(bootstrap, program);
   const env = { ...process.env, HOME: context.home, USERPROFILE: context.home, LOCALAPPDATA: context.home, CI: '0' };
@@ -119,6 +139,24 @@ function runInteractive(args, input, context) {
     cwd: context.cwd, env, input, encoding: 'utf8', timeout: 15000,
   });
 }
+
+test('a newer registry release respects cancellation and does not mask failed preview targets', async t => {
+  const context = fixture(t);
+  const { getTarget, apply, plan, loadPayload } = await import('../cli/installations.mjs');
+  const target = getTarget({ ...context, agent: 'claude', scope: 'project' });
+  const payload = loadPayload(fileURLToPath(new URL('../', import.meta.url)));
+  apply(plan(target, { ...payload, version: '0.0.1' }, 'install'));
+  const registry = `globalThis.fetch = async () => Response.json({name:'polishup-cli', version:'99.0.0'});`;
+  const cancelled = runInteractive(['--plain'], '2\n1\n2\n', context, registry);
+  assert.equal(cancelled.status, 0, cancelled.stderr || cancelled.stdout);
+  assert.match(cancelled.stdout, /Download and run PolishUp 99\.0\.0 from npm/);
+  assert.match(cancelled.stdout, /Cancelled\. No files changed/);
+  const preview = runInteractive(['update', '--agent', 'claude,codex', '--scope', 'project', '--dry-run', '--no-input'], '', context, registry);
+  assert.equal(preview.status, 1);
+  assert.match(preview.stdout, /failed to prepare/);
+  assert.match(preview.stdout, /newer package was not downloaded or executed/);
+  assert.equal(plan(target, payload, 'update').current.receipt.version, '0.0.1');
+});
 
 test('actual CLI retries invalid input and previews Codex plus a validated custom path without writing', t => {
   const context = fixture(t);
@@ -154,7 +192,7 @@ test('installation details expose a damaged receipt without modifying it', t => 
   const result = runInteractive(['--plain'], '4\n1\n', context);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Needs attention:.*receipt/);
-  assert.match(result.stdout, /Checked local files only\. Agent status and available updates were not checked\./);
+  assert.match(result.stdout, /Checked local files only\. Bundled version: \S+\. Agent status and npm were not checked\./);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
 });
 

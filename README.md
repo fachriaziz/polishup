@@ -15,27 +15,44 @@
 
 ## Install
 
-Open a terminal in your project folder and choose **one** install method.
-
-**Quick install** with the [Skills CLI](https://skills.sh/docs/cli)
+Run this in your project folder with Node.js 22 or later.
 
 ```sh
-npx skills add fachriaziz/polishup
+npx polishup-cli
 ```
 
-**Guided setup** with [polishup-cli](https://www.npmjs.com/package/polishup-cli) requires Node.js 22 or later.
+Choose your agent, then select **This project** for the current Git repository or **Personal installation** for all projects. Outside a Git repository, **This project** uses the current folder.
 
-```sh
-npx polishup-cli@latest
-```
+If your project has an older CLI installed, use `npx polishup-cli@latest`.
 
-In guided setup, choose your agent. Select **This project** to install in the current Git repository or **Personal installation** to use PolishUp across projects. Outside a Git repository, project installs use the current folder.
+### Install by agent
+
+For a direct install, choose **one** command. Native installs use the agent’s own CLI and your active account.
+
+| Agent | Project skill | Native install |
+| --- | --- | --- |
+| Codex | `npx polishup-cli --agent codex --scope project` | `npx polishup-cli --native --agent codex` |
+| Claude Code | `npx polishup-cli --agent claude --scope project` | `npx polishup-cli --native --agent claude` |
+| OpenCode | `npx polishup-cli --agent opencode --scope project` | N/A |
+| Antigravity | `npx polishup-cli --agent antigravity --scope project` | `npx polishup-cli --native --agent antigravity` |
+| Cursor | `npx polishup-cli --agent cursor --scope project` | N/A |
+| Hermes | `npx polishup-cli --agent hermes --scope project` | `npx polishup-cli --native --agent hermes` |
+| Oh My Pi | `npx polishup-cli --agent omp --scope project` | N/A |
+| Gemini CLI | `npx polishup-cli --agent gemini --scope project` | N/A |
+| GitHub Copilot | `npx polishup-cli --agent copilot --scope project` | N/A |
+
+For a personal skill, replace `--scope project` with `--scope user`. Claude Code also supports `--scope project` with `--native`. Add `--dry-run` to preview any command above.
+
+**Other options**
+
+- [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
+- **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
 
 Start a new chat in your agent and try this prompt.
 
 > Use PolishUp to rewrite “An error occurred during the authentication process” for a sign-in screen. Keep it short and don’t guess what went wrong.
 
-For other setups, see [native plugins](#native-plugins) or [manual installation](#manual-installation).
+See [Compatibility](#compatibility) for agent shortcuts.
 
 ## Showcase
 
@@ -71,25 +88,14 @@ PolishUp leaves em dashes and semicolons out of new and revised text. Exact quot
 | Claude Code, OpenCode, Antigravity | `claude`, `opencode`, `antigravity` | `/polishup review …` |
 | Cursor | `cursor` | Select PolishUp in the Agent slash menu |
 | Oh My Pi | `omp` | `/skill:polishup review …` |
-| Gemini CLI, GitHub Copilot | `gemini`, `copilot` | Ask for PolishUp by name |
 | Hermes | `hermes` | `/skill polishup`, then describe the task |
+| Gemini CLI, GitHub Copilot | `gemini`, `copilot` | Ask for PolishUp by name |
 
 Shortcuts vary by app. Hermes requires a trusted project for project installs.
 
-### Native plugins
+For personal Google accounts, choose **Antigravity**. [Google moved individual users to Antigravity CLI](https://github.com/google-gemini/gemini-cli/discussions/28017). Gemini CLI remains available for eligible enterprise and API key users.
 
-If you already use the Codex or Claude Code CLI, you can install PolishUp as a plugin from GitHub. Run the command for your agent, then start a new chat.
-
-| Agent | Install | In chat |
-| --- | --- | --- |
-| Codex | `npx polishup-cli@latest install --plugin --agent codex` | `$polishup:polishup review …` |
-| Claude Code | `npx polishup-cli@latest install --plugin --agent claude` | `/polishup:polishup review …` |
-
-Both commands install for your account. For Claude Code, add `--scope project` to install in one project. Add `--dry-run` to preview either command.
-
-### Manual installation
-
-Copy the entire [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. The Markdown files work without Node.js. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into your commands directory.
+For native plugins, use `$polishup:polishup review …` in Codex or `/polishup:polishup review …` in Claude Code. In Antigravity, ask for PolishUp by name.
 
 ### If PolishUp is missing or appears twice
 
@@ -97,12 +103,28 @@ Open the project where you installed PolishUp and start a new chat. Try the shor
 
 ### Update or uninstall
 
-Use the same installer you used for setup. For native plugins, replace `install` in the original command with `update` or `uninstall` and keep the other options.
+Use the same method you used for setup. For native Codex and Claude Code plugins, add `update` or `uninstall` immediately after `polishup-cli` and keep the original flags.
 
 | Installer | Update | Remove |
 | --- | --- | --- |
+| PolishUp CLI | `npx polishup-cli update` | `npx polishup-cli uninstall` |
 | Skills CLI (project) | `npx skills update polishup -p` | `npx skills remove polishup` |
-| PolishUp CLI | `npx polishup-cli@latest update` | `npx polishup-cli@latest uninstall` |
+| Native Antigravity | Save local edits and repeat the native install command | `agy plugin uninstall polishup` |
+| Hermes Skills Hub | `hermes skills update polishup` | `hermes skills uninstall polishup` |
+
+Check for updates with `npx polishup-cli update --dry-run` for standalone skills or `hermes skills check` for Hermes Hub. Use `agy plugin list` to see installed Antigravity versions.
+
+### Session notices
+
+The PolishUp CLI sets up notices for Codex, Claude Code, OpenCode 2 (terminal), Oh My Pi (interactive sessions) and Gemini CLI. Native Codex and Claude Code plugins include the same check. If you installed with one of these methods, update once to get the hooks.
+
+Antigravity and Hermes support the skill without session notices. Use the update command for your installer.
+
+When a session starts, PolishUp checks for missing core files and looks for a new release on npm at most once a day. It shows each new version once per installation. **No files are updated automatically by PolishUp.**
+
+Hooks require Node.js 22+ and may need host approval. Start project sessions from the project root. Set `POLISHUP_NO_NOTICES=1` before launching your agent to disable notices. Skills CLI and manual copies omit these hooks.
+
+For the native Claude Code plugin, you can [enable automatic updates](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) in the marketplace settings.
 
 For manual copies, preserve local edits before replacing or removing the skill folder and any command file you added.
 

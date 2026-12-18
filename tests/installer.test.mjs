@@ -68,6 +68,7 @@ test('reinstalling shows the shortcut without rewriting the skill or claiming ac
 test('help uses commands appropriate to the package publication status', async t => {
   const f = fixture(t);
   await fs.promises.cp(path.join(root, 'cli'), path.join(f.source, 'cli'), { recursive: true });
+  await fs.promises.cp(path.join(root, 'hooks'), path.join(f.source, 'hooks'), { recursive: true });
   fs.mkdirSync(path.join(f.source, '.opencode/commands'), { recursive: true });
   fs.copyFileSync(path.join(root, '.opencode/commands/polishup.md'), path.join(f.source, '.opencode/commands/polishup.md'));
   const localEntry = path.join(f.source, 'cli/index.mjs');

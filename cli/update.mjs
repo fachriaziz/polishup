@@ -2,20 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { compareVersions, PACKAGE_NAME } from './installations.mjs';
+import { stableVersion, latestVersion } from '../hooks/notify.mjs';
 
 const REGISTRY = 'https://registry.npmjs.org/';
-const stableVersion = version => typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version);
 
 export async function checkUpdate(metadata, { fetchImpl = fetch, env = process.env } = {}) {
   if (metadata.private) return { kind: 'local' };
   if (env.POLISHUP_UPDATE_HANDOFF === metadata.version) return { kind: 'current' };
-  let response;
-  try { response = await fetchImpl(`${REGISTRY}${encodeURIComponent(PACKAGE_NAME)}/latest`, { signal: AbortSignal.timeout(8000), redirect: 'error' }); }
+  let version;
+  try { version = await latestVersion(fetchImpl, 8000); }
   catch (error) { throw new Error(`Could not check for updates: ${error.message}. The installation was not changed. Retry when the registry is available.`); }
-  if (!response.ok) throw new Error(`Update registry returned HTTP ${response.status}. The installation was not changed. Retry later.`);
-  const latest = await response.json();
-  if (latest.name !== PACKAGE_NAME || !stableVersion(latest.version)) throw new Error('Invalid update package identity or version.');
-  return compareVersions(latest.version, metadata.version) > 0 ? { kind: 'newer', version: latest.version } : { kind: 'current' };
+  return compareVersions(version, metadata.version) > 0 ? { kind: 'newer', version } : { kind: 'current' };
 }
 
 export function updateInvocation(version, args, npmCli) {

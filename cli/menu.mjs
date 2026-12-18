@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import { AGENTS, getTarget, getManualTarget, inspect } from './installations.mjs';
+import { AGENTS, compareVersions, getTarget, getManualTarget, inspect } from './installations.mjs';
 import { projectRootFor, hermesProfiles } from './hosts.mjs';
 import { BACK } from './prompts.mjs';
 import { detectHarnesses } from './detection.mjs';
@@ -50,7 +50,7 @@ export function harnessChoices(context = {}, found = { installations: [] }) {
   return choices.sort((left, right) => rank(left) - rank(right));
 }
 
-export async function selectSetup({ action = 'install', explicitAction = false, agents = [], values = {}, ui, context = {}, resume }) {
+export async function selectSetup({ action = 'install', explicitAction = false, agents = [], values = {}, ui, context = {}, resume, bundledVersion }) {
   context = contextFor(context);
   const found = (!agents.length || ui.interactive) ? findInstallations({ ...context, scope: values.scope, profile: values.profile }) : { installations: [], issues: [] };
   const state = { action, agents: [...agents], scope: values.scope, profile: values.profile, destination: values.destination, ...resume };
@@ -72,13 +72,17 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
     try { return hermesProfiles(context).length > 0; }
     catch { return true; }
   };
+  const older = entry => bundledVersion && compareVersions(entry.state.receipt.version, bundledVersion) < 0;
+  const updateLabel = found.installations.some(older) ? `Update (version ${bundledVersion} available)` : 'Update';
   const steps = [
     { enabled: () => rootMenu, run: opts => ui.choose('What would you like to do?', [
-      { value: 'install', label: 'Install' }, { value: 'update', label: 'Update' },
+      { value: 'install', label: 'Install' }, { value: 'update', label: updateLabel },
       { value: 'uninstall', label: 'Uninstall' }, { value: 'details', label: 'View installation details' }, { value: 'exit', label: 'Exit' },
     ], { ...opts, initialValue: state.action }), save: value => { state.action = value; } },
     { enabled: existingMode, run: opts => ui.choose('Choose an existing installation', found.installations.map(entry => ({
-      value: entry, label: `${AGENTS[entry.target.agent]} (${entry.target.scope}${entry.target.profile ? `, ${entry.target.profile}` : ''})`, hint: entry.target.skillDir,
+      value: entry, hint: entry.target.skillDir,
+      label: `${AGENTS[entry.target.agent]} (${entry.target.scope}${entry.target.profile ? `, ${entry.target.profile}` : ''}) ${entry.state.receipt.version}` +
+        (state.action === 'update' && older(entry) ? ` -> ${bundledVersion}` : ''),
     })), { ...opts, initialValue: found.installations.find(entry => entry.target.agent === state.agents[0] && entry.target.scope === state.scope && entry.profile === state.profile) }), save: selectExisting },
     { enabled: () => !agents.length && !existingMode(), run: opts => ui.multi('Select agents', harnessChoices(context, found),
       { ...opts, initialValues: state.agents }), save: value => { state.agents = value; } },

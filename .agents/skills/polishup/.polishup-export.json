@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedBy": "polishup-native-export",
-  "revision": "c1cdf424b604f12476981afaea816f753efab44a42fcbe6c8cfc7343371f18cb",
+  "revision": "8395cc45a99d51a32392dc922c3d274eb5f752d981f90394bb6d6b52e0f64491",
   "files": {
     "LICENSE.txt": "5e05d64213ea78ab26f0ebd7a09810c00bcbd67136f48a7cd93cfe6235c40f90",
     "SKILL.md": "b292569ea53771aa3f5c7190dc13be4484e494a560e3bac7124934ad4de27088",
@@ -45,7 +45,7 @@
     "references/writing/rules.md": "c6b1833984e29b59ef442c44f4396271a80772109c09f068299c14d262f69833",
     "references/writing/voice-and-tone.md": "e7f9b7567022e1520c148edd44133fb36bce42b4c4f9cde40a337f79a7d677c1",
     "scripts/NOTICE.txt": "487c85563853230680bcb55508c06e0df7f292c7eba0f1045e13a3246d06d84f",
-    "scripts/color.mjs": "0d6bcfa807caccef54c4b8a1d0ae88c20c533e2c663e8bcf8761d9254c95c20f",
+    "scripts/color.mjs": "11ea2637649f1cf3c0aebb7f9bdd7d99755e1b4b84c5ad9c1b9cc4dee170f764",
     "scripts/text.mjs": "ebe92e0332745aa60a8ebbbe95d706589cb06af76e3e67711566bb80cb1e9e77"
   }
 }

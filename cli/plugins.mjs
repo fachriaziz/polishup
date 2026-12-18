@@ -3,14 +3,20 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { detectHarnesses } from './detection.mjs';
 
-export const PLUGIN_HOSTS = { codex: 'Codex / ChatGPT desktop', claude: 'Claude Code' };
+export const PLUGIN_HOSTS = { codex: 'Codex / ChatGPT desktop', claude: 'Claude Code', antigravity: 'Antigravity CLI', hermes: 'Hermes Skills Hub' };
 const selector = 'polishup@polishup-local';
 export const repository = 'fachriaziz/polishup';
 
 export function pluginCommands(agent, action, scope = 'user') {
-  if (!Object.hasOwn(PLUGIN_HOSTS, agent)) throw new Error('Native plugin installation supports Codex and Claude Code. Use the skill installer for other agents.');
+  if (!Object.hasOwn(PLUGIN_HOSTS, agent)) throw new Error('Native setup supports Codex, Claude Code, Antigravity and Hermes.');
   if (!['install', 'update', 'uninstall'].includes(action)) throw new Error('Invalid plugin action.');
   if (!['user', 'project'].includes(scope)) throw new Error('Invalid plugin scope.');
+  if (agent === 'hermes' || agent === 'antigravity') {
+    if (scope !== 'user') throw new Error('Use --scope user for native setup or omit --native for project skills.');
+    if (agent === 'hermes') return [['skills', action, action === 'install' ? repository + '/skills/polishup' : 'polishup']];
+    if (action === 'update') throw new Error('Antigravity CLI has no plugin update command. Check agy plugin list and manage the plugin in Antigravity.');
+    return [['plugin', action, action === 'install' ? 'https://github.com/' + repository : 'polishup']];
+  }
   if (agent === 'codex' && scope !== 'user') throw new Error('The native Codex CLI manages personal plugins. Use --scope user, or install a project-scoped skill without --plugin.');
   if (agent === 'codex') {
     if (action === 'uninstall') return [['plugin', 'remove', selector]];
@@ -27,8 +33,10 @@ export function pluginInvocation(agent, { env = process.env, platform = process.
   const detected = launcher ? undefined : detectHarnesses({ env, platform })[agent];
   const executable = launcher || (detected?.status === 'detected' ? detected.evidence : undefined);
   if (!executable) throw new Error(`${PLUGIN_HOSTS[agent]} CLI was not found. Install or update the host CLI, or use its native plugin manager. No host software was installed.`);
+  if (agent === 'antigravity' && !/^agy(\.exe)?$/i.test(path.basename(executable))) throw new Error('Install the agy CLI and add it to PATH.');
   if (platform !== 'win32' || !/\.(cmd|bat)$/i.test(executable)) return { executable, prefix: [] };
   // npm's Windows shims cannot be spawned directly. Resolve the declared Node entry instead.
+  if (agent === 'hermes') throw new Error('Use the native hermes executable instead of a batch launcher.');
   const packageName = agent === 'codex' ? '@openai/codex' : '@anthropic-ai/claude-code';
   for (const root of [path.join(path.dirname(executable), 'node_modules', packageName), path.join(path.dirname(executable), '..', packageName)]) {
     const manifest = path.join(root, 'package.json');

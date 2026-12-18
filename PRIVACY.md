@@ -10,6 +10,10 @@ The standalone text and color scripts process supplied inputs locally. Results g
 
 ## Installation and updates
 
+The PolishUp CLI registers session hooks for Codex, Claude Code and Gemini CLI, a terminal plugin for OpenCode 2 or an interactive extension for Oh My Pi. Native Codex and Claude Code packages include their own hook. These integrations check for missing core files and request public version metadata from `https://registry.npmjs.org/polishup-cli/latest` at most once per day per user cache. They send no prompts, files, project paths or installed versions. They do not download or execute the new release.
+
+The cache in `~/.polishup/notifications` holds the last check time, release version and notice state keyed by a hash of the installation path and agent. It can remain after uninstall and is safe to delete. Set `POLISHUP_NO_NOTICES=1` in the agent environment to skip these checks. Explicit CLI updates still contact npm.
+
 The installer checks local paths and configuration to identify agents and scopes. It writes skill files, installation records and recovery backups on your machine. Backups can include local edits and remain after uninstall. Review the recovery path printed by the CLI before deleting backups.
 
 Package downloads and update checks contact npm. GitHub, the Skills CLI and native plugin managers may also handle installation requests depending on the route you choose. Those services can receive network information such as your IP address and the requested package or repository. Their policies govern logging and retention. A manual copy avoids the installer and its update checks.

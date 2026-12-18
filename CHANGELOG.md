@@ -2,6 +2,13 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.5.0] - 2026-12-18
+
+- Added session notices for new releases and missing skill files in Codex, Claude Code, OpenCode 2, Oh My Pi and Gemini CLI. Update once to install the hooks. Set `POLISHUP_NO_NOTICES=1` to disable checks.
+- Added native setup for Antigravity and Hermes Skills Hub. Use `--native` to install through the host CLI.
+- The installer now highlights older skills and asks before running a newer installer in guided setup.
+- Grouped installation commands by agent and clarified update, removal and privacy guidance.
+
 ## [0.4.2] - 2026-12-18
 
 - Simplified setup instructions and added help for missing or duplicate installs. The installer now shows the chat shortcut after a native plugin install or update.

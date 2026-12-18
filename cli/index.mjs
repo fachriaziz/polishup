@@ -7,6 +7,7 @@ import { AGENTS, loadPayload, getManualTarget, getTarget, plan, apply, revision 
 import { checkUpdate, forwardedTargetArgs, runNewVersion } from './update.mjs';
 import { BACK, createPrompts } from './prompts.mjs';
 import { selectSetup } from './menu.mjs';
+import { syncNotices } from './notices.mjs';
 import { PLUGIN_HOSTS, pluginCommands, repository, runPlugins } from './plugins.mjs';
 import { discover, recoveryPaths } from './discovery.mjs';
 
@@ -24,9 +25,13 @@ Usage: ${helpCommand} [install|update|uninstall|color|text] [options]
   text check <file|->      Check text and compare variables with --source
 
 Choose your agent and where to install PolishUp. Flags are optional.
+Codex, Claude Code, OpenCode 2, Oh My Pi and Gemini CLI get session notices.
+Set POLISHUP_NO_NOTICES=1 in your agent environment to disable them.
+
   --agent <id[,id...]>      Select one or more agents (for example codex,claude)
   --scope project|user     Install for this project or your account
-  --plugin                 Use the native Codex or Claude Code plugin manager
+  --native                 Use Codex, Claude Code, Antigravity or Hermes management
+  --plugin                 Alias for --native
   --profile <name>         Select an existing Hermes user profile
   --destination <path>     Set a custom manual skill folder (must end in polishup)
   --dry-run                Show changes without writing files
@@ -38,6 +43,7 @@ Choose your agent and where to install PolishUp. Flags are optional.
 
 Examples:
   ${helpCommand}
+  ${helpCommand} update --dry-run
   ${helpCommand} update
   ${helpCommand} uninstall
   ${helpCommand} install --plugin --agent codex
@@ -79,6 +85,16 @@ function showDiscovery(target, hashes, details = false) {
   }
 }
 
+function notices(target, action, preview = false) {
+  if (metadata.private && action !== 'uninstall') return;
+  try {
+    const file = syncNotices(target, action === 'uninstall', preview);
+    if (file) console.log(`  Session notices (${action === 'uninstall' ? 'remove' : 'check npm daily'}): ${file}`);
+  } catch (error) {
+    console.error(`  Session notices skipped for ${AGENTS[target.agent]}: ${error.message}`);
+  }
+}
+
 function showRecovery(target) {
   for (const location of recoveryPaths(target)) console.log(`  Recovery: ${location}`);
 }
@@ -97,7 +113,7 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     agent: { type: 'string' }, scope: { type: 'string' }, profile: { type: 'string' }, destination: { type: 'string' }, 'dry-run': { type: 'boolean' },
     replace: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
-    plain: { type: 'boolean' }, 'no-input': { type: 'boolean' }, plugin: { type: 'boolean' },
+    plain: { type: 'boolean' }, 'no-input': { type: 'boolean' }, plugin: { type: 'boolean' }, native: { type: 'boolean' },
   } });
   let action = positionals[0] || 'install';
   if (positionals.length > 1 || !['install', 'update', 'uninstall'].includes(action)) throw new Error(`Unknown command: ${positionals.join(' ')}. Run polishup --help.`);
@@ -118,8 +134,9 @@ async function main() {
     const nativePlugins = async (selected, scope) => {
       if (values.profile || values.destination || values.replace) throw new Error('--profile, --destination, and --replace do not apply to native plugins. The host manages plugin locations and conflicts.');
       const operations = selected.map(agent => ({ agent, commands: pluginCommands(agent, action, scope) }));
-      console.log(`PolishUp CLI ${metadata.version} | native plugin | ${action} | ${scope} | Git source ${repository} | installed revision unknown`);
-      for (const { agent, commands } of operations) for (const args of commands) console.log(`  ${agent} ${args.join(' ')}`);
+      console.log(`PolishUp CLI ${metadata.version} | native setup | ${action} | ${scope} | Git source ${repository} | installed revision unknown`);
+      if (action !== 'uninstall' && selected.some(id => ['codex', 'claude'].includes(id))) console.log('Codex and Claude Code session notices check npm daily. Set POLISHUP_NO_NOTICES=1 to disable.');
+      for (const { agent, commands } of operations) for (const args of commands) console.log(`  ${agent === 'antigravity' ? 'agy' : agent} ${args.join(' ')}`);
       for (const agent of selected) {
         for (const location of ['project', 'user']) {
           try {
@@ -138,13 +155,14 @@ async function main() {
       if (action !== 'uninstall') {
         for (const agent of selected) {
           const prefix = agent === 'codex' ? '$' : '/';
-          console.log(`  In ${PLUGIN_HOSTS[agent]}: ${prefix}polishup:polishup review ...`);
+          const hint = agent === 'hermes' ? '/skill polishup' : agent === 'antigravity' ? 'Ask for PolishUp by name' : `${prefix}polishup:polishup review ...`;
+          console.log(`  In ${PLUGIN_HOSTS[agent]}: ${hint}`);
         }
       }
     };
-    if (values.plugin) {
+    if (values.plugin || values.native) {
       if (!agents.length) {
-        if (!ui.interactive) throw new Error('Supply --agent codex or --agent claude for native plugin installation outside an interactive terminal.');
+        if (!ui.interactive) throw new Error('Supply --agent codex, claude, antigravity or hermes for native setup.');
         agents = [await ui.choose('Choose a plugin host', Object.entries(PLUGIN_HOSTS).map(([value, label]) => ({ value, label })))];
       }
       await nativePlugins(agents, values.scope || 'user');
@@ -153,7 +171,7 @@ async function main() {
     const request = { action, explicitAction: positionals.length > 0, agents: [...agents], values: { ...values } };
     let draft;
     while (true) {
-      const selection = await selectSetup({ ...request, ui, resume: draft });
+      const selection = await selectSetup({ ...request, ui, resume: draft, bundledVersion: metadata.version });
       for (const issue of selection.issues || []) console.error(`Needs attention: ${issue.target.skillDir}: ${issue.error.message}`);
       if (selection.action === 'exit') return;
       if (selection.action === 'details') {
@@ -167,7 +185,7 @@ async function main() {
           console.log(`  ${changed ? 'Local changes found; replacement requires approval.' : 'Managed files match their installation record.'}`);
         }
         for (const { target } of selection.issues) showRecovery(target);
-        console.log('Checked local files only. Agent status and available updates were not checked.');
+        console.log(`Checked local files only. Bundled version: ${metadata.version}. Agent status and npm were not checked.`);
         const next = await ui.choose('Installation details', [{ value: 'exit', label: 'Exit' }], { back: true });
         if (next === BACK) { draft = undefined; continue; }
         if (selection.issues.length) process.exitCode = 1;
@@ -179,10 +197,10 @@ async function main() {
       values.profile = selection.profile;
       values.destination = selection.destination;
       if (ui.interactive && selection.canGoBack && action === 'install' && agents.every(agent => Object.hasOwn(PLUGIN_HOSTS, agent)) &&
-          (scope === 'user' || !agents.includes('codex'))) {
+          !values.profile && (scope === 'user' || agents.every(agent => agent === 'claude'))) {
         const format = await ui.choose('Installation type', [
           { value: 'skill', label: 'Standalone skill' },
-          { value: 'plugin', label: 'Native plugin', hint: 'Managed by the selected host; Codex plugins also support ChatGPT desktop' },
+          { value: 'plugin', label: 'Native setup', hint: 'Managed by the selected host in the active account' },
         ], { back: true });
         if (format === BACK) { draft = selection; continue; }
         if (format === 'plugin') { await nativePlugins(agents, scope); return; }
@@ -213,8 +231,9 @@ async function main() {
         const { operation, targets } = entry;
         const names = targets.map(target => AGENTS[target.agent]).join(' + ');
         const target = operation.target;
+        if (values['dry-run']) for (const item of targets) notices(item, action, true);
         console.log(`${names} | ${operation.kind} | ${target.agent === 'hermes' && target.profile ? `profile ${target.profile} | ` : ''}${target.skillDir}`);
-        console.log(`  Installed: ${operation.current.receipt?.version || (operation.current.exists ? 'unmanaged' : 'not installed')} | Available: ${payload.version} (${payload.revision.slice(0, 12)})`);
+        console.log(`  Installed: ${operation.current.receipt?.version || (operation.current.exists ? 'unmanaged' : 'not installed')} | Bundled: ${payload.version} (${payload.revision.slice(0, 12)})`);
         if (operation.conflicts.length) console.log(`  Conflicts: ${operation.conflicts.join('; ')}`);
         for (const noteTarget of targets.filter(item => item.discoveryNote)) console.log(`  ${AGENTS[noteTarget.agent]}: ${noteTarget.discoveryNote}`);
         for (const consumer of operation.current.consumers) {
@@ -226,12 +245,24 @@ async function main() {
         if (action !== 'uninstall') for (const item of targets) showDiscovery(item, payload.hashes);
       }
 
-      if (action === 'update') {
+      if (action === 'update' && valid.length) {
         const release = await checkUpdate(metadata);
         if (release.kind === 'local') console.log('Local build: checking bundled files. Public registry updates are disabled until publication.');
         if (release.kind === 'newer') {
           console.log(`Installer ${release.version} is available.`);
-          if (values['dry-run']) { console.log('Dry run: the newer package was not downloaded or executed.'); return; }
+          if (values['dry-run']) {
+            console.log('Dry run: the preview covers the bundled version only. The newer package was not downloaded or executed.');
+            if (failedBeforeApply.length) process.exitCode = 1;
+            return;
+          }
+          if (ui.interactive && selection.canGoBack) {
+            const choice = await ui.choose(`Download and run PolishUp ${release.version} from npm?`, [
+              { value: 'update', label: 'Continue with update' },
+              { value: 'cancel', label: 'Cancel' },
+            ], { back: true });
+            if (choice === BACK) { draft = selection; continue; }
+            if (choice === 'cancel') { console.log('Cancelled. No files changed.'); return; }
+          }
           const forwarded = forwardedTargetArgs({ agents, scope, profile: values.profile, destination: values.destination,
             replace: values.replace, plain: values.plain, noInput: values['no-input'] });
           ui.close();
@@ -293,6 +324,7 @@ async function main() {
             continue;
           }
         }
+        for (const target of targets) notices(target, action);
         if (action !== 'uninstall') for (const target of targets) console.log(`  In ${AGENTS[target.agent]}: ${target.invocation}`);
       }
       console.log(`Result: ${changed} changed, ${unchanged} unchanged, ${skipped} skipped, ${failedCount} failed.`);

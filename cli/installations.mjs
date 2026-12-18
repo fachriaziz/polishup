@@ -3,6 +3,8 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { HOSTS, getManualTarget, getTarget, getStorageGroup } from './hosts.mjs';
+import { compareVersions } from '../hooks/notify.mjs';
+export { compareVersions };
 
 export const AGENTS = Object.fromEntries(Object.entries(HOSTS).map(([key, host]) => [key, host.label]));
 export { getManualTarget, getTarget };
@@ -129,12 +131,6 @@ export function inspect(target) {
 
 function consumerId(consumer) {
   return `${consumer.agent}:${consumer.scope}:${consumer.profile ?? ''}`;
-}
-
-export function compareVersions(a, b) {
-  const left = a.split('.').map(Number), right = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1;
-  return 0;
 }
 
 function contains(parent, child) {
