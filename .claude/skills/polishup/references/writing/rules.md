@@ -9,6 +9,10 @@ Apply to authored deliverables and prose reviews, including documents, interface
 - Preserve actors, negation, dates, units, numbers, scope, conditions, certainty and attribution. Keep a proposal distinct from a shipped feature. Never invent experience, opposing views, consensus, credentials, citations or examples presented as facts.
 - Check what each source actually supports, including implied benefits. State what remains unknown. Do not agree to please the reader or manufacture a debate around a settled fact.
 
+## Make the first sentence useful
+
+Name the task in words the reader would use. For a product introduction, say who can do what before naming the mechanism. Replace vague labels with an action or example. Keep precise terms people need to find a setting or run a command. Match visible labels exactly. If a sentence could describe a dozen products, add the detail that helps this reader decide.
+
 ## Anti-slop defaults
 
 These patterns invite inspection. Keep a phrase or structure that expresses a real distinction, matches the intended voice or supports navigation. Mandatory rules above still apply.

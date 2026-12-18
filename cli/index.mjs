@@ -21,11 +21,11 @@ Usage: ${helpCommand} [install|update|uninstall|color|text] [options]
   update                   Update an existing installation
   uninstall                Remove an installation
   color check|generate     Check color pairs or generate palette candidates
-  text check <file|->      Inspect prose and optional --source placeholder counts
+  text check <file|->      Check text and compare variables with --source
 
-Choose the harness and location in the menu. Flags are optional:
-  --agent <id[,id...]>      Select one or more harnesses (for example codex,claude)
-  --scope project|user     Select the installation scope
+Choose your agent and where to install PolishUp. Flags are optional.
+  --agent <id[,id...]>      Select one or more agents (for example codex,claude)
+  --scope project|user     Install for this project or your account
   --plugin                 Use the native Codex or Claude Code plugin manager
   --profile <name>         Select an existing Hermes user profile
   --destination <path>     Set a custom manual skill folder (must end in polishup)
@@ -52,10 +52,10 @@ ${metadata.private
 function parseAgents(value) {
   if (value === undefined) return [];
   const agents = value.split(',').map(item => item.trim());
-  if (!agents.length || agents.some(agent => !agent)) throw new Error('Use comma-separated harness IDs without empty entries.');
+  if (!agents.length || agents.some(agent => !agent)) throw new Error('Use comma-separated agent IDs without empty entries.');
   const unknown = agents.filter(agent => !Object.hasOwn(AGENTS, agent));
-  if (unknown.length) throw new Error(`Unknown harness: ${unknown.join(', ')}. Choose --agent ${Object.keys(AGENTS).join(', ')}.`);
-  if (new Set(agents).size !== agents.length) throw new Error('List each harness only once in --agent.');
+  if (unknown.length) throw new Error(`Unknown agent: ${unknown.join(', ')}. Choose --agent ${Object.keys(AGENTS).join(', ')}.`);
+  if (new Set(agents).size !== agents.length) throw new Error('List each agent only once in --agent.');
   return agents;
 }
 
@@ -134,7 +134,13 @@ async function main() {
         env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env,
         report: (agent, args, status) => console.log(`${PLUGIN_HOSTS[agent]}: ${args.join(' ')}: ${status}`),
       });
-      console.log('Refresh plugins or start a new session in the host. Other plugins and standalone skill copies were not removed.');
+      console.log('Start a new chat to load the change. Standalone skills are managed separately.');
+      if (action !== 'uninstall') {
+        for (const agent of selected) {
+          const prefix = agent === 'codex' ? '$' : '/';
+          console.log(`  In ${PLUGIN_HOSTS[agent]}: ${prefix}polishup:polishup review ...`);
+        }
+      }
     };
     if (values.plugin) {
       if (!agents.length) {
@@ -161,7 +167,7 @@ async function main() {
           console.log(`  ${changed ? 'Local changes found; replacement requires approval.' : 'Managed files match their installation record.'}`);
         }
         for (const { target } of selection.issues) showRecovery(target);
-        console.log('Local file inspection only; harness activation and registry updates were not checked.');
+        console.log('Checked local files only. Agent status and available updates were not checked.');
         const next = await ui.choose('Installation details', [{ value: 'exit', label: 'Exit' }], { back: true });
         if (next === BACK) { draft = undefined; continue; }
         if (selection.issues.length) process.exitCode = 1;
@@ -291,7 +297,7 @@ async function main() {
       }
       console.log(`Result: ${changed} changed, ${unchanged} unchanged, ${skipped} skipped, ${failedCount} failed.`);
       if (changed && action !== 'uninstall') {
-        console.log('Refresh skills or start a new session if a harness does not show the change. File verification does not prove activation.');
+        console.log('Start a new chat in your agent and try the shortcut above. The installer checks files only.');
       }
       if (failed) process.exitCode = 1;
       return;

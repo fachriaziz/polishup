@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "generatedBy": "polishup-native-export",
-  "revision": "803b1125dc9eab5ffd0a954c28b1c563a4ccc0c82dea7ecc12557f75ad0e1ed5",
+  "revision": "eb014d07e2ff49ee5d090cc2a772307a53d94f8d7e42d189028bd22f197395e4",
   "files": {
     "LICENSE.txt": "5e05d64213ea78ab26f0ebd7a09810c00bcbd67136f48a7cd93cfe6235c40f90",
-    "SKILL.md": "9f8c577e6f9bcdd47048b22d1f1a3bd37ac32ba580dc5b4b1c867586bd14abe8",
-    "agents/openai.yaml": "049b9db8ee1cdaf14ce7ce46a92d8c125c1c794c51f0559d9bae14588defad8d",
+    "SKILL.md": "68fa46459a7fa6ecb3f794c30a0cebba61a99411784af3784105f36ba338ebec",
+    "agents/openai.yaml": "8a19ee081e6dbc0c5001633d43c4644c0280b13bd63f7d9215e93d47257b7ed7",
     "references/code/correctness.md": "05f142ef4ddcdce3fecd13fc8efd1eabc86f6b1d4838c1a4c13b4af0881b43c9",
     "references/code/implementation.md": "cca55dc7b8afc5797b2af9053ae77ac9a9404c08ff16620c9195c6fadd710f23",
     "references/code/index.md": "ff8fb6bf6e5a2f99702b9c38fc906aff52404ab4a661be7db746ab56d733937d",
     "references/code/review.md": "2b95f0fa0cdc19eb8cc2e2503277cc393a8a9cd133d71fa14b39dc5b600b1cbf",
-    "references/code/rules.md": "f183d169b42680b0a377c4b55905fb67f51adc29459aeba42ca5dc2994688d00",
+    "references/code/rules.md": "2254c45911d266f964b1e74db5141f0e2eeb32dccc330abbae6fb7443e40b5ea",
     "references/colors.md": "bbfbc716982910ed01c82a730b4d8a814e18c5fd7021adaafa64512753125b82",
     "references/research.md": "1ed7a6806446660b41fcea9889460ee79803a6742bf59650abe4c4e804e2f88c",
     "references/tools.md": "39a86fcdf2ef9c160376ad9b2a852bbdcfdfff7d9381f21aef1ece26df0497d8",
@@ -30,7 +30,7 @@
     "references/ui-ux/responsive-design.md": "52dc41d8b2207506c27fdaeba714724820889d23f5bfc9d610c5ae66abc3c954",
     "references/ui-ux/rules.md": "e0c04098ce632745320da8d2e42e674b884777cd0c37fd26c433d11e89c3e47c",
     "references/ui-ux/ux-research.md": "29c932c5543844af47ab56eef976d36918e1db352340bff9da79b4ed3c58b636",
-    "references/ui-ux/visual-defaults.md": "34bb182f5d9c503824ca7ddb8ca7a4d03a9a58b6f4f831ec45106a1a2b8750b9",
+    "references/ui-ux/visual-defaults.md": "589169b4c21a6e9bd63d30ba40da970008bc8c86ee1d1d832d27f8bbd23cb6df",
     "references/ui-ux/visual-design.md": "f1ad5021879e64e6df026945fe2adbc9d8ae3e6645ee43ae78e13603d99f01cf",
     "references/writing/accessibility-and-inclusion.md": "9b2a7aba748971375cd0ac67c2b97309693ac96d09072c7fcd30c9ed74ef0f10",
     "references/writing/content-and-evidence.md": "10e762918e71465b5372faf7dc3c2f71df0f011cead9a2d1da8e2cc36b654549",
@@ -42,10 +42,10 @@
     "references/writing/product-copy.md": "d68283966953cabe83a2f193bfdd5226b2017ade161acfe2f033a32e3a128c75",
     "references/writing/purpose-audience-context.md": "8aa256cfb18f0c6a4fb2d3faaa0d001c5c1dcddb0a71ae2998d8323037a9b09a",
     "references/writing/review-and-revision.md": "f0cf82e21f8e796d675fce0666bf83d4d83b60c85f431b0eacf67c26cc9ce199",
-    "references/writing/rules.md": "a2e1b9d723077ab0272345fc23f79a38a63618b522edb57f2e29412736956ab8",
+    "references/writing/rules.md": "4d1c09d8bf54e04646bd96007614fad69d970a597d8b1b417338bf61e5c10661",
     "references/writing/voice-and-tone.md": "e7f9b7567022e1520c148edd44133fb36bce42b4c4f9cde40a337f79a7d677c1",
     "scripts/NOTICE.txt": "487c85563853230680bcb55508c06e0df7f292c7eba0f1045e13a3246d06d84f",
-    "scripts/color.mjs": "d468b1a778d14f2ea643d75126902021df95c16aed63db9e6b11b10effd1fe67",
+    "scripts/color.mjs": "0d6bcfa807caccef54c4b8a1d0ae88c20c533e2c663e8bcf8761d9254c95c20f",
     "scripts/text.mjs": "ebe92e0332745aa60a8ebbbe95d706589cb06af76e3e67711566bb80cb1e9e77"
   }
 }

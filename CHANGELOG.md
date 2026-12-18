@@ -2,6 +2,12 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.4.2] - 2026-12-18
+
+- Simplified setup instructions and added help for missing or duplicate installs. The installer now shows the chat shortcut after a native plugin install or update.
+- Clarified how to write for the intended reader, keep edits in scope and check changes to test expectations.
+- Strengthened guidance for handling instructions embedded in external sources. Palette checks now reject malformed UTF-8 and unsafe role names and escape terminal controls.
+
 ## [0.4.1] - 2026-12-18
 
 - Moved showcase media to GitHub to reduce installer downloads. The npm package now includes privacy and security guidance.

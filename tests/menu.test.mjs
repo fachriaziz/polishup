@@ -142,7 +142,7 @@ test('actual CLI cancels on EOF and no-input reports the missing custom destinat
   const noInput = runInteractive(['install', '--agent', 'manual', '--scope', 'project', '--no-input'], '', context);
   assert.equal(noInput.status, 1);
   assert.match(noInput.stderr, /--destination/);
-  assert.doesNotMatch(noInput.stdout, /Choose|Select harnesses|folder path/);
+  assert.doesNotMatch(noInput.stdout, /Choose|Select agents|folder path/);
 });
 
 test('installation details expose a damaged receipt without modifying it', t => {
@@ -154,7 +154,7 @@ test('installation details expose a damaged receipt without modifying it', t => 
   const result = runInteractive(['--plain'], '4\n1\n', context);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Needs attention:.*receipt/);
-  assert.match(result.stdout, /Local file inspection only/);
+  assert.match(result.stdout, /Checked local files only\. Agent status and available updates were not checked\./);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
 });
 
@@ -168,7 +168,7 @@ test('plain prompts retry invalid selections, retain pasted answers and cancel o
   output.on('data', chunk => { transcript += chunk; });
   const ui = await createPrompts({ input, output, plain: true, env: {} });
   try {
-    const selection = ui.multi('Select harnesses', [{ value: 'codex', label: 'Codex' }, { value: 'manual', label: 'Custom destination' }]);
+    const selection = ui.multi('Select agents', [{ value: 'codex', label: 'Codex' }, { value: 'manual', label: 'Custom destination' }]);
     input.end('0\n1, 2\n/custom/skills/polishup\n');
     assert.deepEqual(await selection, ['codex', 'manual']);
     assert.equal(await ui.text('Folder path'), '/custom/skills/polishup');
@@ -207,7 +207,7 @@ test('Back from scope retains harness selection and permits changing the selecti
   const selected = await selectSetup({ explicitAction: true, agents: [], values: {}, ui, context });
   assert.deepEqual(selected.agents, ['claude']);
   assert.equal(selected.destination, undefined);
-  assert.equal(ui.calls.filter(call => call.message === 'Select harnesses').length, 2);
+  assert.equal(ui.calls.filter(call => call.message === 'Select agents').length, 2);
 });
 
 test('Back from a custom path can change scope without losing the entered draft', async t => {

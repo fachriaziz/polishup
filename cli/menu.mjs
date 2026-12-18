@@ -80,7 +80,7 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
     { enabled: existingMode, run: opts => ui.choose('Choose an existing installation', found.installations.map(entry => ({
       value: entry, label: `${AGENTS[entry.target.agent]} (${entry.target.scope}${entry.target.profile ? `, ${entry.target.profile}` : ''})`, hint: entry.target.skillDir,
     })), { ...opts, initialValue: found.installations.find(entry => entry.target.agent === state.agents[0] && entry.target.scope === state.scope && entry.profile === state.profile) }), save: selectExisting },
-    { enabled: () => !agents.length && !existingMode(), run: opts => ui.multi('Select harnesses', harnessChoices(context, found),
+    { enabled: () => !agents.length && !existingMode(), run: opts => ui.multi('Select agents', harnessChoices(context, found),
       { ...opts, initialValues: state.agents }), save: value => { state.agents = value; } },
     { enabled: () => !values.scope && !existingMode(), run: opts => ui.choose('Where should PolishUp be available?', [
       { value: 'project', label: 'This project', hint: projectRootFor(context.cwd) },

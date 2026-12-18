@@ -5,7 +5,7 @@
 - Identify the gap at the real entry point and what must stay unchanged. Questions and reviews do not authorize patches.
 - Check whether correcting an input, removing an obsolete override or using an existing option solves the problem. Otherwise change the responsible implementation directly. Prefer compatible project facilities, platform features and installed packages before building another mechanism.
 - For a local fix, start at the affected symbol and nearest caller or test. Widen the search if the evidence points elsewhere. Avoid creating a generator, dependency, framework, migration or public setting for a one-off edit.
-- Keep each changed hunk tied to a requirement, a real dependency, a safeguard or verification. Exclude unrelated formatting, lockfile churn and opportunistic refactors. Preserve others' edits.
+- Keep each changed hunk tied to a requirement, a real dependency, a safeguard or verification. Compare the final diff with the starting state and the requested outcome. Remove only your unrelated formatting, lockfile churn and extra refactors. Preserve others' edits, including changes in the same file.
 
 ## Preserve correctness
 
@@ -14,7 +14,7 @@
 - For version-sensitive choices, identify supported targets and check official documentation for those versions. Verify uncertain APIs, imports and package identity. Prefer stable supported patterns. Avoid unrelated migrations.
 - Keep control flow readable. Name important units and states. Explain non-obvious constraints and preserve required notices. Remove redundant narration, dead branches and scratch code introduced by the change.
 - Propagate failures or handle them deliberately. Avoid swallowed exceptions, invented fallback data, unbounded retries, timing guesses and hardcoded success. Preserve validation, access checks and cleanup. Wait for observable completion.
-- Exercise the behavior a user relies on. Derive expected results from the contract. Never hide a regression by loosening assertions, suppressing errors, bypassing types or mocking the behavior under test.
+- Exercise the behavior a user relies on. Derive expected results from the contract. Never hide a regression by loosening assertions, suppressing errors, bypassing types or mocking the behavior under test. If an expectation must change, identify the requirement that changed first. Keep a case that would still catch the original failure when applicable.
 
 ## Anti-slop checks
 

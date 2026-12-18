@@ -8,8 +8,8 @@ description: Create, edit, review or redesign writing, interfaces and code. Use 
 
 Inspect the brief and existing work. Identify the audience, goal and constraints. Apply the requested action separately to each target. A request to review code and rewrite copy authorizes changes to the copy alone.
 
-- **Review** reports location, trigger, impact and remedy, or no actionable issue. Leave the target untouched. Examples are proposals.
-- **Refine** improves requested aspects. **Redesign** reworks agreed aspects. Preserve satisfactory work, identity, facts, behavior and contracts outside scope.
+- **Review** reports what is wrong, where it happens, who it affects and how to fix it. Lead with the most consequential finding. If nothing needs fixing, say so and name any important untested scenario. Leave files untouched unless edits are requested.
+- **Refine** changes only the requested details. **Redesign** can rethink the selected area. Preserve facts, style, behavior and public interfaces outside that scope.
 - **Create** follows the brief and project conventions even when undocumented.
 
 ## Route by decision

@@ -2,11 +2,11 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "polishup",
   "displayName": "PolishUp",
-  "version": "0.4.1",
-  "description": "Create, review and refine writing, interfaces and code. Catch generic AI output, misleading copy, usability problems and unnecessary complexity.",
+  "version": "0.4.2",
+  "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits.",
   "suggestedPrompts": [
     "Use PolishUp to review this draft without changing it.",
-    "Use PolishUp to refine this interface while preserving its visual identity.",
-    "Use PolishUp to simplify this code while preserving its behavior and public contracts."
+    "Use PolishUp to make this screen easier to navigate. Keep the current colors and fonts.",
+    "Use PolishUp to simplify this code without changing how it works or how other code calls it."
   ]
 }
