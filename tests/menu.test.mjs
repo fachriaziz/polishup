@@ -131,6 +131,7 @@ function runInteractive(args, input, context, setup = '') {
   const bootstrap = path.join(context.root, 'bootstrap.mjs');
   fs.writeFileSync(bootstrap, program);
   const env = { ...process.env, HOME: context.home, USERPROFILE: context.home, LOCALAPPDATA: context.home, CI: '0' };
+  if (context.env.PATH !== undefined) env.PATH = context.env.PATH;
   for (const name of ['CODEX_HOME', 'CLAUDE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME', 'GEMINI_CLI_HOME',
     'HERMES_HOME', 'HERMES_DATA_DIR_SUFFIX', 'PI_CODING_AGENT_DIR', 'OMP_PROFILE', 'PI_PROFILE', 'PI_CONFIG_DIR', 'XDG_DATA_HOME']) delete env[name];
   const choices = harnessChoices({ ...context, env }, { installations: [] });
@@ -293,7 +294,9 @@ test('Back from a custom path can change scope without losing the entered draft'
 
 test('final review Back can revise the target before any installation is written', t => {
   const context = fixture(t);
-  const result = runInteractive(['--plain'], '{codex}\n1\nb\nb\n{claude}\n1\n3\n', context);
+  // Without a native manager, Cancel follows Install directly.
+  context.env.PATH = '';
+  const result = runInteractive(['--plain'], '{codex}\n1\nb\nb\n{claude}\n1\n2\n', context);
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   assert.match(result.stdout, /Back/);
   assert.match(result.stdout, /Claude Code \| install/);
