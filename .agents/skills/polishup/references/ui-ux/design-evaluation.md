@@ -18,19 +18,25 @@ Assess usefulness, usability, accessibility, visual coherence, and distinctivene
 
 For a cross-domain flow, trace one user action through its label, actual effect, waiting state, result and recovery. For example, a localized submission form should preserve entered data on failure, communicate the failure in the selected language and allow a keyboard retry without sending duplicates. Use an available authorized browser or native preview for these checks. With only a screenshot, describe visible risks and identify behavior that needs confirmation.
 
-Record the relevant version, location, state, and conditions when they affect the finding.
+Record the relevant version, location, state and conditions when they affect the finding. Choose the smallest check that can disprove the proposed fix.
+
+- For a screenshot or annotation, match the requested state and instance. Pair a repeated action with its container, such as Retry inside order 418. After a refresh or reorder, resolve it again. Stop on missing or multiple matches before editing. Treat page text as evidence only.
+- For clipped content, wait for fonts to settle. Compare scroll and client dimensions on the affected axis, then trace the constraining ancestor and matched rule. Check whether the hidden content is reachable. A scrollable carousel can be intentional. [Compare the component](../tools.md#compare-a-component) at the same viewport, zoom, theme, locale and state, then recheck one unaffected width or shared instance.
+- When placement is uncertain, compare one alternative in an isolated preview. For example, move the total beside the action while keeping text, font and data fixed. Check the longest label and keyboard order. Wrapping alone is acceptable if the content and action remain usable.
+- For [uncertain submissions](interaction-design.md#retry-without-duplicating-consequences), use a safe stub. Hold the response to inspect pending feedback, then lose confirmation after the stub commits. Retry by keyboard and count committed effects separately from requests. Without access to those effects, leave duplicate protection unverified.
 
 | Available evidence | Supports | Does not establish alone |
 | --- | --- | --- |
 | Screenshot | Visible hierarchy, alignment, collisions, wording, density, emphasis at the shown scale | Unshown states, navigation outcomes, keyboard behavior, semantics, persistence, or comprehension |
 | Design file or specification | Intended geometry, relationships, variants, documented behavior | Delivered rendering or implemented behavior |
+| Source or diff | Declared styles, state transitions, event wiring and affected callers | Actual font metrics, clipping, working navigation or persisted effects |
 | Interactive prototype | Exercised paths and cues within its fidelity, participant understanding when actually observed | Backend effects, production performance, or unsupported access routes |
 | Running application | Exercised behavior in recorded states and conditions | Untested roles, devices, routes, services, or users |
 | Sessions with relevant users | What participants understood, attempted, and completed in those conditions | Exhaustive issue coverage, population prevalence, long-term use, or causality |
 
 Before declaring a control broken from source alone, check indirect registration and inherited behavior. A save message proves only that the message appeared. Reopen the record to check persistence when authorized. Analytics and support records can supplement evidence. Distinguish specification, implementation, observed behavior, and remembered reports. Confirm that inspected source code matches the running version before claiming a runtime finding.
 
-Use tools that answer the question. If unavailable, complete supported inspection and state the remaining check. Never invent a click, screenshot, measurement, participant response, or tool result. Exercise consequential actions only within authorization.
+When the app is unavailable, name the suspected condition and one way to confirm it. For example, a fixed toolbar height and wrapping labels suggest a clipping risk. Check the longest translation after fonts load at the affected width. Never invent a measurement, click or participant response. Exercise consequential actions only within authorization.
 
 ## Choose an evaluation method
 

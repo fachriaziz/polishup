@@ -1,5 +1,5 @@
 import Color from 'colorjs.io';
-import { checkPair, parseLiteral } from './color.mjs';
+import { checkPair, displayRatio, parseLiteral, validateMinimum } from './color.mjs';
 
 const offsets = { analogous: [0, -30, 30], complementary: [0, 180],
   'split-complementary': [0, 150, 210], triadic: [0, 120, 240] };
@@ -19,7 +19,7 @@ function harmony(base, scheme) {
     if (scheme !== undefined) throw new Error('A harmony scheme needs a base color.');
     return { colors: [], limitations: [] };
   }
-  if (scheme !== 'monochromatic' && !has(offsets, scheme)) throw new Error('Use monochromatic, analogous, complementary, split-complementary, or triadic.');
+  if (typeof scheme !== 'string' || (scheme !== 'monochromatic' && !has(offsets, scheme))) throw new Error('Use monochromatic, analogous, complementary, split-complementary, or triadic.');
   const parsed = parseLiteral(base);
   if (parsed.reason) return { colors: [], incomplete: true, limitations: [parsed.reason] };
   const seed = parsed.color;
@@ -84,35 +84,80 @@ function adjustRole(name, roles, pairs) {
   if (valid.length) roles[name].color = valid[0].color;
 }
 
-export function generatePalette(input) {
-  fields(input, ['schemaVersion', 'base', 'scheme', 'mode', 'roles', 'pairs'], 'palette');
+function validateContext(input) {
   if (input.schemaVersion !== undefined && input.schemaVersion !== 1) throw new Error('Palette schemaVersion must be 1.');
   if (input.mode !== undefined && !['light', 'dark'].includes(input.mode)) throw new Error('Mode must be light or dark; provide its actual colors.');
-  if (input.base === undefined && input.roles === undefined) throw new Error('Supply a base color or explicit roles and pairs.');
-  const selectedScheme = input.base === undefined ? input.scheme : input.scheme || 'monochromatic';
+}
+
+function roleEntries(roles) {
+  const entries = object(roles) ? Object.entries(roles) : [];
+  if (entries.length < 1 || entries.length > 64) throw new Error('Supply 1 to 64 named roles.');
+  for (const [name, value] of entries) {
+    if (!name.trim() || name.length > 128 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) {
+      throw new Error('Role names must contain 1 to 128 characters without line breaks or control characters.');
+    }
+    fields(value, ['color', 'locked'], `role ${name}`);
+    if (value.locked !== undefined && typeof value.locked !== 'boolean') throw new Error('Role locked must be a boolean.');
+  }
+  return entries;
+}
+
+export function matchRoles(literal, input) {
+  fields(input, ['schemaVersion', 'mode', 'roles'], 'token');
+  validateContext(input);
+  const target = parseLiteral(literal);
+  const matches = [], unresolved = [];
+  for (const [role, { color }] of roleEntries(input.roles)) {
+    const candidate = parseLiteral(color);
+    if (candidate.reason) unresolved.push({ role, reason: candidate.reason });
+    else if (target.color) matches.push({ role, color, distance: candidate.color.deltaEOK(target.color) });
+  }
+  matches.sort((a, b) => a.distance - b.distance || (a.role < b.role ? -1 : 1));
+  const limitations = ['Nearest supplied colors only. Verify role, state and contrast before reuse.'];
+  if (target.reason) limitations.unshift(target.reason);
+  return { status: target.reason || unresolved.length ? 'incomplete' : 'ranked',
+    mode: input.mode ?? null, method: 'deltaEOK', target: literal, matches: matches.slice(0, 3),
+    omitted: Math.max(0, matches.length - 3), unresolved, checks: [], limitations };
+}
+
+export function checkPalette(input) {
+  return evaluatePalette(input, false);
+}
+
+export function generatePalette(input) {
+  return evaluatePalette(input, true);
+}
+
+function evaluatePalette(input, generate) {
+  const allowed = ['schemaVersion', 'mode', 'roles', 'pairs'];
+  if (generate) allowed.push('base', 'scheme');
+  fields(input, allowed, 'palette');
+  validateContext(input);
+  if (input.base === undefined && input.roles === undefined) throw new Error(generate ? 'Supply a base color or explicit roles and pairs.' : 'Supply explicit roles and pairs.');
+  const selectedScheme = input.base !== undefined && input.scheme === undefined ? 'monochromatic' : input.scheme;
   const selected = harmony(input.base, selectedScheme);
   const limitations = [...selected.limitations];
   const roles = Object.create(null);
   const pairs = input.pairs || [];
   if (input.roles !== undefined) {
-    if (!object(input.roles) || Object.keys(input.roles).length < 1 || Object.keys(input.roles).length > 64) throw new Error('Supply 1 to 64 named roles.');
     if (!Array.isArray(pairs) || pairs.length < 1 || pairs.length > 128) throw new Error('Supply 1 to 128 explicit role pairs.');
-    for (const [name, value] of Object.entries(input.roles)) {
-      if (!name.trim() || name.length > 128 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(name)) {
-        throw new Error('Role names must contain 1 to 128 characters without line breaks or control characters.');
-      }
-      fields(value, ['color', 'locked'], `role ${name}`);
-      if (value.locked !== undefined && typeof value.locked !== 'boolean') throw new Error('Role locked must be a boolean.');
+    for (const [name, value] of roleEntries(input.roles)) {
       parseLiteral(value.color);
       roles[name] = { color: value.color, original: value.color, locked: value.locked === true };
     }
     for (const pair of pairs) {
-      fields(pair, ['foreground', 'background', 'minimum'], 'pair');
+      fields(pair, generate ? ['foreground', 'background', 'minimum', 'sample'] : ['foreground', 'background', 'minimum'], 'pair');
+      if (pair.sample !== undefined && (typeof pair.sample !== 'string' || !pair.sample.trim() ||
+          pair.sample.length > 256 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(pair.sample))) {
+        throw new Error('Use a single line of 1 to 256 characters for a preview sample.');
+      }
       if (typeof pair.foreground !== 'string' || typeof pair.background !== 'string' || !has(roles, pair.foreground) || !has(roles, pair.background)) throw new Error('Each pair must name existing foreground and background roles.');
-      checkPair(roles[pair.foreground].color, roles[pair.background].color, pair.minimum);
       if (pair.minimum === undefined) throw new Error('Every palette pair needs an explicit minimum.');
+      if (generate) validateMinimum(pair.minimum);
     }
-    for (const name of Object.keys(roles).sort()) if (!roles[name].locked) adjustRole(name, roles, pairs);
+    if (generate) {
+      for (const name of Object.keys(roles).sort()) if (!roles[name].locked) adjustRole(name, roles, pairs);
+    }
   } else {
     if (input.pairs !== undefined) throw new Error('Pairs require named roles.');
     limitations.push('No role pairs were checked; harmony candidates do not establish readability or accessibility.');
@@ -121,11 +166,12 @@ export function generatePalette(input) {
   const status = checks.some(check => check.result === 'fail') ? 'fail'
     : selected.incomplete || checks.some(check => check.result === 'incomplete') ? 'incomplete'
       : pairs.length ? 'pass' : 'generated';
-  if (status === 'fail') limitations.push('Requested targets remain unmet. Locked colors or the bounded curve search may limit results; this is not proof that every possible solution is impossible.');
+  if (generate && status === 'fail') limitations.push('Requested targets remain unmet. Locked colors or the bounded curve search may limit results; this is not proof that every possible solution is impossible.');
   limitations.push('Only declared color relationships were evaluated; meaning, identity, user perception and full interface accessibility require contextual review.');
   if (input.mode) limitations.push(`Mode ${input.mode} is a context label; themes are not automatically inverted or generated.`);
   const unused = Object.keys(roles).filter(name => !pairs.some(pair => pair.foreground === name || pair.background === name));
   if (unused.length) limitations.push(`Roles without a requested pair were retained and not checked: ${unused.join(', ')}.`);
+  if (!generate) return { status, mode: input.mode ?? null, scope: 'Original role pairs only', checks, limitations };
   return { status, space: 'oklch', scheme: selectedScheme || null, source: input.base || 'Provided role colors',
     mode: input.mode || null, harmony: selected.colors, roles, checks,
     parameters: { roleAdjustment: 'oklch-curve-v1', gamutMapping: 'css', output: 'srgb-hex',
@@ -139,24 +185,46 @@ export function generatePalette(input) {
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const previewColor = color => `color(srgb ${color.to('srgb').coords.join(' ')})`;
 
-export function createPreview(report) {
-  const swatches = [...(report.harmony || []), ...Object.entries(report.roles || {}).map(([name, value]) => ({ name, color: value.color }))];
+function pairSample(check, label, sample) {
+  const detail = check.ratio === null ? check.reason : `${displayRatio(check)}:1`;
+  const caption = `<p>${label}${escape(check.result)}, ${escape(detail)}</p>`;
+  if (check.ratio === null) return caption;
+  const fg = previewColor(parseLiteral(check.foreground).color);
+  const bg = previewColor(parseLiteral(check.background).color);
+  return `${caption}<div class="sample" dir="auto" style="color:${fg};background:${bg}">${escape(sample)}</div>`;
+}
+
+export function createPreview(report, inputPairs = []) {
+  const swatches = [...(report.harmony || []), ...Object.entries(report.roles || {}).map(([name, value]) => ({ name, ...value }))];
   const cards = swatches.map(item => {
     const parsed = parseLiteral(item.color);
-    return `<li><span class="swatch"${parsed.color ? ` style="background:${previewColor(parsed.color)}"` : ''}></span><strong>${escape(item.name)}</strong> <code>${escape(item.color)}</code></li>`;
+    const original = item.original && item.original !== item.color
+      ? `<br>Original <code>${escape(item.original)}</code> → Suggested ` : ' ';
+    return `<li><span class="swatch"${parsed.color ? ` style="background:${previewColor(parsed.color)}"` : ''}></span><strong>${escape(item.name)}</strong>${original}<code>${escape(item.color)}</code></li>`;
   }).join('\n');
-  const pairs = report.checks.map(check => {
-    const fg = parseLiteral(check.foreground);
-    const bg = parseLiteral(check.background);
-    const style = fg.color && bg.color ? ` style="color:${previewColor(fg.color)};background:${previewColor(bg.color)}"` : '';
-    return `<li><p>${escape(check.foregroundRole || check.foreground)} / ${escape(check.backgroundRole || check.background)}: ${escape(check.result)}${check.ratio === null ? '' : `, ${check.ratio.toFixed(4)}:1 (minimum ${check.minimum}:1)`}</p><div class="sample"${style}>${fg.color && bg.color ? 'Sample text and action label' : 'Unresolved pair; no color sample rendered.'}</div></li>`;
+  const pairs = report.checks.map((check, index) => {
+    // Pair checks preserve input order. Keep preview copy out of machine reports.
+    const sample = inputPairs[index]?.sample ?? 'Sample text and action label';
+    const fg = report.roles[check.foregroundRole].original;
+    const bg = report.roles[check.backgroundRole].original;
+    const changed = fg !== check.foreground || bg !== check.background;
+    const original = changed ? pairSample(checkPair(fg, bg, check.minimum), 'Original: ', sample) : '';
+    const current = pairSample(check, changed ? 'Suggested: ' : '', sample);
+    return `<li><strong>${escape(check.foregroundRole)} / ${escape(check.backgroundRole)}</strong> (minimum ${escape(check.minimum)}:1)<div class="compare">${original ? `<div>${original}</div>` : ''}<div>${current}</div></div></li>`;
   }).join('\n');
   return `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Palette preview</title>
-<style>body{font:1rem/1.5 system-ui;margin:2rem;max-width:64rem;background:#fff;color:#111}ul{list-style:none;padding:0}li{margin-block:1rem}.swatch{display:inline-block;width:3rem;height:2rem;border:1px solid #666;vertical-align:middle;margin-inline-end:1rem}.sample{padding:1rem;border:1px solid #666;overflow-wrap:anywhere}code{overflow-wrap:anywhere}</style>
-<h1>Palette preview</h1><p>Candidate values and declared pair checks. This preview does not validate a complete interface.</p>
-<h2>Colors</h2><ul>${cards}</ul><h2>Requested pairs</h2><ul>${pairs}</ul>
+<style>
+body{font:1rem/1.5 system-ui;margin:2rem auto;padding-inline:1rem;max-width:64rem;background:#fff;color:#111;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{margin-block:1rem}
+.swatch{display:inline-block;width:3rem;height:2rem;border:1px solid #666;vertical-align:middle;margin-inline-end:1rem}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+.sample{padding:1rem;border:1px solid #666;white-space:pre-wrap}
+</style>
+<h1>Palette preview</h1><p>${report.mode ? `Theme: ${escape(report.mode)}. ` : ''}Candidate values and declared pair checks. This preview does not validate a complete interface.</p>
+${pairs ? `<h2>Requested pairs</h2><ul>${pairs}</ul>` : ''}
+${cards ? `<h2>Colors</h2><ul>${cards}</ul>` : ''}
 <h2>Limits</h2><ul>${report.limitations.map(text => `<li>${escape(text)}</li>`).join('')}</ul></html>\n`;
 }

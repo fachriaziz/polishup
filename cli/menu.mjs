@@ -7,6 +7,10 @@ import { detectHarnesses } from './detection.mjs';
 
 const contextFor = context => ({ cwd: process.cwd(), home: os.homedir(), env: process.env, platform: process.platform, ...context });
 
+export function olderStandalone(entry, bundledVersion) {
+  return !entry.native && bundledVersion && compareVersions(entry.state.receipt.version, bundledVersion) < 0;
+}
+
 export function findInstallations(context = {}) {
   const options = contextFor(context);
   const installations = [], issues = [], seen = new Set(), failedPaths = new Set(), external = new Set();
@@ -47,7 +51,7 @@ export function findInstallations(context = {}) {
 
 export function harnessChoices(context = {}, found = { installations: [] }) {
   context = contextFor(context);
-  const detected = detectHarnesses({ ...context, cwd: projectRootFor(context.cwd) });
+  const detected = detectHarnesses({ ...context, cwd: projectRootFor(context.cwd, context.home) });
   const choices = Object.entries(AGENTS).map(([value, label]) => {
     const copies = found.installations.filter(entry => entry.target.agent === value);
     const first = copies[0];
@@ -115,7 +119,7 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
     try { return hermesProfiles(context).length > 0; }
     catch { return true; }
   };
-  const older = entry => !entry.native && bundledVersion && compareVersions(entry.state.receipt.version, bundledVersion) < 0;
+  const older = entry => olderStandalone(entry, bundledVersion);
   const updateLabel = found.installations.some(older) ? `Update (version ${bundledVersion} available)` : 'Update';
   const steps = [
     { enabled: () => rootMenu, run: opts => ui.choose('What would you like to do?', [
@@ -145,7 +149,7 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
       { ...opts, initialValues: state.agents }), save: value => { state.agents = value; } },
     { enabled: () => !values.scope && !existingMode(), run: opts => ui.choose('Where should PolishUp be available?', [
       { value: 'user', label: 'Personal', hint: 'Across your projects' },
-      { value: 'project', label: 'This project', hint: projectRootFor(context.cwd) },
+      { value: 'project', label: 'This project', hint: projectRootFor(context.cwd, context.home) },
     ], { ...opts, initialValue: state.scope }), save: value => { state.scope = value; } },
     { enabled: () => state.agents.includes('manual') && !values.destination,
       run: opts => ui.text('Custom skill folder path (must end in polishup)', { ...opts, initialValue: state.destination, validate(value) {

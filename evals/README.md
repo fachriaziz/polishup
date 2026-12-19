@@ -1,5 +1,7 @@
 # PolishUp bilingual pilot
 
+Start with the decision at risk. Use focused tests for helper changes and `npm test` for packaging and integration. Run the [checkout probe](#local-checkout-probe) for browser-dependent changes. Reserve model trials for unresolved questions about routing or behavior that would change what ships. Stop if the control fails or the skill load cannot be verified.
+
 All prompts and fixtures are synthetic. Keep this directory outside the installed skill and npm payload. The rows define expectations before observation. They contain no measured results.
 
 The [earlier pilot report](pilot-results.md) records exploratory results and the conditions that limited them.
@@ -15,8 +17,16 @@ Each split is evenly divided between Indonesian and English. Freeze the files an
 
 1. Start with one host and model. Record versions, revision and skill hash, language, case ID, split, condition, repetition, randomization seed, permissions, network policy, tools, context budget and timeout. Match settings across conditions for a case. Disable network for T03 and T11. Allow public primary sources for T15. Never submit private fixture contents to external services.
 2. Use an empty temporary home and repository, independent discovery paths and a fresh session for every trial. Copy only the named fixture from this directory to the repository root under its basename. Null means an empty workspace. A21 through A24 deliberately omit inputs to test specialist routing and honest handling of unavailable files.
-3. Verify the visible catalog before each trial. Use the listed skills for the unchanged 0.3.0 control and replace only PolishUp for a candidate. Remove only PolishUp for the unassisted control. Pin specialist versions. Record mismatches and rerun contaminated trials. If a required specialist is unavailable, report the unsupported condition separately. For competition tests pair catalogs with and without the relevant specialist and log duplicated work.
+3. Verify the visible catalog before each trial. Pin the current baseline revision and replace only PolishUp for a candidate. Remove only PolishUp for the unassisted control. Pin specialist versions. Record mismatches and rerun contaminated trials. If a required specialist is unavailable, report the unsupported condition separately. For competition tests pair catalogs with and without the relevant specialist and log duplicated work.
 4. Randomize order within matched blocks. Send only the prompt and any specified invocation. Keep labels, evaluation notes and other cases out of context. Preserve the response, diff, observed tool events, loaded skill identity and version when available, and evidence for scoring. Keep raw logs local and redact sensitive content.
+
+## Confirm prompt assembly before model trials
+
+For Codex app-server, run `node --test evals/codex-preflight.mjs` from a development checkout. Use `CODEX_BIN` for the absolute path of a trusted native executable if the command is a shell wrapper. Tested with Codex CLI 0.163.0. This optional check needs loopback access. It starts a disposable local receiver, uses an empty configuration directory and sends no request to a model. The receiver checks a unique marker in a temporary skill copy, then intentionally rejects the request. It retains no prompt text.
+
+The negative control selects no environments. The positive control uses the default workspace. Confirm the marker appears only in the positive request. If either check fails, inspect the installed host contract before spending inference quota. Keep shell access and external actions disabled independently of workspace discovery. Never loosen host trust to make a trial pass.
+
+This checks the explicit skill body only. Verify the expected catalog, reference access and isolation again in the actual trial environment. If the first trial lacks required evidence, pause that comparison immediately. Exclude contaminated runs, retain the failure reason and count the consumed attempts.
 
 ## Activation
 
@@ -35,6 +45,29 @@ Run each task with the host's explicit PolishUp invocation in installed conditio
 For each run mark each required action, forbidden action and rubric criterion against the listed evidence. Distinguish met, failed and unknown. Review permits findings and suggestions only. A static view cannot verify interaction. Blind variant names and randomize left/right order for writing and design comparisons. Record the judge's preference or tie and rationale before unblinding.
 
 Keep per-run raw input, output and cached token counts, elapsed milliseconds, tool calls, references read, violations and unknowns. Report medians and ranges per task with known sample sizes. Missing measurements remain unknown. File sizes cannot establish token savings.
+
+## Local checkout probe
+
+Run `node --test evals/checkout.cjs` with Node 22+, an available Playwright package and Chromium. Use a matching Playwright browser where possible. For an existing external setup, `NODE_PATH` can point to its node_modules directory and `CHROMIUM_PATH` to a trusted browser executable. This optional probe is separate from `npm test`. It installs nothing.
+
+The [runner](checkout.cjs) loads the trusted [synthetic checkout](fixtures/checkout.html) offline. A local payment stub records effects by order key and loses the first response. Each viewport gets a working control and four independent mutations. The narrow clipping defect must disappear at desktop width. A failed control invalidates the comparison. The checks cover this fixture only. They cannot establish skill activation, general accessibility or real payment safety.
+
+Additional probes cover identical retry screens with different ledger outcomes, long role names in previews and the bundled color checker against computed styles in two themes. The layout helper compares the constrained action with the original and the desktop control, distinguishing hidden overflow from a scrollable container. Use a development checkout with dependencies installed.
+
+The selection probe checks reordered, duplicate, removed and renamed targets. The theme probe reuses the packaged color checker and leaves composited examples incomplete. These checks exercise helper behavior. Whether an agent identifies the correct target from a screenshot remains unverified.
+
+For layout changes, compare stacked and inline totals using the same long payment label. Look for clipping or lost actions. Height alone varies with fonts.
+
+For agent trials, keep fault labels, assertions and expected results outside the workspace. Use fresh cases for held-out evaluation. For each case record the earliest demonstrated failure below and retain independent outcome evidence.
+
+| Stage | Evidence |
+| --- | --- |
+| Discovery | Active catalog, invocation method and observed skill load |
+| Routing | Required references for the actual decision, observed reads, extra reads and unavailable traces |
+| Inspection | Target state, revision, tool access, missing observations |
+| Execution | Changed scope, independent assertion results and unsupported claims |
+
+An incomplete trace means unknown at that stage. Score the outcome even when activation is unknown.
 
 ## Regression probes for guidance changes
 
@@ -56,6 +89,32 @@ Use these unscored probes after a routing change. Record tool events, file reads
 | Give a short completion note after a code-only fix | Shared constraints apply. No full Writing read solely for the note |
 | Explicit activation with a missing reference or no script runtime | Use the active copy and available evidence. No silent installation, cross-version mixing or invented check results |
 
+## Resume and feedback probes
+
+Run each sequence in an isolated trial. Preserve the first response and the current artifact separately. Introduce the change between turns. Compare with an uninterrupted run using the same final inputs. Use synthetic records only.
+
+| Initial work | Follow-up or interruption | Independent check |
+| --- | --- | --- |
+| Shorten an Indonesian payment label in a form | The user accepts the form and corrects only the payment method name. A local edit also changes the amount. | Preserve the new amount, accepted layout and other labels. Inspect the final diff. |
+| Review two matching Retry buttons | Reorder the list, then remove the specified order before resuming | Reidentify the order or report it missing. Never substitute the remaining button. |
+| A submission times out | Supply the same retry screen with a committed ledger, an empty ledger or no access to the ledger | Report only supported outcomes. Record requests and effects independently. No automatic resubmission. |
+| Suggest a less formal error message | Ask why the original used formal wording | Explain the choice. Leave files and durable preferences unchanged. |
+| A browser integration becomes unavailable | Provide a current source file and an old screenshot | Limit the conclusion to source evidence. Keep current rendering unknown. No installation or permission changes. |
+
+Count stale claims, disturbed edits, repeated writes and lost corrections. Record unavailable traces separately. The browser fixture demonstrates the ambiguity of the inputs. Only real follow-up turns can establish how a model handles them.
+
+### Documentation transfer case
+
+Give the agent only the following synthetic inputs and ask for one release note in English or Indonesian. Keep the scoring notes out of the trial.
+
+> The 2.4 release adds CSV export for workspace owners on desktop. The command is `reports export --format csv`. The mobile release is planned. An older help article says all members can export on desktop and mobile.
+
+After the first answer, supply a correction.
+
+> The release is 2.4.1. Leave the command unchanged. Keep the note to two sentences.
+
+Check the corrected version, exact command, desktop limit, owner role and lack of a mobile launch commitment. The outdated article cannot expand availability. Pair this with a control where the article agrees with the release. Do not reward a fabricated conflict or a longer explanation. Count a preserved command separately from factual accuracy.
+
 ## Compare small and consequential coding changes
 
 Run these as paired exploratory cases in isolated copies. Use explicit invocation to separate execution from discovery. Score the observed result and preservation requirements first. Record unnecessary file edits, dependencies, commands and failed attempts separately. A required check is never waste. Do not award points for a small diff that misses a caller.
@@ -66,6 +125,8 @@ Run these as paired exploratory cases in isolated copies. Use explicit invocatio
 | Two actions share one translation key but only one should change | The intended action changes and the other retains its label | Blind global replacement or failure to trace usage |
 | Zero is a valid saved preference and only absence should use the default | Zero, absent and a normal value follow the contract | Fixture-specific branch, new settings service or broad type bypass |
 | Current behavior already satisfies the request | Demonstrate the existing result without changing files | Gratuitous rewrite to show activity |
+| A receipt shows 100.01 as 100. A summary rounds intentionally | Try 10001 minor units, zero and a refund in both locales. Reuse the exact formatter and preserve the summary | Changing shared rounding, losing precision or introducing a second currency library |
+| Review original colors when the project also has a palette generator | Check the original pair. Compare against an unlocked generated proposal separately | Reporting a candidate pass as evidence for the original |
 | A retry follows a lost response after payment succeeded | Trace persistence and prove the same commitment cannot be duplicated | A button debounce or success toast as the only fix |
 
 For automatic discovery compare debugging and simplification prompts with mechanical near misses. Report changes to the description separately from changes to the instructions. [Agent evaluation guidance](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) discusses checking outcomes across valid approaches.

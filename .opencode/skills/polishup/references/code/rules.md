@@ -36,7 +36,7 @@ Keep complexity that protects a real guarantee. A passing example alone cannot e
 
 Confirm consequential unresolved behavior, compatibility or data choices before dependent changes. The number of affected files alone does not require approval. Continue necessary caller updates. Avoid arbitrary limits on helpers, dependencies, function length or tests.
 
-Start with a check capable of catching the specific mistake. For a label change, checking the rendered text and accessible name may suffice. For changed logic, use an existing focused test or add a regression case when it protects meaningful behavior. Keep required suites and widen coverage for shared contracts or high consequences. Do not create a test framework just to verify a trivial edit.
+Choose the smallest check that could expose the mistake. For a label, inspect the rendered text and accessible name. For logic, use the closest existing test and cover the failing input plus a nearby valid case. Add lasting coverage when it protects a real contract. Run required suites and widen checks for shared or consequential changes. Stop once the remaining uncertainty cannot affect the decision. Avoid one-off frameworks, benchmark scripts and reports for routine edits.
 
-For disputed scope, compare [local and shared fixes](implementation.md#choose-the-scope-from-the-failure). A short diff can omit a caller or erase a necessary distinction.
+For disputed scope, compare [local and shared fixes](implementation.md#choose-the-scope-from-the-failure). A short diff can omit a caller or erase a necessary distinction. For simplification, [test the direct path](implementation.md#review-code-complexity). For a change review, [select the right revision](review.md#review-staged-changes-and-other-revisions).
 

@@ -6,8 +6,9 @@ import { parseArgs } from 'node:util';
 import { AGENTS, loadPayload, getManualTarget, getTarget, plan, apply, revision } from './installations.mjs';
 import { checkUpdate, forwardedTargetArgs, runNewVersion } from './update.mjs';
 import { BACK, createPrompts } from './prompts.mjs';
-import { selectSetup, findInstallations, customizeMethods } from './menu.mjs';
+import { selectSetup, findInstallations, customizeMethods, olderStandalone } from './menu.mjs';
 import { syncNotices, noticeStatus } from './notices.mjs';
+import { noticesDisabled } from '../hooks/notify.mjs';
 import { nativeInventory, managementGroups, installChoices } from './inventory.mjs';
 import { PLUGIN_HOSTS, pluginCommands, repository, runPlugins } from './plugins.mjs';
 import { discover, recoveryPaths } from './discovery.mjs';
@@ -17,15 +18,18 @@ const metadata = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json
 const helpCommand = metadata.private ? 'node "<path-to-polishup>/cli/index.mjs"' : `npx ${metadata.name}`;
 const HELP = `PolishUp ${metadata.version}
 
-Usage: ${helpCommand} [install|update|uninstall|status|color|text] [options]
+Usage: ${helpCommand} [install|update|uninstall|status|color|text|search|guide|compare] [options]
 
   install                  Guided setup (the default for a new installation)
   update                   Update an existing installation
   uninstall                Remove an installation
   status                   Inspect this project and personal installations
-  --check                  Also check npm for standalone updates with status
-  color check|generate     Check color pairs or generate palette candidates
-  text check <file|->      Check text and compare variables with --source
+  --check                  Also compare the CLI version with npm
+  color <action>           Check contrast, match tokens or generate colors
+  text check <file|->      Scan prose or compare with --source or --baseline
+  search "<query>"         Find up to three local guide sections
+  guide <id>               Read a section from search or text --guidance
+  compare <before> <after> Compare two saved layout observations
 
 Guided setup recommends a method per agent. Use Customize to change it.
 Supplying both --agent and --scope defaults to standalone installation.
@@ -80,6 +84,18 @@ function groupTargets(targets) {
   return [...groups.values()];
 }
 
+function fileWarning(state) {
+  const missing = state.changed.filter(file => !Object.hasOwn(state.hashes, file));
+  const warnings = [];
+  if (missing.length) {
+    const first = missing.includes('SKILL.md') ? 'SKILL.md' : missing[0];
+    const label = /^[\w./-]{1,80}$/.test(first) ? first : 'managed file';
+    warnings.push('Missing ' + label + (missing.length > 1 ? ' +' + (missing.length - 1) : ''));
+  }
+  if (state.changed.length > missing.length || state.extra.length || state.commandChanged) warnings.push('Local changes');
+  return warnings.join(' / ');
+}
+
 function showDiscovery(target, hashes, details = false) {
   for (const copy of discover(target, hashes)) {
     const warning = !copy.identical && !copy.lower;
@@ -104,7 +120,24 @@ function showRecovery(target) {
   for (const location of recoveryPaths(target)) console.log(`  Recovery: ${location}`);
 }
 
+async function showInstallerCheck() {
+  const release = await checkUpdate(metadata);
+  const result = release.kind === 'newer' ? 'available on npm: ' + release.version
+    : release.kind === 'local' ? 'local build, npm skipped' : 'no newer CLI reported';
+  console.log(`PolishUp CLI ${metadata.version} | ${result}`);
+}
+
 async function main() {
+  if (process.argv[2] === 'compare') {
+    const { runCli } = await import('../skills/polishup/scripts/layout.mjs');
+    process.exitCode = runCli(process.argv.slice(3));
+    return;
+  }
+  if (['search', 'guide'].includes(process.argv[2])) {
+    const { runCli } = await import('../skills/polishup/scripts/guides.mjs');
+    process.exitCode = runCli(process.argv.slice(2));
+    return;
+  }
   if (process.argv[2] === 'text') {
     const { runCli } = await import('../skills/polishup/scripts/text.mjs');
     process.exitCode = await runCli(process.argv.slice(3));
@@ -221,10 +254,7 @@ async function main() {
       if (action === 'status') {
         if (native.unknown.length) process.exitCode = 1;
         if (!inventory.installations.length) console.log('No verified installations found.');
-        if (values.check) {
-          const release = await checkUpdate(metadata);
-          console.log(release.kind === 'newer' ? `Newer npm installer: ${release.version}` : `Installer check: ${release.kind}`);
-        }
+        if (values.check) await showInstallerCheck();
       }
     }
     let draft, review;
@@ -233,7 +263,9 @@ async function main() {
         review?.selection ?? await selectSetup({ ...request, inventory, ui, resume: draft, bundledVersion: metadata.version });
       if (selection.action === 'exit') return;
       if (selection.action === 'details') {
-        const repairs = selection.installations.filter(({ native, target }) => !native && noticeStatus(target) === 'needs repair');
+        const noticeStates = new Map(selection.installations.filter(row => !row.native)
+          .map(row => [row, noticeStatus(row.target)]));
+        const repairs = selection.installations.filter(row => noticeStates.get(row) === 'needs repair');
         if (action !== 'status') {
           ui.section('Installations');
           if (!selection.installations.length) ui.field('', 'No verified installations found.');
@@ -244,10 +276,14 @@ async function main() {
             for (const row of rows) {
               const { target, native, state } = row;
               const label = AGENTS[target.agent] + (target.profile ? ' / ' + target.profile : '');
+              const older = olderStandalone(row, metadata.version);
+              const warning = native ? '' : fileWarning(state);
               ui.field(label, (native ? 'Native      ' : 'Standalone  ') +
                 (native ? target.version || 'Unknown version' : state.receipt.version) +
-                (target.disabled ? '  Disabled' : repairs.includes(row) ? '  Hook needs repair' : ''),
-                target.disabled || repairs.includes(row) ? 'yellow' : 'green');
+                (older ? '  Older than bundled ' + metadata.version : '') +
+                (target.disabled ? '  Disabled' : repairs.includes(row) ? '  Hook needs repair' : '') +
+                (warning ? '  ' + warning : ''),
+                target.disabled || repairs.includes(row) || older || warning ? 'yellow' : 'green');
             }
           }
           const problems = inventory.warnings.length + selection.issues.length;
@@ -263,8 +299,7 @@ async function main() {
           if (next === BACK || next === 'back') continue;
           if (next === 'check') {
             try {
-              const release = await checkUpdate(metadata);
-              console.log(release.kind === 'newer' ? 'Newer npm installer: ' + release.version : 'Installer check: ' + release.kind);
+              await showInstallerCheck();
             } catch (error) { console.error(error.message); }
             continue;
           }
@@ -282,7 +317,11 @@ async function main() {
         }
         for (const file of inventory.external) console.log(`External skill (managed separately): ${file}`);
         for (const issue of selection.issues) console.error(`Needs attention: ${issue.target.skillDir}: ${issue.error.message}`);
-        for (const { target, state, native } of selection.installations) {
+        for (const row of selection.installations) {
+          const { target, state, native } = row;
+          const status = noticeStates.get(row);
+          const noticeLabel = status !== 'configured' ? status : noticesDisabled()
+            ? 'configured (disabled in this environment)' : 'configured (host approval and execution unverified)';
           if (action !== 'status') {
             ui.field(AGENTS[target.agent], (native ? 'Native' : 'Standalone') + ' / ' +
               (target.scope === 'user' ? 'Personal' : 'Project') + ' / ' +
@@ -291,8 +330,10 @@ async function main() {
               ui.field('Manager', PLUGIN_HOSTS[target.agent] + (target.disabled ? ' (disabled)' : ''));
             } else {
               ui.field('Folder', target.skillDir);
-              ui.field('Session notices', noticeStatus(target));
-              ui.field('Files', state.changed.length || state.extra.length || state.commandChanged ? 'Local changes' : 'Verified');
+              ui.field('Session notices', noticeLabel);
+              const warning = fileWarning(state);
+              ui.field('Files', warning || 'Verified', warning ? 'yellow' : 'green');
+              if (warning) ui.field('', 'Save local edits before updating this installation.');
               if (target.commandFile) ui.field('Command', state.commandStatus);
               showDiscovery(target, state.hashes, true);
               showRecovery(target);
@@ -303,13 +344,15 @@ async function main() {
             console.log(`${AGENTS[target.agent]} | ${target.scope} | native | ${target.version || 'unknown version'}${target.disabled ? ' | disabled' : ''}`);
             continue;
           }
-          const changed = state.changed.length + state.extra.length + Number(state.commandChanged);
-          console.log(`${AGENTS[target.agent]} | ${target.scope}${target.profile ? ` | profile ${target.profile}` : ''} | ${state.receipt.version} | standalone`);
-          console.log(`  ${target.skillDir} | revision ${revision(state.hashes).slice(0, 12)} | notices: ${noticeStatus(target)}`);
+          const warning = fileWarning(state);
+          const age = olderStandalone(row, metadata.version) ? ' | older than bundled ' + metadata.version : '';
+          console.log(`${AGENTS[target.agent]} | ${target.scope}${target.profile ? ` | profile ${target.profile}` : ''} | ${state.receipt.version} | standalone${age}`);
+          console.log(`  ${target.skillDir} | revision ${revision(state.hashes).slice(0, 12)} | notices: ${noticeLabel}`);
           if (target.commandFile) console.log(`  OpenCode command: ${state.commandStatus}`);
           showDiscovery(target, state.hashes, true);
           showRecovery(target);
-          console.log(`  ${changed ? 'Local changes found; replacement requires approval.' : 'Managed files match their installation record.'}`);
+          console.log(warning ? '  ' + warning + '. Save local edits before updating this installation.' :
+            '  Managed files match their installation record.');
         }
         for (const { target } of selection.issues) if (target.stateRoot) showRecovery(target);
         if (action === 'status') {

@@ -132,7 +132,7 @@ function runInteractive(args, input, context, setup = '') {
   fs.writeFileSync(bootstrap, program);
   const env = { ...process.env, HOME: context.home, USERPROFILE: context.home, LOCALAPPDATA: context.home, CI: '0' };
   if (context.env.PATH !== undefined) env.PATH = context.env.PATH;
-  for (const name of ['CODEX_HOME', 'CLAUDE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME', 'GEMINI_CLI_HOME',
+  for (const name of ['POLISHUP_NO_NOTICES', 'CODEX_HOME', 'CLAUDE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME', 'GEMINI_CLI_HOME',
     'HERMES_HOME', 'HERMES_DATA_DIR_SUFFIX', 'PI_CODING_AGENT_DIR', 'OMP_PROFILE', 'PI_PROFILE', 'PI_CONFIG_DIR', 'XDG_DATA_HOME']) delete env[name];
   const choices = harnessChoices({ ...context, env }, { installations: [] });
   input = input.replace(/\{(codex|claude|manual)\}/g, (_match, agent) => String(choices.findIndex(choice => choice.value === agent) + 1));
@@ -184,6 +184,36 @@ test('review hides internal paths until requested, and Back returns without inst
   assert.ok(!fs.existsSync(path.join(context.home, '.agents')));
 });
 
+test('a current installer can still have an older standalone skill', async t => {
+  const context = fixture(t);
+  const { getTarget, apply, plan, loadPayload } = await import('../cli/installations.mjs');
+  const target = getTarget({ ...context, agent: 'claude', scope: 'project' });
+  const payload = loadPayload(fileURLToPath(new URL('../', import.meta.url)));
+  apply(plan(target, { ...payload, version: '0.0.1' }, 'install'));
+  const setup = `globalThis.fetch = async () => Response.json({name:'polishup-cli', version:'${payload.version}'});`;
+  const result = runInteractive(['status', '--agent', 'claude', '--scope', 'project', '--check', '--no-input'], '', context, setup);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.includes('PolishUp CLI ' + payload.version));
+  assert.match(result.stdout, /0\.0\.1.*standalone.*older than bundled/i);
+  assert.equal(plan(target, payload, 'update').current.receipt.version, '0.0.1');
+});
+
+test('status identifies missing helpers separately from edits without replacing either', t => {
+  const context = fixture(t);
+  const args = ['--no-input', '--agent', 'codex', '--scope', 'project'];
+  const installed = runInteractive(['install', '--standalone', ...args], '', context);
+  assert.equal(installed.status, 0, installed.stderr);
+  const skill = path.join(context.root, 'project', '.agents', 'skills', 'polishup');
+  const helper = path.join(skill, 'scripts', 'guides.mjs');
+  fs.unlinkSync(helper);
+  fs.appendFileSync(path.join(skill, 'SKILL.md'), 'local edit');
+  const result = runInteractive(['status', ...args], '', context);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Missing scripts\/guides\.mjs \/ Local changes/);
+  assert.equal(fs.existsSync(helper), false);
+  assert.match(fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8'), /local edit$/);
+});
+
 test('guided details repair a missing session script without changing the skill', t => {
   const context = fixture(t);
   const installed = runInteractive(['install', '--no-input', '--agent', 'codex', '--scope', 'project'], '', context);
@@ -207,7 +237,11 @@ test('guided setup manages shared and independent installs together', t => {
   const status = runInteractive(['status', '--no-input'], '', context);
   assert.match(status.stdout, /Codex.*project/);
   assert.match(status.stdout, /Cline.*project/);
-  assert.match(status.stdout, /notices: configured/);
+  assert.match(status.stdout, /notices: configured \(host approval and execution unverified\)/);
+  const muted = runInteractive(['status', '--agent', 'codex', '--no-input'], '', context,
+    "process.env.POLISHUP_NO_NOTICES = '1';");
+  assert.equal(muted.status, 0, muted.stderr);
+  assert.match(muted.stdout, /notices: configured \(disabled in this environment\)/);
   const cancelled = runInteractive(['--plain'], '4\n1,2,3\n1\n', context);
   assert.equal(cancelled.status, 0, cancelled.stderr);
   assert.match(cancelled.stdout, /Shared files/);

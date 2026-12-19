@@ -51,6 +51,8 @@ Trace one example from prerequisites to output. Match the shipped version, impor
 
 For updates, trace changed names, defaults and return values into affected examples and links. Correct the canonical source of generated docs. Preserve examples that teach a distinct case. Omit unsupported flags, imaginary configuration and links to sections that do not exist.
 
+For release notes, match claims to the shipped version, platform and eligible users. Check whether availability depends on a flag or rollout. If an old help page conflicts with the release record, verify which applies. Keep planned work separate. When correcting only a version number, preserve verified commands and conditions.
+
 ## Develop focused paragraphs
 
 Use a paragraph to explain a relationship, develop a claim, compare possibilities, depict a moment, or serve another identifiable purpose. Split when its focus changes or a useful boundary helps. Combine fragments when separation obscures their relationship.

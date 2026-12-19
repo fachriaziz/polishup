@@ -17,6 +17,20 @@ function fixture(t) {
   return { root, home, project, nested };
 }
 
+test('project discovery stops before a home or temp repository but respects an explicit root', t => {
+  const { root, home } = fixture(t);
+  const cwd = path.join(home, 'scratch');
+  fs.mkdirSync(cwd);
+  fs.mkdirSync(path.join(home, '.git'));
+  const project = (dir, profile) => getTarget({ cwd: dir, home: profile, agent: 'codex', scope: 'project' }).projectRoot;
+  assert.equal(project(cwd, home), cwd);
+  assert.equal(project(home, home), home);
+  t.mock.method(os, 'tmpdir', () => home);
+  assert.equal(project(cwd, root), cwd);
+  fs.writeFileSync(path.join(cwd, '.git'), 'gitdir: ../worktree');
+  assert.equal(project(path.join(cwd, 'src'), root), cwd);
+});
+
 test('additional harnesses use documented project and personal locations without command wrappers', t => {
   const f = fixture(t);
   for (const [agent, projectDir, userDir] of [

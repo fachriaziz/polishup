@@ -25,14 +25,18 @@ export function getStorageGroup(agent, scope) {
 const PROFILE_NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const RESERVED_PROFILES = new Set(['hermes', 'default', 'test', 'tmp', 'root', 'sudo']);
 
-export function projectRootFor(cwd) {
-  let current = path.resolve(cwd);
-  while (true) {
+export function projectRootFor(cwd, home = os.homedir()) {
+  const start = path.resolve(cwd);
+  // A dotfiles repository must not capture unrelated projects or temporary workspaces.
+  const boundaries = [home, os.tmpdir(), path.parse(start).root];
+  let current = start;
+  while (current === start || !boundaries.some(dir => path.relative(dir, current) === '')) {
     if (fs.existsSync(path.join(current, '.git'))) return current;
     const parent = path.dirname(current);
-    if (parent === current) return path.resolve(cwd);
+    if (parent === current) break;
     current = parent;
   }
+  return start;
 }
 
 function expandHome(value, home) {
@@ -108,7 +112,7 @@ export function getTarget({ agent, scope, cwd = process.cwd(), home = os.homedir
   if (!['project', 'user'].includes(scope)) throw new Error(`Unknown scope: ${scope}`);
   if (profile && agent !== 'hermes') throw new Error('--profile only applies to Hermes.');
 
-  const projectRoot = projectRootFor(cwd);
+  const projectRoot = projectRootFor(cwd, home);
   const base = scope === 'project' ? projectRoot : path.resolve(home);
   let configRoot, effectiveProfile = null;
   if (scope === 'project') {
@@ -172,7 +176,7 @@ export function getManualTarget({ destination, scope, cwd = process.cwd(), home 
   const skillDir = path.resolve(cwd, destination.trim());
   const name = path.basename(skillDir);
   if ((platform === 'win32' ? name.toLowerCase() : name) !== 'polishup') throw new Error('The manual destination must name the final `polishup` skill folder.');
-  const projectRoot = projectRootFor(cwd);
+  const projectRoot = projectRootFor(cwd, home);
   const stateBase = scope === 'project' ? projectRoot : path.resolve(home);
   const profileKey = platform === 'win32' ? skillDir.toLowerCase() : skillDir;
   const key = createHash('sha256').update(profileKey).digest('hex').slice(0, 24);

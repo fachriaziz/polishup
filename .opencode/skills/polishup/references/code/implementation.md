@@ -28,9 +28,21 @@ If a test fails outside the change, establish whether it is related before expan
 
 [Ponytail](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md) illustrates checking reuse before writing code. A [study of agent patches](https://arxiv.org/abs/2612.04613) found that scope prompts reduced excess edits, especially test code. Patch length is a weak proxy. Judge whether each change protects an outcome.
 
+### Review code complexity
+
+Trace each proposed wrapper, option or dependency to the caller that needs it. Check registrations, public exports and configuration before declaring it unused. Try the direct path against one ordinary input and the failure the extra layer claims to handle. Remove the layer only when both paths preserve the contract and removal is in scope.
+
+For example, a copy button can call the existing clipboard helper directly. Keep the rejection handler. Show success only after the write resolves, and keep the value available for manual copy when permission is denied.
+
 ### Implementation choices
 
-**Reuse and responsibility.** Locate the existing owner and a comparable implementation before adding behavior. Reuse only when behavior fits: a direct database call is not equivalent to a service that also enforces access or filtering. Share logic that represents the same policy and should change together. Similar-looking code with different responsibilities can remain separate. Fix a caller that violates a valid contract. Repair shared code when its behavior or contract conflicts with requirements. Check the cause rather than adding a local workaround or copying an existing defect. Preserve documented extension or platform boundaries. A single implementation does not make an interface unnecessary.
+**Reuse and responsibility.** Start with the nearest caller, then follow its imports or search for the behavior and a domain term. Check the candidate's contract and one boundary where a plausible substitute would differ. Stop once the decision is clear.
+
+For a distributed helper, trace the command to its source, build step and installed entry point. Search the owning workspace first. Generated copies can multiply one match into dozens. A development dependency may supply code bundled at build time. Check a packed copy before removing it or adding a runtime dependency.
+
+- A receipt needs exact cents. A dashboard formatter can round 100.01 to 100. Check units, locale and precision before sharing a formatter. Keep rounding local to the summary.
+- A service may enforce access or filtering that a direct query skips. Preserve that boundary even with one implementation.
+- Fix a caller that violates a valid contract. Change the shared owner when the policy itself is wrong and check another consumer. If reuse requires flags to undo the helper's main behavior, share only the underlying operation or keep the policies separate.
 
 **Scope and confirmation.** Use project evidence to choose routine implementation details within the user's scope. When not already authorized, ask before a redesign, breaking contract change, dependency replacement, or data migration. Ask about an unresolved product decision when its consequences materially affect the work and project evidence offers no defensible default. Inspect enough to present a concrete reason, affected behavior, and a smaller alternative when available. Continue independent authorized work while awaiting the decision. Wait before making dependent changes. Do not ask again for approved work. If clarification is unavailable, preserve the current contract and report the limitation. An authorized API rename may require many caller updates. A local bug fix does not authorize replacing the storage layer.
 

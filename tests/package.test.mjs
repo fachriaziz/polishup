@@ -51,7 +51,7 @@ test('source plugin contains one portable skill and ready native resources', asy
     .filter(entry => entry.isFile())
     .map(entry => path.relative(skillRoot, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
   assert.deepEqual(Object.keys(payload.files).sort(), inventory.sort());
-  for (const file of ['scripts/color.mjs', 'scripts/text.mjs', 'scripts/NOTICE.txt', 'references/research.md', 'references/tools.md',
+  for (const file of ['scripts/color.mjs', 'scripts/text.mjs', 'scripts/guides.mjs', 'scripts/layout.mjs', 'scripts/NOTICE.txt', 'references/research.md', 'references/tools.md',
     'references/colors.md', 'references/code/implementation.md', 'references/ui-ux/accessibility.md',
     'references/writing/multilingual-writing.md']) assert.ok(inventory.includes(file), file);
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));

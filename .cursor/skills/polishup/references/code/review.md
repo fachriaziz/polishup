@@ -2,6 +2,18 @@
 
 For a review, report findings without edits. For a repair, reproduce the defect when practical and verify the fix through the affected entry point. Start with the requested change and its contract.
 
+## Review staged changes and other revisions
+
+Match the review to the requested snapshot. Run Git commands from the repository root.
+
+- **Staged.** Use `git diff --cached` and read the index copy, for example `git show :README.md`. A working copy fix can hide a staged defect. Report conflicts that prevent a reliable comparison.
+- **Local changes.** Use `git status --short --untracked-files=all -- <path>` within scope. Check both `git diff --cached` and `git diff` for partially staged files. Read relevant untracked files separately. Follow both names of a move. For a deletion, inspect the prior copy and surviving callers. Identify unresolved conflicts before attributing changes.
+- **Branch or PR.** Confirm the base and head. Use the merge base for changes introduced on the branch. A local checkout can contain newer edits. Inspect callers at the reviewed revision, including unchanged lines affected by a deletion.
+
+For automated selection use [Git porcelain](https://git-scm.com/docs/git-status) with `-z`, argument arrays and literal paths. Skip ignored files, secrets, generated output, vendor trees, binaries, links and submodules in routine prose scans. Check the surrounding message or code before attributing a match to the diff. Report material omissions and truncated results. A clean subset cannot clear the rest.
+
+For prose, use a [text baseline](../tools.md#optional-text-check) when existing findings obscure a change. From the repository root, `git show HEAD:README.md | polishup text check README.md --baseline - --markdown --json` compares HEAD with the working file, including staged and unstaged edits. Check that the producer succeeded. For a staged review use the index copy as the target. A missing baseline leaves attribution unknown.
+
 ## Trace one consequential case
 
 1. Choose a concrete input, prior state and expected effect. Locate the first divergence. Separate direct observations from hypotheses and choose a check that could disprove the suspected cause.
@@ -19,6 +31,8 @@ For a review, report findings without edits. For a repair, reproduce the defect 
 ## Review the scope
 
 For each surprising change, identify the requirement or failure it addresses. Look for a new public option without a consumer, a second source of truth, dependencies for built-in operations, or a repo-wide rewrite caused by running a formatter. Suggest removal only after checking who depends on it. A small patch can also be incomplete if it fixes only the visible caller.
+
+For a dependency change, check direct manifest entries and actual imports before interpreting lockfile churn. Follow indirect consumers such as build scripts, plugin manifests and package exports. A missing text match alone cannot establish dead code. Skip the repository-wide search for a local change with no shared boundary.
 
 Check for a shortcut that satisfies a fixture and breaks the rule. Vary an ID, order or boundary value and trace the outcome. Watch for hardcoded sample results, test-only success paths, disabled assertions or a bypassed authorization check. Keep legitimate platform adapters and documented test doubles.
 

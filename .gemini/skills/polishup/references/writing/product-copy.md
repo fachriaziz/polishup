@@ -29,6 +29,6 @@ For a warning, describe the consequence while the person can still choose. For a
 
 For validation, name the field and the correction, such as “Enter a date after 12 June”. For a system failure, explain the effect and a feasible next step. Avoid guessing a cause or blaming the reader. Keep diagnostic IDs secondary and easy to copy when support needs them.
 
-Read the label and surrounding state together. Remove repeated helper text, preserve an accessible name, and check plural forms, dates and long translations in context. See [localization](multilingual-writing.md).
+Read the label and surrounding state together. When only the wording changes, preserve the action and its scope. If the same key labels different actions, inspect both before editing. Keep accessible names consistent with visible labels. Check plural forms, dates and long [translations](multilingual-writing.md#review-target-language-quality) in context.
 
 Adapted from [Atlassian error messages](https://atlassian.design/guidelines/voiceAndTone/writing-error-messages/), [Carbon empty states](https://www.carbondesignsystem.com/building-blocks/core/patterns/empty-states) and [Apple alerts](https://developer.apple.com/design/human-interface-guidelines/alerts). Use the product's vocabulary and platform conventions.

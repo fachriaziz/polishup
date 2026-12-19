@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadPayload, getManualTarget, plan, apply } from '../cli/installations.mjs';
 import { nativeExports } from '../scripts/export-native.mjs';
 
@@ -22,6 +22,16 @@ function invoke(skill, args, cwd, input) {
   });
 }
 
+test('component inspection keeps layout available without the optional color bundle', async t => {
+  const file = path.join(temporary(t), 'layout.mjs');
+  fs.copyFileSync(path.join(root, 'skills/polishup/scripts/layout.mjs'), file);
+  const { inspectSelection } = await import(pathToFileURL(file).href);
+  const rootLocator = { getByRole: () => ({ evaluateAll: async () => ({ viewport: [390, 800] }) }) };
+  const result = await inspectSelection(rootLocator, { role: 'button', name: 'Retry' }, { contrastMinimum: 4.5 });
+  assert.equal(result.contrast.result, 'incomplete');
+  assert.deepEqual(result.snapshot.measurement.viewport, [390, 800]);
+});
+
 test('a manually copied skill runs its helper without a package or node_modules', async t => {
   const directory = temporary(t);
   const skill = path.join(directory, 'copied skill', 'polishup');
@@ -36,6 +46,12 @@ test('a manually copied skill runs its helper without a package or node_modules'
     assert.equal(report.toolVersion, packageVersion);
     if (result !== 'error') assert.equal(report.engine.version, '0.7.1');
   }
+  const batch = invoke(skill, ['check', '--input', '-', '--json'], directory, JSON.stringify({
+    roles: { text: { color: 'white' }, action: { color: '#bbb' } },
+    pairs: [{ foreground: 'text', background: 'action', minimum: 4.5 }],
+  }));
+  assert.equal(batch.status, 1);
+  assert.equal(JSON.parse(batch.stdout).checks[0].background, '#bbb');
   const preview = path.join(directory, 'preview ü.html');
   const generated = invoke(skill, ['generate', '--input', '-', '--preview', preview, '--json'], directory,
     JSON.stringify({ base: '#3366cc', scheme: 'triadic' }));
@@ -59,6 +75,13 @@ test('the installer owns and verifies helper files with the rest of a manual ski
   assert.equal(response.status, 0, response.stderr);
   const receipt = JSON.parse(fs.readFileSync(path.join(target.skillDir, '.polishup-install.json'), 'utf8'));
   assert.equal(receipt.files['scripts/color.mjs'], payload.hashes['scripts/color.mjs']);
+  const guides = path.join(target.skillDir, 'scripts/guides.mjs');
+  const lookup = spawnSync(process.execPath, [guides, 'guide', 'references/writing/rules.md#required'], {
+    cwd: directory, encoding: 'utf8', windowsHide: true,
+  });
+  assert.equal(lookup.status, 0, lookup.stderr);
+  assert.match(lookup.stdout, /U\+2014/);
+  assert.doesNotMatch(lookup.stdout, /## Make the first sentence/);
   fs.appendFileSync(path.join(target.skillDir, 'scripts/color.mjs'), '\n// Local edit\n');
   assert.ok(plan(target, payload, 'update').conflicts.length > 0);
 });

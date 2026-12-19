@@ -31,7 +31,9 @@ Preserve names, diacritics, identifiers, placeholders, and quotations according 
 For Indonesian product copy, match the established register and the action. Avoid switching between formal and informal address across a flow. Do not force a pronoun into a short label.
 
 - “Dengan hadirnya fitur ini, pengguna kini dapat dengan mudah melakukan proses pengunduhan” can become “Kini Anda bisa mengunduh laporan” if the feature is new and the object is a report. Use “Unduh laporan” on the button.
-- “Pembayaran gagal” asserts failure. If confirmation was lost, “Status pembayaran belum diketahui” preserves uncertainty. Offer “Cek status” only when that action works.
+- “Payment failed” means “Pembayaran gagal”. If confirmation was lost, use “Payment status unknown” or “Status pembayaran belum diketahui”. Offer “Cek status pembayaran” only for a lookup. If the button resubmits, flag the mismatch. Remove any prompt to pay again after confirmation.
+- “Refund requested” can become “Pengembalian dana sudah diajukan”. “Dana sudah masuk” claims the recipient has received the money. Preserve the actual stage even when space is tight.
+- “Retry failed uploads” can become “Coba lagi untuk berkas yang gagal diunggah”. Use “Coba lagi” when the failed items are already clearly identified. Verify the action excludes successful uploads.
 - “Belum ada pesanan” fits an empty order history. “Tidak ada pesanan yang cocok dengan filter ini” fits an active filter with no matches. Keep the filter editable.
 
 Avoid translating an English slogan or discourse marker word for word. Read the result as a standalone message, then compare the implied action and commitment to the source.

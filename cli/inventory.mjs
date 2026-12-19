@@ -40,7 +40,7 @@ function marketplaceRegistered(agent, data) {
 // Only probe a fresh manager when planning a selected installation.
 export async function nativeInventory({ home = os.homedir(), env = process.env, cwd = process.cwd(),
   run = execute, resolve = pluginInvocation, agents = [], scope, profile, probe = false, preview = false } = {}) {
-  const project = projectRootFor(cwd);
+  const project = projectRootFor(cwd, home);
   const roots = {
     copilot: path.join(env.COPILOT_HOME || path.join(home, '.copilot'), 'installed-plugins'),
     codex: path.join(env.CODEX_HOME || path.join(home, '.codex'), 'plugins', 'cache', 'polishup-local', 'polishup'),

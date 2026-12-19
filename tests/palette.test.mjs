@@ -14,6 +14,39 @@ const roleInput = () => ({ schemaVersion: 1, roles: {
   label: { color: '#ffffff', locked: true },
 }, pairs: [{ foreground: 'label', background: 'action', minimum: 4.5 }] });
 
+test('batch check reports original role values even when generation can repair them', () => {
+  const input = roleInput();
+  input.mode = 'dark';
+  input.roles.overlay = { color: 'var(--overlay)' };
+  input.pairs.push({ foreground: 'label', background: 'overlay', minimum: 3 });
+  const run = (...args) => spawnSync(process.execPath, [entry, 'color', 'check', '--input', '-', '--json', ...args], {
+    input: JSON.stringify(input), encoding: 'utf8', windowsHide: true,
+  });
+  const response = run();
+  assert.equal(response.status, 1, response.stdout);
+  const report = JSON.parse(response.stdout);
+  assert.equal(report.operation, 'color.check');
+  assert.equal(report.mode, 'dark');
+  assert.equal(report.status, 'fail');
+  assert.deepEqual(report.checks.map(c => c.result), ['fail', 'incomplete']);
+  assert.equal(report.checks[0].background, '#bbbbbb');
+  assert.equal(report.checks[0].backgroundRole, 'action');
+  assert.equal(report.checks[1].minimum, 3);
+  assert.equal(generatePalette(input).checks[0].result, 'pass');
+  input.roles.action.color = '#145538';
+  assert.equal(run().status, 3);
+  input.roles.overlay.color = '#000';
+  assert.equal(run().status, 0);
+  for (const args of [['--minimum', '3'], ['#fff', '#000'], ['--preview', '']]) {
+    assert.equal(run(...args).status, 2);
+  }
+  input.base = '#fff';
+  assert.equal(run().status, 2);
+  delete input.base;
+  input.pairs[0].foreground = 'missing';
+  assert.equal(run().status, 2);
+});
+
 test('named harmonies preserve the seed and produce bounded explicit candidates', () => {
   for (const [scheme, count] of [['monochromatic', 3], ['analogous', 3], ['complementary', 2], ['split-complementary', 3], ['triadic', 3]]) {
     const report = generatePalette({ base: '#3366cc', scheme });
@@ -71,9 +104,38 @@ test('multiple backgrounds, dark contexts and incomplete pairs retain honest res
   const report = generatePalette(input);
   assert.equal(report.status, 'incomplete');
   assert.ok(report.checks.some(check => check.result === 'incomplete'));
+  assert.match(createPreview(report), /incomplete, Transparency needs a known compositing context/);
+});
+
+test('token lookup ranks equivalent roles separately and discloses incomplete coverage', () => {
+  const roles = { ink: { color: '#181e18' }, text: { color: 'rgb(24 30 24)' },
+    muted: { color: '#485146' }, paper: { color: '#f7f8f2' } };
+  const run = literal => spawnSync(process.execPath, [entry, 'color', 'match', literal, '--input', '-', '--json'],
+    { input: JSON.stringify({ mode: 'light', roles }), encoding: 'utf8', windowsHide: true });
+  const response = run('#181e18');
+  assert.equal(response.status, 0, response.stdout);
+  const report = JSON.parse(response.stdout);
+  assert.deepEqual(report.matches.map(m => m.role), ['ink', 'text', 'muted']);
+  assert.equal(report.matches[0].distance, 0);
+  assert.equal(report.omitted, 1);
+  roles.alias = { color: 'var(--unknown)' };
+  const partial = run('#181f18');
+  assert.equal(partial.status, 3);
+  assert.equal(JSON.parse(partial.stdout).unresolved[0].role, 'alias');
+  const missing = run('currentColor');
+  assert.equal(missing.status, 3);
+  assert.deepEqual(JSON.parse(missing.stdout).matches, []);
 });
 
 test('invalid palette contracts fail explicitly', () => {
+  for (const sample of [null, '  ', 'a\nb', 'x'.repeat(257)]) {
+    const input = roleInput();
+    input.pairs[0].sample = sample;
+    assert.throws(() => generatePalette(input), /preview sample/);
+  }
+  for (const scheme of [null, false, 0, '', ['triadic']]) {
+    assert.throws(() => generatePalette({ base: '#3366cc', scheme }), /monochromatic/);
+  }
   for (const input of [null, [], {}, { base: 'bad' }, { base: '#3366cc', scheme: 'triangle' },
     { roles: {}, pairs: [] }, { ...roleInput(), pairs: [{ foreground: 'missing', background: 'action', minimum: 4.5 }] },
     { ...roleInput(), scheme: 'triadic' }, { ...roleInput(), surprise: true }]) {
@@ -102,6 +164,14 @@ test('palette input rejects damaged UTF-8 in files and pipes before writing a pr
     assert.match(JSON.parse(result.stdout).message, /utf-8/i);
     assert.equal(fs.existsSync(path.join(dir, 'preview.html')), false);
   }
+});
+
+test('previews distinguish an adjusted role from unchanged colors', () => {
+  const result = generatePalette(roleInput());
+  const html = createPreview(result);
+  assert.ok(html.includes('Original <code>#bbbbbb</code> → Suggested <code>' + result.roles.action.color + '</code>'));
+  assert.equal(html.match(/Original <code>/g).length, 1);
+  assert.match(html, /Original: fail, 1\.\d+:1.*Suggested: pass, 4\.\d+:1/);
 });
 
 test('preview contains escaped labels and checked pairs without executable scripts', () => {
@@ -135,8 +205,15 @@ test('CLI reads Unicode paths and stdin, writes only an explicitly requested new
   const stdin = spawnSync(process.execPath, [entry, 'color', 'generate', '--input', '-', '--json'], { input: JSON.stringify(roleInput()), encoding: 'utf8' });
   assert.equal(stdin.status, 0, stdin.stderr);
   const preview = path.join(dir, 'preview.html');
-  assert.equal(run(['--input', input, '--preview', preview]).status, 0);
-  assert.ok(fs.readFileSync(preview, 'utf8').includes('Palette preview'));
+  const custom = roleInput();
+  custom.pairs[0].sample = 'Bayar <img src=x> & lanjut';
+  fs.writeFileSync(input, JSON.stringify(custom));
+  const generated = run(['--input', input, '--preview', preview]);
+  assert.equal(generated.status, 0);
+  assert.doesNotMatch(generated.stdout, /Bayar/);
+  const html = fs.readFileSync(preview, 'utf8');
+  assert.equal(html.match(/Bayar &lt;img src=x&gt; &amp; lanjut/g)?.length, 2);
+  assert.doesNotMatch(html, /<img/);
   const existing = fs.readFileSync(preview);
   assert.equal(run(['--input', input, '--preview', preview]).status, 2);
   assert.deepEqual(fs.readFileSync(preview), existing);

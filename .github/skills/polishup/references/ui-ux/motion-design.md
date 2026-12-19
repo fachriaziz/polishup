@@ -23,7 +23,7 @@ Identify meaningful start, intermediate, and end states. Determine what persists
 | Move between meaningful locations | Trackable path | Source and destination remain clear |
 | Expand/contract | Reveal containment | Preserve readable content and a useful anchor |
 | Navigate | Contextual transition | Do not imply a false hierarchy or direction |
-| Explain a process | Staged changes | Important intermediate relationships can be inspected |
+| Explain a process | Reveal one step at a time | Important intermediate relationships can be inspected |
 
 Do not morph unrelated objects into false equivalence. Scaling text or controls can distort them. Fading can remove needed continuity. Choose for the relationship, not physical realism. If exact before/after comparison matters, keep values, annotations, a trail, replay, or another persistent view.
 

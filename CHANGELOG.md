@@ -2,6 +2,24 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## Unreleased
+
+## [0.8.0] - 2026-12-19
+
+- Trace shared styles to their theme and component before changing defaults. Find guidance on simplifying code and reviewing staged changes in English or Indonesian searches.
+
+- Project discovery stops before the home directory, system temporary directory and filesystem root. Run from one of these folders explicitly to target it.
+- Standalone status identifies missing files separately from local edits and leaves both untouched.
+- Follow a named action inside a specific region with `inspectSelection`. Optionally check computed color contrast alongside layout in one Playwright observation.
+- Find nearby project colors with `color match`. Compare optional typography and spacing measurements across matching component variants.
+- Compare prose revisions with `text check --baseline`. Moved lines retain their existing signals. Ambiguous edits remain visible.
+- Measure a selected component in an existing Playwright session. Use `compare before.json after.json` to see which dimensions changed and which overflow distances remain.
+- Search installed guides offline with `search "<query>"` and read a section with `guide "<id>"`. Add `--guidance` to text checks for a remedy and guide ID per matched rule.
+- Check original color pairs with `color check --input roles.json`. Preview original and suggested colors with your own labels using the optional `sample` field on each generated pair. Unresolved pairs explain missing context and ratios retain enough precision near thresholds.
+- Use `text check README.md --markdown` to skip common code and link syntax. Translation checks now flag unsupported mixes of named, numbered and printf placeholders.
+- Clarified how to resume interrupted edits, review staged changes and preserve meaning in localized messages.
+- Status distinguishes older standalone skills from the CLI version. Installations starting together can share one lookup and still receive separate update notices.
+
 ## [0.7.0] - 2026-12-19
 
 - The main menu now opens on first launch. Personal is the default scope in guided setup.

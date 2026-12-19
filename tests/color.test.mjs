@@ -21,6 +21,8 @@ test('contrast does not round a below-threshold ratio into a pass', () => {
   const ratio = checkPair('#777777', '#ffffff').ratio;
   assert.equal(checkPair('#777777', '#ffffff', ratio).result, 'pass');
   assert.equal(checkPair('#777777', '#ffffff', ratio + 1e-9).result, 'fail');
+  const near = invoke(['check', 'rgb(118.65651 118.65651 118.65651)', 'white']);
+  assert.match(near.stdout, /fail, 4\.4999\d+:1, minimum 4\.5:1/);
 });
 
 test('opaque literal formats work without altering supplied strings', () => {

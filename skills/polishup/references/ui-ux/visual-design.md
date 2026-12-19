@@ -129,7 +129,11 @@ For example, reduce a decorative dashboard introduction when it hides urgent com
 
 ## Check the rendered design
 
-Inspect representative content, relevant states, and the delivered result when available. Compare task priority with visible emphasis. Blurred or grayscale views can help reveal grouping, but cannot verify readability, color accessibility, semantics, or task success.
+Start with the closest shipped component. If a design file is available, match its variant, tokens and content to the implementation. Confirm which source governs any mismatch. For a new direction, state the assumption that most affects the design.
+
+Reuse a project preview or [Storybook interaction](https://storybook.js.org/docs/writing-stories/play-function) when available. Check its args, mocks, theme and viewport against the actual route. A story can show that a menu opens while missing clipping from a parent on the page. Verify the relevant boundary in the app when possible.
+
+Compare task priority with visible emphasis. Blurred or grayscale views can reveal grouping but cannot verify readability or task success.
 
 Separate aesthetic response, predicted usability, and observed outcomes. An attractive interface can still obstruct work. A screenshot reveals its displayed state. Unshown behavior remains unverified. Use [Design Evaluation](design-evaluation.md) when a decision needs a different evaluation method.
 

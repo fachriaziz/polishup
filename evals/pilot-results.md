@@ -1,5 +1,38 @@
 # PolishUp refinement pilot
 
+## December 2026 follow-up
+
+**Excluded comparison.** Four ephemeral Codex CLI 0.163.0 sessions on Windows used GPT-6.1 Terra at low effort, two turns each. Baseline `e2b9a82` and candidate entry file hash prefix `a02ba83fe589` each received an Indonesian payment correction and an English release-note follow-up. The catalog listed one enabled PolishUp entry among 18 skills. No reference calls were observed. One response reported that the skill was unavailable. Neither selection quality nor the effect of the instructions can be inferred.
+
+| Attempt | Cumulative input tokens | Cached input included | Output tokens |
+| --- | ---: | ---: | ---: |
+| Indonesian, baseline | 21,587 | 10,735 | 94 |
+| Indonesian, candidate | 21,623 | 19,570 | 126 |
+| English, candidate | 21,717 | 10,730 | 271 |
+| English, baseline | 21,588 | 10,731 | 131 |
+
+The runner disabled local environments for isolation. A separate [prompt assembly probe](README.md#confirm-prompt-assembly-before-model-trials) reproduced the missing skill body despite a successful catalog lookup. With the workspace available, local capture confirmed the expected body for both revisions. These captures used a mock provider and no inference. Refer to the [Codex skill loader](https://github.com/openai/codex/blob/rust-v0.163.0/codex-rs/ext/skills/src/extension.rs) for environment-dependent reads.
+
+### Static context cost at the time of the pilot
+
+These figures predate the final 0.8.0 revisions to routing and reference content.
+
+Counts use tiktoken 0.14.0 with `o200k_base` on individual UTF-8 files, including frontmatter and original line endings. These are content sizes. Host wrappers, tool results, caching and actual reference selection can change session costs.
+
+| File | 0.7.0 | Candidate |
+| --- | ---: | ---: |
+| SKILL.md | 1,188 | 1,184 |
+| Writing rules | 1,191 | 1,191 |
+| Code rules | 1,007 | 1,007 |
+| Tools | 1,679 | 1,856 |
+| Colors | 1,230 | 1,413 |
+| Code implementation | 1,284 | 1,322 |
+| Design evaluation | 2,385 | 2,614 |
+
+The entry file and core writing and code routes stayed close to baseline. Optional guidance grew. Prefer targeted sections when available. The model trials above cannot establish token savings.
+
+## Historical pilot
+
 The implementation is a candidate. This pilot compares instruction text, with no release approval implied. The reference is commit `d986559`. The final canonical payload has revision `c925b084aca3`. The measured candidate preceded the last wording changes described below.
 
 ## Method and limits

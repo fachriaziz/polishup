@@ -4,6 +4,8 @@ Identify the primary task, the information people must see together and the cost
 
 ## Protect the task
 
+For shared components or themes, [trace the design system](design-systems.md#reuse-project-conventions) before changing a default. For a reported visual defect, [locate the affected instance](../tools.md#resolve-visual-feedback) before measuring it.
+
 - Give controls recognizable names and real effects. Remove fake shortcuts, decorative inputs, placeholder content and unsupported proof from finished work. Label intentional mockups.
 - Distinguish loading, empty, filtered, restricted, failed and stale content where they imply different decisions. Confirm success at the right scope. Preserve input and offer a safe recovery path.
 - Keep necessary labels, prices, constraints, focus cues and alternatives visible or accessible when needed. Test relevant states with realistic text, narrow space, keyboard input and reduced motion.
@@ -24,8 +26,8 @@ For screen creation or decisions about styling, layout, imagery or motion, also 
 
 ## Check the result
 
-Match checks to the evidence. With a screenshot, describe visible issues at the shown size. A missing focus ring in a still image does not establish a keyboard defect. With source only, [trace the frontend action](../code/review.md#trace-a-frontend-action) and identify what still needs a running app.
+For [visual feedback](../tools.md#resolve-visual-feedback), confirm the intended instance before editing. A screenshot shows visible issues at its displayed size. A missing focus ring in a still image does not establish a keyboard defect. With source only, [trace the frontend action](../code/review.md#trace-a-frontend-action) and identify what needs a running app.
 
-When interaction is available and permitted, follow the affected action to its destination and back. Stop before a live commitment. Choose relevant checks such as menus near scroll edges, overlay focus, failed reveals, long labels, missing data and actual foreground/background pairs. State what was checked.
+When permitted, inspect the [rendered component](visual-design.md#check-the-rendered-design) and follow the affected action to its destination and back. Stop before a live commitment. Choose relevant checks such as menus near scroll edges, overlay focus, long labels, missing data and actual foreground/background pairs. State what was checked.
 
 Use [visual review](visual-design.md#review-generic-design-patterns), [interaction states](interaction-design.md#define-relevant-states), [evaluation](design-evaluation.md), [Writing rules](../writing/rules.md) for UI text or the [index](index.md) for other decisions.

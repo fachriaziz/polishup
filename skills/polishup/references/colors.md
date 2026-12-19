@@ -10,6 +10,7 @@ Resolve the installed skill directory from the harness or the file being read. R
 
 ```text
 node "<absolute-skill-path>/scripts/color.mjs" check "#222222" "#ffffff" --json
+node "<absolute-skill-path>/scripts/color.mjs" check --input "<roles.json>" --json
 node "<absolute-skill-path>/scripts/color.mjs" generate --input "<palette.json>" --json
 ```
 
@@ -20,6 +21,24 @@ Keep caller-relative input paths relative to the caller. Do not assume package-c
 `color check <foreground> <background>` compares opaque color literals within sRGB. The default minimum is 4.5, a normal-text starting point with applicable standard exceptions. `--minimum <ratio>` accepts a custom number from 1 to 21. Supplying a number does not establish standards applicability. Determine that from the actual role, text and context.
 
 The helper retains inputs and calculates the ratio before display rounding. Transparency, unresolved CSS expressions/channels and unsupported wide-gamut contexts are incomplete. Malformed inputs are errors. It does not composite a page, test rendered states or alter supplied colors to make them pass.
+
+## Check existing roles
+
+Use `color check --input <file|-> --json` with the [role example](#role-input). All colors stay fixed, even unlocked roles. Supply a minimum per pair. Omit harmony fields and preview flags. A passing suggestion from `generate` says nothing about the original pair.
+
+Use the project's resolver or inspect the actual element. Keep the source alias, theme and state beside each result. Resolve the same role again for another theme or interaction. If an alias is missing or cyclic, report it separately even if the browser shows a fallback. A computed color alone cannot establish which token supplied it. For gradients, overlays or unknown composition, leave rendered contrast unverified.
+
+For example, if `action` points to `brand.600` in light mode and `brand.300` in dark mode, use two inputs with the same role names and the resolved values for each mode. Trace a failure back to its mapping before changing a shared brand color. Recheck other consumers if the shared value changes.
+
+## Find nearby tokens
+
+Before adding a color, compare it with resolved roles from the same project, theme and state. For example, run `node scripts/color.mjs match "#181f18" --input tokens.json --json` with this file:
+
+```json
+{ "mode": "light", "roles": { "ink": { "color": "#181e18" }, "muted": { "color": "#485146" } } }
+```
+
+Supply 1 to 64 roles without pairs or harmony fields. Keep the source alias and location beside each role in your notes. The tool ranks up to three candidates by OKLab distance. Zero means equal measured colors. Equal colors can serve different purposes, and even the closest candidate may be unsuitable. Check consumers and contrast before substitution. Unresolved colors produce incomplete coverage and exit 3. A ranked result does not establish a contrast pass.
 
 ## Generate candidates
 
@@ -33,7 +52,9 @@ For harmony exploration:
 
 Schemes: `monochromatic`, `analogous`, `complementary`, `split-complementary`, `triadic`. Without a scheme, a supplied base uses monochromatic. Monochromatic samples retain the base and interpolate 35% toward white/black in OKLab. Others rotate OKLCH hue by offsets recorded in the report. These are exploration conventions, not obligatory UI roles or an exact RYB wheel. Neutral bases cannot provide meaningful chromatic harmony. A hue scheme alone has no checked role pairs.
 
-For explicit role adjustment:
+### Role input
+
+Use this input with `check` to audit the original pair or `generate` to suggest a repair. White on `#bbbbbb` fails the specified minimum. Only the action background can change during generation.
 
 ```json
 {
@@ -58,7 +79,9 @@ Use approved brand data first. Logo/image candidates require an available asset-
 
 ## Preview and results
 
-`--preview <new-file.html>` writes a static local preview only when requested. Existing files are not overwritten. The preview has escaped labels, swatches and declared pairs, with no external assets or scripts. Locked fractional colors retain their sRGB coordinates. It is a proposal, not a production UI or audit. Inspect it visually when useful and supported. Creating the file does not prove it was viewed.
+`--preview <new-file.html>` writes a local HTML file on request without overwriting files or loading scripts or external assets. Changed pairs show original and suggested samples with the same text and target. Locked fractional colors retain their sRGB coordinates. Compare the samples, then verify the chosen pair in the actual component when possible. Report separately what you viewed and what you only calculated.
+
+For `generate` only, a pair can include `"sample": "Check payment status"`. Use a short representative label without private data. The preview stores it as plain text. Reports omit it. The preview uses its own typography and layout, so verify wrapping and fit in the product.
 
 `--json` returns one report with method/version, values, checks, parameters and limits. Exit codes: 0 for completion without failed/incomplete requested checks, 1 for a failed target, 2 for input/dependency/execution errors, and 3 for incomplete checks without confirmed failure. A harmony-only `generated` report has no contrast pass. Failure plus incomplete uses exit 1 and retains both outcomes. Read the report as well as the exit code.
 

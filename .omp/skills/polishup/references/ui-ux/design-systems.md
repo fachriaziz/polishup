@@ -6,14 +6,17 @@ Use to choose components, keep repeated design decisions consistent, or decide w
 
 ## Reuse project conventions
 
-Inspect the affected component family, nearby uses, guidance, and implemented controls. Identify:
+Start at the rendered instance. Follow its import to the component and the winning style to the theme entry point. Compare the nearest story or approved design with the version in use. A local override can be intentional. Identify what governs the requested change before editing a shared default.
 
 - Existing labels, action placement, saving behavior, selection, feedback, and navigation.
 - Available components, supported states, content limits, platform variants, and gaps.
-- The version actually used. A design kit, documentation page, and implementation may differ.
 - Deliberate adaptations versus defects, drift, and migration differences.
 
 Preserve useful conventions and repair known barriers. A token names a shared design value. A component combines structure, behavior, and states. A pattern combines elements for a task. Check suitability and accessibility in use. These distinctions do not require a fixed project taxonomy.
+
+For a color mismatch, trace the semantic role through its aliases in the affected theme and state. Use [nearby tokens](../colors.md#find-nearby-tokens) to find candidates, then [check the actual pair](../colors.md#check-existing-roles). Two roles can match in light mode and diverge in dark mode. Keep the role that expresses the intended behavior.
+
+When comparing alternatives, vary one design decision with the same content, state and viewport. Use [component measurements](../tools.md#compare-a-component) for fit and spacing. Check focus and behavior on the actual route before recommending a shared change.
 
 ## Choose components by task
 
@@ -109,4 +112,4 @@ Static comparison can reveal visual drift, but cannot establish keyboard operati
 
 For example, reconciling immediate-save versus explicit-Save behavior may matter more than matching colors. A design-kit variant unavailable in code needs a supported adaptation or scoped extension, not a claim that it has been delivered.
 
-Coordinate content meaning with [Writing](../writing/index.md), and implementation structure and dependencies with Engineering. This reference specifies design decisions, not a component API, code architecture, or tool.
+Coordinate content meaning with [Writing](../writing/index.md) and implementation structure and dependencies with [Code](../code/index.md).

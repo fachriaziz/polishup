@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire, isBuiltin } from 'node:module';
 import { build } from 'esbuild';
 import { assertSafePath } from '../cli/installations.mjs';
+import { sections } from '../skills/polishup/scripts/guides.mjs';
+import { guidance } from '../skills/polishup/scripts/text.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -51,6 +53,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const args = process.argv.slice(2);
     if (args.length > 1 || args.some(arg => arg !== '--check')) throw new Error('Usage: node scripts/prepare-tools.mjs [--check]');
+    const guides = sections();
+    for (const { guide } of Object.values(guidance)) {
+      if (!guides.has(guide)) throw new Error('Missing text guidance section: ' + guide);
+    }
     console.log(JSON.stringify(await prepareTools({ check: args.includes('--check') }), null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

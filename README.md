@@ -85,7 +85,9 @@ npx polishup-cli update
 npx polishup-cli uninstall
 ```
 
-Run project commands from the project directory. `status` checks local files and native managers. Add `--check` to compare the installer with npm.
+Project commands use the nearest Git root or the current folder if none is found. Run them directly from the root if the repository is your home folder, system temporary folder or drive root.
+
+`status` checks native managers and flags missing or edited standalone files. Add `--check` to compare the installer with npm.
 
 Codex and Claude Code can show update notices for both methods. Standalone also supports notices in OpenCode 2, Gemini CLI, Pi and Oh My Pi. Hooks may require approval. Set `POLISHUP_NO_NOTICES=1` to turn notices off.
 
@@ -122,13 +124,18 @@ Manage these copies with the original installation method.
 
 ## Local tools
 
+These checks run offline. Search in English or try Indonesian keywords such as `kode terlalu rumit`. Open a matching guide for advice on the specific issue.
+
 ```sh
 npx polishup-cli color check "#222222" "#ffffff"
-npx polishup-cli text check draft.txt
+npx polishup-cli text check README.md --markdown --guidance
+npx polishup-cli search "retry payment"
 ```
 
-- [Color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) check contrast and generate palette previews.
-- [Text checker](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) flags em dashes, semicolons and leftover citation markers. Add `--source original.txt` to compare translation placeholders like `{name}`.
+- [Color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) check contrast, rank nearby project colors with `color match "#181f18" --input tokens.json` and preview suggestions with `color generate`.
+- [Text checker](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) flags em dashes, semicolons and leftover citation markers. Compare revisions with `--baseline previous.md` or translation placeholders with `--source original.txt`.
+- [Guide search](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#find-a-guide) finds up to three sections in the installed guides. Run `npx polishup-cli guide "<id>"` with a result ID to read that section.
+- [Component inspection](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#resolve-visual-feedback) measures a named element and optionally checks its color contrast in an existing Playwright session. Compare saved layout snapshots offline with `npx polishup-cli compare before.json after.json`.
 
 ## Development
 

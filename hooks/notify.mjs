@@ -33,33 +33,76 @@ function read(file) {
 
 function save(file, data) {
   const temp = file + '.' + randomUUID();
-  fs.writeFileSync(temp, JSON.stringify(data), { flag: 'wx', mode: 0o600 });
-  fs.renameSync(temp, file);
+  const fd = fs.openSync(temp, 'wx', 0o600);
+  try {
+    try { fs.writeFileSync(fd, JSON.stringify(data)); }
+    finally { fs.closeSync(fd); }
+    fs.renameSync(temp, file);
+  } catch (error) {
+    fs.unlinkSync(temp);
+    throw error;
+  }
 }
 
-// Share the registry result across projects. Never store project paths or session data.
-async function cachedVersion(dir, fetchImpl, plugin) {
-  const file = path.join(dir, plugin ? 'github.json' : 'latest.json');
-  const cached = read(file);
-  const age = Date.now() - cached?.time;
-  if (age >= 0 && age < 86400000) return cached.version;
+async function withClaim(file, work) {
   const lock = file + '.lock';
   const stat = fs.statSync(lock, { throwIfNoEntry: false });
   if (stat && Date.now() - stat.mtimeMs > 60000) fs.unlinkSync(lock);
-  fs.writeFileSync(lock, '', { flag: 'wx' });
-  try {
+  const claim = randomUUID();
+  fs.writeFileSync(lock, JSON.stringify(claim), { flag: 'wx', mode: 0o600 });
+  try { return await work(); }
+  finally { if (read(lock) === claim) fs.unlinkSync(lock); }
+}
+
+function recent(cached) {
+  const age = Date.now() - cached?.time;
+  return age >= 0 && age < 86400000;
+}
+
+// Another installation may be fetching. Bound the wait to about one lookup timeout.
+async function pendingVersion(file) {
+  for (let delay = 20; delay <= 640 && fs.existsSync(file + '.lock'); delay *= 2) {
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  const result = read(file);
+  if (recent(result)) return result.version;
+}
+
+// Share the registry result across projects. A failed attempt still counts against the daily limit.
+async function cachedVersion(dir, fetchImpl, plugin) {
+  const file = path.join(dir, plugin ? 'github.json' : 'latest.json');
+  const shared = read(file);
+  if (recent(shared)) {
+    if (shared.version || Date.now() - shared.time > 2000) return shared.version;
+    return pendingVersion(file);
+  }
+  return withClaim(file, async () => {
+    const cached = read(file);
+    if (recent(cached)) return cached.version;
     const time = Date.now();
-    save(file, { time });
+    // Older hooks also use time to throttle requests and version to decide delivery.
+    const lastSuccess = stableVersion(cached?.version)
+      ? { time: cached.time, version: cached.version } : cached?.lastSuccess;
+    save(file, { time, lastSuccess });
+    // Restart the daily window after a clock rollback without issuing a second request.
+    if (cached?.time > time) return;
     const version = await latestVersion(fetchImpl, 1200, true, plugin);
     save(file, { time, version });
     return version;
-  } finally { fs.unlinkSync(lock); }
+  }).catch(error => {
+    if (error?.code !== 'EEXIST') throw error;
+    return pendingVersion(file);
+  });
+}
+
+export function noticesDisabled() {
+  return process.env.POLISHUP_NO_NOTICES === '1' || Boolean(process.env.CI && !['0', 'false'].includes(process.env.CI));
 }
 
 export async function notify(agent, scope, send, {
   root = path.dirname(import.meta.dirname), cache = path.join(os.homedir(), '.polishup', 'notifications'), fetchImpl = fetch,
 } = {}) {
-  if (process.env.POLISHUP_NO_NOTICES === '1' || process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false') return;
+  if (noticesDisabled()) return;
   try {
     const plugin = agent === 'plugin';
     const skill = path.join(root, 'skills', 'polishup');
@@ -72,20 +115,22 @@ export async function notify(agent, scope, send, {
     const required = ['SKILL.md', 'references/writing/rules.md', 'references/code/rules.md',
       'references/ui-ux/rules.md', 'references/ui-ux/visual-defaults.md'];
     const missing = required.find(name => !fs.statSync(path.join(skill, name), { throwIfNoEntry: false })?.isFile());
-    const seen = read(file);
-    if (missing) {
-      if (seen?.missing !== missing) {
-        await send(`PolishUp is missing ${missing}. Reinstall it with the original installer.`);
-        save(file, { ...seen, missing });
+    await withClaim(file, async () => {
+      const seen = read(file);
+      if (missing) {
+        if (seen?.missing !== missing) {
+          await send(`PolishUp is missing ${missing}. Reinstall it with the original installer.`);
+          save(file, { ...seen, missing });
+        }
+        return;
       }
-      return;
-    }
-    if (seen?.missing) save(file, { ...seen, missing: false });
-    const version = await cachedVersion(cache, fetchImpl, plugin);
-    if (!stableVersion(version) || compareVersions(version, record.version) <= 0 || seen?.version === version) return;
-    const action = plugin ? 'Use your plugin manager or run npx polishup-cli update.' : `Run npx polishup-cli update --agent ${agent} --scope ${scope}`;
-    await send(`PolishUp ${version} available (installed ${record.version}). ${action}`);
-    save(file, { version });
+      if (seen?.missing) save(file, { ...seen, missing: false });
+      const version = await cachedVersion(cache, fetchImpl, plugin);
+      if (!stableVersion(version) || compareVersions(version, record.version) <= 0 || seen?.version === version) return;
+      const action = plugin ? 'Use your plugin manager or run npx polishup-cli update.' : `Run npx polishup-cli update --agent ${agent} --scope ${scope}`;
+      await send(`PolishUp ${version} available (installed ${record.version}). ${action}`);
+      save(file, { version });
+    });
   } catch { /* Offline, busy or read-only. A notice must never prevent a session. */ }
 }
 
