@@ -101,6 +101,9 @@ test('npm packs the complete installer directly from source without development 
   const ui = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'))).extensions['com.openai'].interface;
   for (const file of [ui.logo, ui.composerIcon]) assert.ok(included.has(path.posix.normalize(file)), file);
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  for (const [, file] of readme.matchAll(/(?:src|srcset)="https:\/\/raw\.githubusercontent\.com\/fachriaziz\/polishup\/main\/(assets\/readme\/[^"]+)"/g)) {
+    assert.ok(fs.existsSync(path.join(root, file)), file);
+  }
   for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     const target = match[1].split('#')[0];
     const repoPath = target.match(/^https:\/\/(?:github\.com\/fachriaziz\/polishup\/(?:blob|tree)|raw\.githubusercontent\.com\/fachriaziz\/polishup)\/main\/(.+)$/);

@@ -1,5 +1,7 @@
 # Interface visual defaults
 
+Use these anti-slop design checks to find visual choices that obscure the task or ignore the brief. Keep intentional patterns that support the product.
+
 Do not introduce the listed presets in new work unless explicitly requested or established by the project. When a reference is supplied, identify which details to reuse. For example, a request to match spacing does not authorize replacing the product colors or navigation. If the request is broad, infer the shared traits across examples and preserve existing brand decisions unless asked to change them. A research example, incidental effect, agent preference or request for “modern blue” alone does not justify a gradient.
 
 Style exceptions never authorize invented evidence, broken functionality or unsupported accessibility claims. Keep existing identity during maintenance. Change a listed pattern when removal is in scope. In review, flag a default violation separately from demonstrated usability harm. Give a concrete alternative and leave the artifact untouched.

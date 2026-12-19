@@ -18,6 +18,8 @@
 
 ## Anti-slop checks
 
+For an anti-slop code review, trace the cost of each pattern to an actual caller or maintenance task.
+
 Keep complexity that protects a real guarantee. A passing example alone cannot establish correctness.
 
 | Signal | Check or repair |

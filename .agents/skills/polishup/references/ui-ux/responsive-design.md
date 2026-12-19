@@ -12,7 +12,7 @@ Choose mobile-first, desktop-first, or another starting point from actual use an
 
 ## Choose a responsive layout
 
-Use fluid sizing, wrapping, stacking, or a different arrangement of panels as the content requires.
+Use fluid sizing, wrapping, stacking, or a different arrangement of panels as the content requires. In a mobile checkout, keep the total and payment action reachable when a long error expands or the keyboard opens.
 
 | Constraint | Possible response | Preserve |
 | --- | --- | --- |

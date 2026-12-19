@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 346" width="900" height="346" role="img" aria-labelledby="title desc">
+  <title id="title">How PolishUp supports your agent</title>
+  <desc id="desc">Your agent uses the request and project context to select PolishUp guidance, then delivers edits or review findings. Optional tools look up guides, check text and colors, or measure layouts with Playwright.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 16px; fill: #475575 }
+    .title { font-weight: 650; font-size: 21px; fill: #152344; letter-spacing: -.4px }
+    .label { font-weight: 600; font-size: 17px; fill: #213668 }
+    .white { fill: white }
+    .link { fill: none; stroke: #7186cc; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2 }
+    .icon { fill: none; stroke: #3655be; stroke-linejoin: round; stroke-linecap: round; stroke-width: 2 }
+  </style>
+  <rect width="900" height="346" rx="24" fill="#f2f5fc"/>
+  <g text-anchor="middle">
+    <rect x="22" y="25" width="226" height="116" rx="18" fill="white" stroke="#dce3f4"/>
+    <text x="135" y="63" class="title">Your request</text>
+    <text x="135" y="92">Goal, files and</text>
+    <text x="135" y="114">style references</text>
+    <path d="M258 83h36m-7-7 7 7-7 7" class="link"/>
+    <rect x="306" y="17" width="288" height="132" rx="20" fill="#2844a7"/>
+    <text x="450" y="57" class="title white">Agent + PolishUp</text>
+    <text x="450" y="88" class="white">Select relevant guidance</text>
+    <text x="450" y="113" class="white">Check the result in context</text>
+    <path d="M606 83h36m-7-7 7 7-7 7" class="link"/>
+    <rect x="652" y="25" width="226" height="116" rx="18" fill="white" stroke="#dce3f4"/>
+    <text x="765" y="63" class="title">Your result</text>
+    <text x="765" y="92">Requested edits or</text>
+    <text x="765" y="114">review findings</text>
+    <path d="M450 149v23m0 29v15" class="link" stroke-dasharray="4 5"/>
+    <text x="450" y="192" class="label">Optional tools</text>
+  </g>
+  <rect x="22" y="216" width="856" height="110" rx="17" fill="white" stroke="#dce3f4"/>
+  <path d="M235 236v70m215-70v70m215-70v70" stroke="#dce3f4"/>
+  <g class="icon">
+    <circle cx="54" cy="247" r="7"/><path d="m59 252 6 6"/>
+    <path d="M263 241h17m-17 6h13m-13 6h7m4 0 3 3 6-7"/>
+    <circle cx="487" cy="248" r="9"/><path d="M487 239a9 9 0 0 1 0 18Z" fill="#3655be"/>
+    <rect x="693" y="240" width="19" height="16" rx="3"/><path d="M693 246h19m-12 0v10"/>
+  </g>
+  <text class="label" x="76" y="254">Guides</text>
+  <text x="45" y="281">Search and read</text><text x="45" y="303">specific sections</text>
+  <text class="label" x="294" y="254">Text</text>
+  <text x="263" y="281">Check placeholders</text><text x="263" y="303">and compare drafts</text>
+  <text class="label" x="509" y="254">Color</text>
+  <text x="478" y="281">Check contrast and</text><text x="478" y="303">match project colors</text>
+  <text class="label" x="724" y="254">Layout</text>
+  <text x="693" y="281">Measure elements</text><text x="693" y="303">with Playwright</text>
+</svg>

@@ -1,6 +1,6 @@
 # Product and interface copy
 
-Use for offers, calls to action and feedback. For a wording-only edit, inspect the relevant behavior or brief. Flag a mismatch if the product itself needs to change. [Interaction design](../ui-ux/interaction-design.md) owns placement and transitions. [Code review](../code/review.md) covers implementation evidence.
+Use for product copywriting, offers, calls to action and feedback. For a wording-only edit, inspect the relevant behavior or brief. Flag a mismatch if the product itself needs to change. [Interaction design](../ui-ux/interaction-design.md) owns placement and transitions. [Code review](../code/review.md) covers implementation evidence.
 
 ## Make the promise checkable
 

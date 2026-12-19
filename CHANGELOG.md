@@ -4,6 +4,12 @@ Notable user-facing changes only. Release dates use UTC.
 
 ## Unreleased
 
+## [0.9.0] - 2026-12-19
+
+- Find writing, design and code guidance with more precise phrase matching and Indonesian search terms.
+- Route AI slop reviews by the artifact and choose focused checks for copy, components, colors and code.
+- See how the agent uses PolishUp and its optional tools in the new README workflow diagram.
+
 ## [0.8.0] - 2026-12-19
 
 - Trace shared styles to their theme and component before changing defaults. Find guidance on simplifying code and reviewing staged changes in English or Indonesian searches.

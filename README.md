@@ -10,32 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#showcase">Showcase</a> · <a href="#usage">Usage</a> · <a href="#compatibility">Compatibility</a> · <a href="#local-tools">Local tools</a>
+  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#how-it-works">How it works</a> · <a href="#usage">Usage</a> · <a href="#compatibility">Compatibility</a> · <a href="#local-tools">Local tools</a>
 </p>
-
-## Install
-
-Run this in your project folder with Node.js 22 or later.
-
-```sh
-npx polishup-cli
-```
-
-Select **Install**, choose your agents with Space, then press Enter. Choose **Personal** for all your projects or **This project** for the current repository. Review the suggested methods or select **Customize** to change them.
-
-| Method | How it works |
-| --- | --- |
-| **Automatic** (recommended) | Chooses a method for each agent and keeps existing installations in place. |
-| **Native** | Your agent’s plugin or skill manager installs and manages PolishUp. |
-| **Standalone** | PolishUp CLI installs and manages files in your agent’s skills folder. |
-
-Both methods include the same skill and references. Automatic prefers Native for personal installs with a compatible Codex, Claude Code or GitHub Copilot CLI. Project installs default to Standalone.
-
-Start a new chat and ask for PolishUp by name. Run `npx polishup-cli` again to check, update or remove an installation. You can also manage native installs directly in your agent.
 
 ## Showcase
 
-Same brief and photo. The revised page highlights daily running and gives shoppers one clear next step.
+One brief, one photo. The revised concept tells runners what the shoe is for and gives them one clear next step.
 
 | Before · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-before.html) | After · [HTML](https://github.com/fachriaziz/polishup/blob/main/assets/readme/hero-after.html) |
 | --- | --- |
@@ -43,23 +23,75 @@ Same brief and photo. The revised page highlights daily running and gives shoppe
 
 [Photo by Marc Kleen on Unsplash](https://unsplash.com/photos/person-running-in-neon-green-sneakers-wD5hNp3O-1g)
 
+## Features
+
+| Area | What PolishUp helps your agent do |
+| --- | --- |
+| [Writing](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/writing/index.md) | Replace vague claims with specifics, clarify instructions and preserve meaning across languages. |
+| [UI and UX](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/ui-ux/index.md) | Improve layout, navigation and feedback using your existing components and styles. |
+| [Code](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/code/index.md) | Find simpler implementations, reuse existing logic and check failure paths before removing safeguards. |
+| [AI slop review](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/SKILL.md) | Spot filler, repetitive layouts and unnecessary abstractions. Keep patterns that serve a purpose. |
+
+## How it works
+
+<picture>
+  <source media="(max-width: 650px)" srcset="https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/workflow-mobile.svg">
+  <img src="https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/workflow.svg" alt="Your agent applies PolishUp guidance to your request and project, optionally using guide search, text checks, color tools and layout measurements before delivering edits or findings." width="900">
+</picture>
+
+Your agent chooses the guidance that fits the task. A label edit may only need the writing rules. For a clipped button, the agent can measure overflow in Playwright, adjust the layout and compare the result.
+
+## Install
+
+Run in your project folder with Node.js 22 or later.
+
+```sh
+npx polishup-cli
+```
+
+Select **Install**, choose agents with Space and press Enter. Choose **Personal** for all projects or **This project** for the current repository.
+
+**Automatic** recommends a method per agent. **Native** uses your agent’s plugin manager. **Standalone** lets the PolishUp CLI manage the same skill files. Project installs default to Standalone.
+
+Run the installer again to check, update or remove PolishUp.
+
 ## Usage
 
-Ask PolishUp to **create**, **refine**, **redesign** or **review**. A review leaves your files unchanged.
+Start a new chat and ask for PolishUp by name.
 
 | Task | Example prompt |
 | --- | --- |
-| [Writing](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/writing/index.md) | Rewrite this payment error so customers know how to try again. Keep `{amount}` unchanged. |
-| [UI design](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/ui-ux/index.md) | Redesign the checkout for mobile. Match the spacing in this screenshot and keep our brand colors. |
-| [Code review](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/code/index.md) | Could clicking Pay twice charge a customer twice? Review the checkout code and suggest a fix. Leave the files unchanged. |
+| Write | Use PolishUp to rewrite “Something went wrong” for a payment timeout. Keep `{amount}` and avoid claiming the payment failed. |
+| Design | Use PolishUp to redesign this mobile checkout. Match the attached screenshot’s spacing and keep our brand colors. |
+| Simplify | Use PolishUp to simplify this handler. Keep payment validation and duplicate charge protection. |
+| Review | Use PolishUp to check whether clicking Pay twice can create two orders. Report findings without editing files. |
 
-**Share context.** Tell the agent who the work is for and what to keep. A screenshot or writing sample helps it match your style.
+**Share context.** Include a screenshot, writing sample or project reference. Tell the agent who the work is for and what to preserve.
 
-PolishUp flags unsupported claims, repetitive layouts and unnecessary code. It avoids em dashes and semicolons in new prose while preserving exact quotes, data and code syntax.
+## Local tools
+
+The checks run locally after installation. Your agent can also use the bundled scripts directly.
+
+```sh
+npx polishup-cli search "retry payment"
+npx polishup-cli text check README.md --markdown --guidance
+npx polishup-cli color check "#222222" "#ffffff"
+```
+
+| Tool | Use it to |
+| --- | --- |
+| [`search` and `guide`](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#find-a-guide) | Find up to three sections using English or Indonesian keywords. Read one with `guide "<id>"`. |
+| [`text check`](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) | Flag em dashes, semicolons and leftover citation markers. Compare revisions with `--baseline` or translation placeholders with `--source`. |
+| [`color`](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) | Check contrast, match nearby project colors or generate palette options. |
+| [`inspectSelection` and `compare`](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#resolve-visual-feedback) | Measure a component in an existing Playwright session. Compare saved snapshots offline with `compare before.json after.json`. |
+
+A clean text check only covers the patterns above. Your agent still needs to assess facts, tone and intent.
 
 ## Compatibility
 
-| Agent | Standalone | Native |
+Use the shortcut below or ask for PolishUp by name. Empty cells indicate no native installer in the CLI.
+
+| Agent | Standalone shortcut | Native access |
 | --- | --- | --- |
 | Codex | `$polishup` | `$polishup:polishup` |
 | Claude Code | `/polishup` | `/polishup:polishup` |
@@ -121,21 +153,6 @@ These commands use the host CLI. Claude Code also supports `--scope project`. Fo
 Manage these copies with the original installation method.
 
 </details>
-
-## Local tools
-
-These checks run offline. Search in English or try Indonesian keywords such as `kode terlalu rumit`. Open a matching guide for advice on the specific issue.
-
-```sh
-npx polishup-cli color check "#222222" "#ffffff"
-npx polishup-cli text check README.md --markdown --guidance
-npx polishup-cli search "retry payment"
-```
-
-- [Color tools](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/colors.md) check contrast, rank nearby project colors with `color match "#181f18" --input tokens.json` and preview suggestions with `color generate`.
-- [Text checker](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#optional-text-check) flags em dashes, semicolons and leftover citation markers. Compare revisions with `--baseline previous.md` or translation placeholders with `--source original.txt`.
-- [Guide search](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#find-a-guide) finds up to three sections in the installed guides. Run `npx polishup-cli guide "<id>"` with a result ID to read that section.
-- [Component inspection](https://github.com/fachriaziz/polishup/blob/main/skills/polishup/references/tools.md#resolve-visual-feedback) measures a named element and optionally checks its color contrast in an existing Playwright session. Compare saved layout snapshots offline with `npx polishup-cli compare before.json after.json`.
 
 ## Development
 

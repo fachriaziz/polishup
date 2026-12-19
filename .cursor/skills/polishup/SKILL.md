@@ -27,6 +27,8 @@ Route by the requested work. Read required files once. Open optional sections on
 
 A label edit needs Writing. Choosing when it appears adds UI/UX. A handler-only fix needs Code. For a contrast calculation alone, go directly to [color tools](references/colors.md). For explicitly requested work outside these domains, use the shared checks and relevant specialist methods. Keep routing internal. Brief progress notes use shared checks.
 
+For AI slop, route by the artifact. Check [generic writing](references/writing/rules.md#anti-slop-defaults), [visual patterns](references/ui-ux/visual-defaults.md) or [unnecessary code](references/code/rules.md#anti-slop-checks) only where relevant. Identify the concrete problem before changing a familiar pattern.
+
 ## Shared checks
 
 - **Integrity.** Preserve required meaning, behavior and safeguards. Never invent evidence, sources, experience, capabilities, APIs or results. Distinguish examples from live data, attempts from completion and prototypes from working features.

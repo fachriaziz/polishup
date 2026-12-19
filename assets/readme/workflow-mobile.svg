@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 414" width="360" height="414" role="img" aria-label="From request to result with PolishUp and optional tools">
+  <style>
+    text { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #475575 }
+    .title { font-weight: 600; font-size: 17px; fill: #152344 }
+    .white { fill: white }
+    .tool { font-weight: 600; fill: #2844a7 }
+  </style>
+  <rect width="360" height="414" rx="20" fill="#f2f5fc"/>
+  <path d="M180 70v285" stroke="#7186cc" stroke-width="2"/>
+  <rect x="16" y="14" width="328" height="64" rx="14" fill="white"/>
+  <rect x="16" y="98" width="328" height="218" rx="14" fill="#2844a7"/>
+  <rect x="24" y="172" width="312" height="136" rx="10" fill="white"/>
+  <rect x="16" y="336" width="328" height="64" rx="14" fill="white"/>
+  <path d="m175 87 5 5 5-5m-10 238 5 5 5-5" fill="none" stroke="#7186cc" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="180" y="40" class="title">Your request</text>
+    <text x="180" y="62">Goal, files and style references</text>
+    <text x="180" y="127" class="title white">Agent + PolishUp</text>
+    <text x="180" y="151" class="white">Select guidance and check the result</text>
+    <text x="180" y="362" class="title">Your result</text>
+    <text x="180" y="384">Requested edits or review findings</text>
+  </g>
+  <text x="40" y="197" class="title">Optional tools</text>
+  <text x="40" y="223" class="tool">Guides</text><text x="107" y="223">Find relevant sections</text>
+  <text x="40" y="246" class="tool">Text</text><text x="107" y="246">Check drafts and placeholders</text>
+  <text x="40" y="269" class="tool">Color</text><text x="107" y="269">Match colors and check contrast</text>
+  <text x="40" y="292" class="tool">Layout</text><text x="107" y="292">Measure with Playwright</text>
+</svg>

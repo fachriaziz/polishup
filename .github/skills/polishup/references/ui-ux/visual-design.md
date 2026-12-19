@@ -83,6 +83,8 @@ Give recurring roles recognizable size, weight, and spacing relationships. A loc
 
 ## Define color roles and contrast
 
+For button contrast, check the label against its fill and the control against the adjacent surface separately. Inspect focus and hover on the same theme.
+
 Assign roles to content, surfaces, boundaries, actions, selection, status, and identity. Reuse established mappings. Check actual foreground/background pairs, including transparency, imagery, gradients, and relevant states.
 
 Without color guidance, define only needed roles: page/surface, primary/secondary text, border, action and its label, focus, selection, and relevant status pairs. Keep each foreground with its intended background. A label suitable on an action fill may fail on a pale surface. [Material's color-role guidance](https://m3.material.io/styles/color/roles) explains pairing and layering. Select actual colors for identity and verified contrast, not a default brand palette. When focused and selected states coexist, preserve selection while adding a distinguishable focus cue.

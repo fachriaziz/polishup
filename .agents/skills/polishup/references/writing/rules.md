@@ -17,7 +17,7 @@ When revising one line across turns, keep the wording the user approved and chan
 
 ## Anti-slop defaults
 
-These patterns invite inspection. Keep a phrase or structure that expresses a real distinction, matches the intended voice or supports navigation. Mandatory rules above still apply.
+Apply anti-slop writing checks to the intended voice and audience. Keep a phrase or structure that expresses a real distinction, matches the intended voice or supports navigation. Mandatory rules above still apply.
 
 | Watch for | Repair |
 | --- | --- |

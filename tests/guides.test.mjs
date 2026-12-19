@@ -23,6 +23,13 @@ test('offline search returns relevant, readable sections without forcing unrelat
     assert.ok(results.some(hit => hit.id.includes(expected)), query);
     assert.ok(!results.some(hit => hit.id.includes('colors.md')), query);
   }
+  for (const [query, section] of [
+    ['AI slop', 'anti-slop'], ['AI slop design', 'visual-defaults'],
+    ['copywriting', 'product-copy'], ['cek kontras tombol', 'define-color-roles'],
+    ['mobile checkout', 'choose-a-responsive-layout'], ['simplify code', 'review-code-complexity'],
+  ]) {
+    assert.ok(run('search', query).results[0]?.id.includes(section), query);
+  }
   const [first] = run('search', 'retry payment').results;
   assert.match(run('search', 'kode terlalu rumit').results[0].id, /#review-code-complexity$/);
   const staged = run('search', 'staged changes');

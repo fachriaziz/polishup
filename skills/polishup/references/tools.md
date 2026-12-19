@@ -82,7 +82,16 @@ For an existing unique locator, `observe(locator, context)` returns just the lay
 
 ## Choose checks for the task
 
-Select conditions that could change the result. Avoid every theoretical combination:
+Choose the smallest check that could change the decision. Stop when existing evidence answers it.
+
+| Question | Start with | Follow up only if needed |
+| --- | --- | --- |
+| Did a rewrite introduce a new issue? | Compare meaning and protected details | [Text baseline](#optional-text-check) for repeated signals, or a separate placeholder check for translation |
+| Why does this component look different? | Match the instance, variant, theme and state | [Compare measurements](#compare-a-component), then trace changed values to their source |
+| Can we reuse this color? | Check the intended role and state | [Rank nearby tokens](colors.md#find-nearby-tokens) and verify contrast on the actual surface |
+| Can this wrapper go? | Trace consumers and safeguards | [Try the direct path](code/implementation.md#review-code-complexity) on success and failure |
+
+Select relevant conditions:
 
 - Layout/content: narrow space, longer realistic text, missing or dense data, relevant locale and direction, text enlargement, or spacing overrides. Check loss of information and actions. Intentional scrolling or accessible truncation is not automatically a defect.
 - Interaction: relevant keyboard/pointer routes, focus transitions, menus/dialogs, validation, loading, empty/error states, and recovery. Exercise hidden states before scanning them. An ARIA snapshot alone does not establish keyboard or screen-reader usability.
@@ -129,7 +138,7 @@ node scripts/text.mjs check draft.md --baseline previous.md --markdown --json
 - The raw scan reports em dashes, semicolons and two citation-marker families (private-use markers and `contentReference[oaicite:`). Check each match in context. Code, entities and exact quotations can match. Preserve protected spans. A marker check cannot authenticate a citation.
 - In `--markdown`, check visible labels and blockquotes. The helper skips balanced single-line code spans, closed top-level fences, simple link destinations and common entity terminators. Encoded em dashes and semicolons point to the opening ampersand. Review ambiguous markup manually. Use the project parser for full rendering.
 - For a single plain message pair, use `--source` alone. It compares names, delimiters and counts in `{name}`, `{{name}}` and `${name}`. Reordering is allowed. Use simple ASCII identifiers with optional dots. Other braces, common printf patterns and numbered parameters such as `%1` or `%L2` can trigger an error on either side. Use the project checker for other formats or ambiguous percent signs. Never compare a whole catalog as one message.
-- Exit 0 means clear for these signals only. Exit 1 means review candidates. Exit 2 means input or usage error. JSON gives totals, up to eight locations per signal (one-based line and Unicode code point column), and missing or added placeholder counts on mismatch. No excerpts. Inspect remaining matches locally if truncated.
+- Exit 0 means clear for these signals only. A generic pitch or unsupported claim can pass. Review those in context. Exit 1 means review candidates. Exit 2 means input or usage error. JSON gives totals, up to eight locations per signal (one-based line and Unicode code point column), and missing or added placeholder counts on mismatch. No excerpts. Inspect remaining matches locally if truncated.
 - If unavailable, search the editable spans for U+2014, U+003B and citation residue, then compare named placeholders manually. Review meaning, voice and support independently.
 
 ## Optional color helpers

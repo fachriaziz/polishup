@@ -48,31 +48,36 @@ const aliases = new Map(Object.entries({
   kepotong: 'clipped', terpotong: 'clipped', clipping: 'clipped', layar: 'screen', kecil: 'narrow',
   pembayaran: 'payment', bayar: 'payment', gagal: 'failed', ulang: 'retry', tombol: 'button',
   terjemahan: 'translation', warna: 'color', kontras: 'contrast', jarak: 'spacing', teks: 'text',
+  simplify: 'complexity', overengineered: 'complexity', sederhanakan: 'complexity',
   kode: 'code', rumit: 'complexity', kompleksitas: 'complexity', overengineering: 'complexity',
   komponen: 'component', tema: 'theme', desain: 'design', perubahan: 'changes',
 }));
 const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 function search(query) {
-  const terms = [...new Set(words(query).map(word => aliases.get(word) ?? word)
-    .filter(word => !/^(a|an|the|of|in|on|to|for|after|with|di|yang|dan|untuk|setelah|terlalu)$/.test(word)))];
+  const terms = [...new Set(words(query.replace(/\bai[ -]+slop\b/gi, 'anti slop')).map(word => aliases.get(word) ?? word)
+    .filter(word => !/^(a|an|the|of|in|on|to|for|after|with|di|yang|dan|untuk|setelah|terlalu|cek|hapus)$/.test(word)))];
   if (!terms.length) return { results: [], omitted: 0 };
+  const phrase = terms.join(' ');
   const matches = [];
   const frequency = new Map();
   for (const { id, title, line, body } of sections().values()) {
     if (title === 'Contents' || id.includes('/index.md#')) continue;
     const heading = new Set(words(title));
     // URLs and literal code samples can mention unrelated product scenarios.
-    const content = new Set(words(body.replace(/\]\([^)]+\)|```[^]*?```|`[^`\n]*`/g, ' ')));
+    const tokens = words(body.replace(/\]\([^)]+\)|```[^]*?```|`[^`\n]*`/g, ' '));
+    const content = new Set(tokens);
     const hits = terms.filter(word => heading.has(word) || content.has(word));
     for (const word of hits) frequency.set(word, (frequency.get(word) ?? 0) + 1);
     if (hits.length < Math.ceil(terms.length / 2)) continue;
-    matches.push({ heading, hit: { id, title, line, terms: hits } });
+    const exact = terms.length > 1 && [words(title), tokens].some(list =>
+      (' ' + list.join(' ') + ' ').includes(' ' + phrase + ' '));
+    matches.push({ heading, exact, hit: { id, title, line, terms: hits } });
   }
   // Prefer broad coverage, then specific terms over common words like "button".
   for (const match of matches) {
     match.score = match.hit.terms.reduce((score, word) =>
-      score + 1 + 1 / Math.sqrt(frequency.get(word)) + (match.heading.has(word) ? 0.5 : 0), 0);
+      score + 1 + 1 / Math.sqrt(frequency.get(word)) + (match.heading.has(word) ? 0.5 : 0), match.exact ? 1 : 0);
   }
   matches.sort((a, b) => b.score - a.score || a.hit.id.localeCompare(b.hit.id, 'en'));
   // With a precise two-word hit, avoid filling the remaining slots with generic half matches.
