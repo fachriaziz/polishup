@@ -66,6 +66,11 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
     let launcher;
     try { launcher = trustedLauncher(agent); }
     catch {
+      if (agent === 'copilot' && fs.existsSync(root)) {
+        try {
+          if (!fs.readdirSync(root).length) return [];
+        } catch { /* Keep the warning if the directory cannot be inspected. */ }
+      }
       if (fs.existsSync(root)) warn(agent, 'native status unknown. Check the host plugin list.');
       return [];
     }
@@ -77,11 +82,26 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
         return [];
       }
       const query = async (...args) => {
-        const { stdout } = await run(executable, [...prefix, 'plugin', ...args, 'list', '--json'], {
+        const filter = agent === 'codex' && !args.length && registered.includes(agent) ? ['--marketplace', 'polishup-local'] : [];
+        const { stdout } = await run(executable, [...prefix, 'plugin', ...args, 'list', '--json', ...filter], {
           env, cwd, timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024, windowsHide: true,
         });
         return JSON.parse(stdout);
       };
+      // Codex can contact remote catalogs even for a plain plugin list.
+      // A fresh install needs only the local marketplace registry.
+      if (agent === 'codex') {
+        const registeredHere = marketplaceRegistered(agent, await query('marketplace'));
+        if (registeredHere) registered.push(agent);
+        const cache = path.dirname(path.dirname(root));
+        const otherCopy = fs.existsSync(cache) && fs.readdirSync(cache).some(name =>
+          name !== 'polishup-local' && fs.existsSync(path.join(cache, name, 'polishup')));
+        if (otherCopy) throw new Error('Marketplace source mismatch');
+        if (!registeredHere && !fs.existsSync(root)) {
+          available.push(agent);
+          return [];
+        }
+      }
       const data = await query();
       const rows = nativeRows(agent, data, project);
       const list = agent === 'codex' ? data.installed : data;
@@ -90,7 +110,8 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
         agent === 'copilot' && row.name === 'polishup' && row.source === 'installed' && row.marketplace !== 'polishup-local')) {
         throw new Error('Marketplace source mismatch');
       }
-      if (['codex', 'claude'].includes(agent) && (probe || rows.length)) {
+      if (agent === 'codex' && rows.length && !registered.includes(agent)) throw new Error('Marketplace source mismatch');
+      if (agent === 'claude' && (probe || rows.length)) {
         if (marketplaceRegistered(agent, await query('marketplace'))) registered.push(agent);
         else if (rows.length) throw new Error('Marketplace source mismatch');
       }

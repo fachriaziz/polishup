@@ -2,6 +2,13 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.7.0] - 2026-12-19
+
+- The main menu now opens on first launch. Personal is the default scope in guided setup.
+- Review installation methods, update notices and native commands before installing. Customize several agents in one pass.
+- Status groups installations by scope and shows checks that need attention.
+- Fixed Windows keyboard navigation after leaving Customize, unnecessary Copilot warnings and slow Codex discovery on fresh installs.
+
 ## [0.6.0] - 2026-12-19
 
 - Guided installs recommend a method per agent. Choose Customize to mix native and standalone installs. Existing native plugins stay in place.

@@ -1,11 +1,13 @@
 import { createInterface } from 'node:readline';
 import { styleText } from 'node:util';
+import { PassThrough } from 'node:stream';
 
 const enabled = value => Boolean(value && value !== '0' && value !== 'false');
 const cancelled = () => new Error('Cancelled.');
 export const BACK = Symbol('back');
 
-export async function createPrompts({ input = process.stdin, output = process.stdout, env = process.env, plain = false, noInput = false } = {}) {
+export async function createPrompts({ input = process.stdin, output = process.stdout, env = process.env, plain = false,
+  noInput = false, windowsConsole = process.platform === 'win32' && input === process.stdin } = {}) {
   const interactive = Boolean(input.isTTY && !noInput && !enabled(env.CI));
   let rich, core;
   if (interactive && output.isTTY && !plain && !env.NO_COLOR && env.TERM !== 'dumb' && !enabled(env.ACCESSIBLE)) {
@@ -15,8 +17,22 @@ export async function createPrompts({ input = process.stdin, output = process.st
       output.write('Using text menus. Run npm ci in the checkout to enable keyboard menus.\n');
     }
   }
+  // Keep the Windows console in one read mode while Clack opens and closes
+  // its own readline interface for each question.
+  const consoleInput = rich && windowsConsole ? input : null;
+  const previousRaw = consoleInput?.isRaw;
+  if (consoleInput) input = new PassThrough();
+  let streaming = false;
+  let acceptingKeys = false;
+  const forward = chunk => {
+    if (acceptingKeys) input.write(chunk);
+    else if (chunk.includes('\x03')) aborted = true;
+  };
+  const endConsole = () => { aborted = true; input.end(); };
   let reader, lines, aborted = false, activeBack = false;
   const write = message => output.write(`${message}\n`);
+  const paint = (format, text) => rich ? styleText(format, text, { validateStream: false }) : text;
+  const bar = () => rich ? paint('gray', rich.S_BAR) + '  ' : '  ';
   const interrupt = () => { aborted = true; reader?.close(); };
   const plainEscape = (_value, key) => {
     if (activeBack && key?.name === 'escape') {
@@ -59,20 +75,36 @@ export async function createPrompts({ input = process.stdin, output = process.st
       return value;
     } finally { input.removeListener('keypress', keypress); }
   };
-  const options = choices => choices.map(({ value, label, hint }) => ({ value, label, ...(hint ? { hint } : {}) }));
+  const options = choices => choices.map((choice, i) => ({
+    ...choice, heading: choice.group !== choices[i - 1]?.group ? choice.group : undefined,
+  }));
+  const unavailable = 'No verified installations. Choose Install or Status.';
   const richPrompt = async ({ kind, message, choices, back, initialValue, initialValues, validate }) => {
-    const paint = (format, text) => styleText(format, text, { validateStream: false });
+    if (aborted) throw cancelled();
+    if (consoleInput && !streaming) {
+      consoleInput.setRawMode(true);
+      consoleInput.on('data', forward);
+      consoleInput.once('end', endConsole);
+      consoleInput.once('close', endConsole);
+      streaming = true;
+    }
     const Prompt = kind === 'text' ? core.TextPrompt : kind === 'multi' ? core.MultiSelectPrompt : core.SelectPrompt;
-    const instructions = rich.formatInstructionFooter(output, footer(kind, back), true);
+    const narrow = output.columns < 76;
+    const instructions = narrow
+      ? [kind === 'multi' ? '↑↓ Move   Space Toggle' : kind === 'text' ? 'Type a path' : '↑↓ Move',
+        back ? 'Enter Select   Esc Back' : 'Enter Select', 'Ctrl+C Cancel'].map(line => rich.S_BAR + '  ' + line)
+      : rich.formatInstructionFooter(output, footer(kind, back), true);
     const controller = new AbortController();
     const abort = () => controller.abort();
     const endKey = (_value, key) => { if (key?.ctrl && key.name === 'd') queueMicrotask(abort); };
     const prompt = new Prompt({ input, output, signal: controller.signal, ...(choices ? { options: options(choices) } : {}),
       initialValue, initialValues, defaultValue: kind === 'text' ? initialValue : undefined,
-      validate: validate || (kind === 'multi' ? value => value?.length ? undefined : 'Select at least one harness.' : undefined),
+      validate: validate || (kind === 'multi' ? value => value?.length ? undefined : 'Select at least one option.'
+        : value => choices.find(item => item.value === value)?.disabled ? unavailable : undefined),
       render() {
         const title = `${rich.symbol(this.state)}  ${message}\n`;
-        if (this.state === 'submit' || this.state === 'cancel') {
+        if (this.state === 'cancel') return paint('dim', rich.S_BAR);
+        if (this.state === 'submit') {
           const summary = kind === 'text' ? this.value || '' : choices.filter(choice => kind === 'multi'
             ? this.value?.includes(choice.value) : choice.value === this.value).map(choice => choice.label).join(', ');
           return `${title}${rich.S_BAR}  ${paint('dim', summary)}`;
@@ -81,10 +113,12 @@ export async function createPrompts({ input = process.stdin, output = process.st
           options: this.options, cursor: this.cursor, output, columnPadding: 3, rowPadding: instructions.length + 4,
           style: (choice, focused) => {
             const selected = kind === 'multi' && this.value?.includes(choice.value);
-            const marker = kind === 'multi' ? selected ? rich.S_CHECKBOX_SELECTED : rich.S_CHECKBOX_INACTIVE
-              : focused ? rich.S_RADIO_ACTIVE : rich.S_RADIO_INACTIVE;
-            const row = `${marker} ${choice.label}${focused && choice.hint ? ` (${choice.hint})` : ''}`;
-            return focused ? paint(['cyanBright', 'bold'], `> ${row}`) : `  ${paint(selected ? 'green' : 'dim', row)}`;
+            const marker = kind === 'multi' ? (selected ? rich.S_CHECKBOX_SELECTED : rich.S_CHECKBOX_INACTIVE) + ' ' : '';
+            const status = choice.disabled ? 'Unavailable' : choice.status;
+            const detail = status || (focused && choice.hint);
+            const row = marker + choice.label + (detail ? (narrow && choice.label.length + detail.length + 11 > output.columns ? '\n    ' : '  ') + detail : '');
+            const heading = choice.heading ? paint('dim', choice.heading) + '\n' : '';
+            return heading + (focused ? paint(['cyanBright', 'bold'], `❯ ${row}`) : `  ${selected ? paint('green', row) : choice.disabled ? paint('dim', row) : row}`);
           },
         });
         const error = this.state === 'error' ? String(this.error).split('\n').map(line => `${rich.S_BAR}  ${paint('yellow', line)}`) : [];
@@ -96,8 +130,10 @@ export async function createPrompts({ input = process.stdin, output = process.st
     input.on('keypress', endKey);
     try {
       if (input.readableEnded || input.destroyed) abort();
+      acceptingKeys = true;
       return await prompt.prompt();
     } finally {
+      acceptingKeys = false;
       input.removeListener('end', abort);
       input.removeListener('close', abort);
       input.removeListener('keypress', endKey);
@@ -110,7 +146,11 @@ export async function createPrompts({ input = process.stdin, output = process.st
       return result(() => richPrompt({ kind: multiple ? 'multi' : 'select', message, choices, back, initialValue, initialValues }), back);
     }
     write(message);
-    choices.forEach((item, i) => write(`  ${i + 1}. ${item.label}${item.hint ? ` (${item.hint})` : ''}${(multiple ? initialValues.includes(item.value) : item.value === initialValue) ? ' [selected]' : ''}`));
+    options(choices).forEach((item, i) => {
+      if (item.heading) write(item.heading);
+      const detail = item.disabled ? 'Unavailable' : item.status || item.hint;
+      write(`  ${i + 1}. ${item.label}${detail ? ` (${detail})` : ''}${(multiple ? initialValues.includes(item.value) : item.value === initialValue) ? ' [selected]' : ''}`);
+    });
     if (multiple ? initialValues.length : initialValue !== undefined) write('Enter keeps the previous selection.');
     write(footer(multiple ? 'multi' : 'select', back).join(' | '));
     while (true) {
@@ -123,6 +163,7 @@ export async function createPrompts({ input = process.stdin, output = process.st
       const indexes = parts.map(part => Number(part) - 1);
       if (parts.every(part => /^[1-9]\d*$/.test(part)) && (multiple || parts.length === 1) &&
           new Set(indexes).size === indexes.length && indexes.every(index => index < choices.length)) {
+        if (indexes.some(index => choices[index].disabled)) { write(unavailable); continue; }
         const values = indexes.map(index => choices[index].value);
         return multiple ? values : values[0];
       }
@@ -131,7 +172,25 @@ export async function createPrompts({ input = process.stdin, output = process.st
   };
   return {
     interactive,
-    intro(message) { if (interactive) { if (rich) rich.intro(message, { output }); else write(`${message}\n`); } },
+    intro(message, author) {
+      if (!interactive) return;
+      const name = paint(['bold', 'cyanBright'], message);
+      const byline = author ? '  ' + paint('dim', 'by ' + author) : '';
+      if (rich) rich.intro(name + byline, { output });
+      else write(name + byline);
+      write('');
+    },
+    section(title, subtitle = '') {
+      write('\n' + (rich ? paint('cyan', '╭─ ') : '') + paint('bold', title) +
+        (subtitle ? '  ' + paint('cyanBright', subtitle) : ''));
+    },
+    field(label, value, color) {
+      const short = output.columns < 60;
+      const prefix = label ? (short ? label : label.padEnd(16)) + '  ' : '';
+      const wrap = prefix && prefix.length + value.length + 3 > output.columns;
+      write(bar() + paint('dim', prefix) + (wrap ? '\n' + bar() + '  ' : '') + (color ? paint(color, value) : value));
+    },
+    gap() { write(''); },
     choose,
     multi(message, choices, options = {}) { return choose(message, choices, { ...options, multiple: true }); },
     async text(message, { validate = value => value ? undefined : 'Enter a value.', back = false, initialValue } = {}) {
@@ -156,6 +215,16 @@ export async function createPrompts({ input = process.stdin, output = process.st
       }
     },
     close() {
+      if (streaming) {
+        consoleInput.off('data', forward);
+        consoleInput.off('end', endConsole);
+        consoleInput.off('close', endConsole);
+        consoleInput.pause();
+        consoleInput.setRawMode(Boolean(previousRaw));
+        consoleInput.unref?.();
+        input.destroy();
+        streaming = false;
+      }
       reader?.close();
       input.pause();
       input.unref?.();

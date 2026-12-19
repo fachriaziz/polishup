@@ -138,7 +138,12 @@ async function main() {
   const ui = await createPrompts({ plain: values.plain, noInput: values['no-input'] });
 
   try {
-    ui.intro(`PolishUp ${metadata.version}`);
+    ui.intro(`PolishUp ${metadata.version}`, metadata.author);
+    const inspectHosts = async options => {
+      const timer = ui.interactive && setTimeout(() => ui.field('', 'Checking plugin managers…', 'dim'), 600);
+      try { return await nativeInventory(options); }
+      finally { if (timer) clearTimeout(timer); }
+    };
     const nativePlugins = async (selected, scope, inventory) => {
       if (!inventory && (values.profile || values.destination || values.replace)) throw new Error('--profile, --destination, and --replace do not apply to native plugins. The host manages plugin locations and conflicts.');
       // Explicit previews remain usable without a host executable.
@@ -157,9 +162,13 @@ async function main() {
         if (action === 'update' && installed?.disabled && agent === 'codex') throw new Error('Codex plugin disabled. Update it in the host to preserve your settings.');
         return { agent, commands: pluginCommands(agent, action, scope, process.env, hosts.registered.includes(agent)) };
       });
-      console.log(`PolishUp CLI ${metadata.version} | native setup | ${action} | ${scope} | Git source ${repository} | installed revision unknown`);
-      if (action !== 'uninstall' && selected.some(id => ['codex', 'claude'].includes(id))) console.log('Codex and Claude Code session notices check GitHub daily when hooks are enabled. Set POLISHUP_NO_NOTICES=1 to disable.');
-      for (const { agent, commands } of operations) for (const args of commands) console.log(`  ${agent === 'antigravity' ? 'agy' : agent} ${args.join(' ')}`);
+      const concise = inventory && !values['dry-run'];
+      if (concise) console.log('Installing with ' + selected.map(agent => AGENTS[agent]).join(', ') + '…');
+      else {
+        console.log(`PolishUp CLI ${metadata.version} | native setup | ${action} | ${scope} | Git source ${repository} | installed revision unknown`);
+        if (action !== 'uninstall' && selected.some(id => ['codex', 'claude'].includes(id))) console.log('Codex and Claude Code session notices check GitHub daily when hooks are enabled. Set POLISHUP_NO_NOTICES=1 to disable.');
+        for (const { agent, commands } of operations) for (const args of commands) console.log(`  ${agent === 'antigravity' ? 'agy' : agent} ${args.join(' ')}`);
+      }
       for (const agent of selected) {
         for (const location of ['project', 'user']) {
           try {
@@ -172,8 +181,11 @@ async function main() {
       ui.close();
       await runPlugins({ agents: selected, action, scope, registered: hosts.registered }, {
         env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env,
-        report: (agent, args, status) => console.log(`${PLUGIN_HOSTS[agent]}: ${args.join(' ')}: ${status}`),
+        report: (agent, args, status) => {
+          if (!concise || status !== 'completed') console.log(`${PLUGIN_HOSTS[agent]}: ${args.join(' ')}: ${status}`);
+        },
       });
+      if (concise) return;
       console.log('Start a new chat to load the change. Standalone skills are managed separately.');
       if (action !== 'uninstall') {
         for (const agent of selected) {
@@ -198,12 +210,11 @@ async function main() {
       inventory = values.native || values.plugin ? { installations: [], issues: [], external: [] }
         : findInstallations({ scope: values.scope, profile: values.profile, agents });
       const match = ({ target }) => (!agents.length || agents.includes(target.agent)) && (!values.scope || target.scope === values.scope);
-      const native = await nativeInventory({ agents, scope: values.scope, profile: values.profile, probe: action === 'status' && Boolean(values.native || values.plugin) });
+      const native = await inspectHosts({ agents, scope: values.scope, profile: values.profile, probe: action === 'status' && Boolean(values.native || values.plugin) });
       inventory.issues = inventory.issues.filter(match);
-      for (const warning of native.warnings) console.error(warning);
+      inventory.warnings = native.warnings;
       inventory.installations = inventory.installations.filter(match);
       inventory.installations.push(...native.entries.map(target => ({ target, native: true })).filter(match));
-      for (const file of inventory.external) console.log(`External skill (managed separately): ${file}`);
       if (!inventory.installations.length && ['update','uninstall'].includes(action)) {
         throw new Error('No verified installation to manage. Check status or use the original installer.');
       }
@@ -220,10 +231,74 @@ async function main() {
     while (true) {
       const selection = action === 'status' ? { ...inventory, action: 'details' } :
         review?.selection ?? await selectSetup({ ...request, inventory, ui, resume: draft, bundledVersion: metadata.version });
-      for (const issue of selection.issues || []) console.error(`Needs attention: ${issue.target.skillDir}: ${issue.error.message}`);
       if (selection.action === 'exit') return;
       if (selection.action === 'details') {
+        const repairs = selection.installations.filter(({ native, target }) => !native && noticeStatus(target) === 'needs repair');
+        if (action !== 'status') {
+          ui.section('Installations');
+          if (!selection.installations.length) ui.field('', 'No verified installations found.');
+          for (const scope of ['user', 'project']) {
+            const rows = selection.installations.filter(item => item.target.scope === scope);
+            if (!rows.length) continue;
+            ui.field('', scope === 'user' ? 'Personal' : 'This project', 'cyan');
+            for (const row of rows) {
+              const { target, native, state } = row;
+              const label = AGENTS[target.agent] + (target.profile ? ' / ' + target.profile : '');
+              ui.field(label, (native ? 'Native      ' : 'Standalone  ') +
+                (native ? target.version || 'Unknown version' : state.receipt.version) +
+                (target.disabled ? '  Disabled' : repairs.includes(row) ? '  Hook needs repair' : ''),
+                target.disabled || repairs.includes(row) ? 'yellow' : 'green');
+            }
+          }
+          const problems = inventory.warnings.length + selection.issues.length;
+          if (problems) ui.field('', 'Some checks failed. Choose View details.', 'yellow');
+          if (inventory.external.length) ui.field('', 'External skills found. Choose View details.');
+          ui.gap();
+          const next = await ui.choose('Status', [
+            { value: 'details', label: 'View details' },
+            { value: 'check', label: 'Check for updates', hint: 'PolishUp CLI on npm' },
+            { value: 'back', label: 'Back' },
+          ], { back: true });
+          draft = undefined;
+          if (next === BACK || next === 'back') continue;
+          if (next === 'check') {
+            try {
+              const release = await checkUpdate(metadata);
+              console.log(release.kind === 'newer' ? 'Newer npm installer: ' + release.version : 'Installer check: ' + release.kind);
+            } catch (error) { console.error(error.message); }
+            continue;
+          }
+        }
+        if (action !== 'status') {
+          ui.section('Installation details');
+          ui.field('Installer', 'PolishUp ' + metadata.version, 'cyan');
+          if (!selection.installations.length && !selection.issues.length && !inventory.warnings.length) {
+            ui.field('Checked', 'Personal and current project');
+          }
+        }
+        for (const warning of inventory.warnings) {
+          if (action === 'status') console.error(warning);
+          else ui.field('', warning, 'yellow');
+        }
+        for (const file of inventory.external) console.log(`External skill (managed separately): ${file}`);
+        for (const issue of selection.issues) console.error(`Needs attention: ${issue.target.skillDir}: ${issue.error.message}`);
         for (const { target, state, native } of selection.installations) {
+          if (action !== 'status') {
+            ui.field(AGENTS[target.agent], (native ? 'Native' : 'Standalone') + ' / ' +
+              (target.scope === 'user' ? 'Personal' : 'Project') + ' / ' +
+              (native ? target.version || 'Unknown version' : state.receipt.version), 'cyan');
+            if (native) {
+              ui.field('Manager', PLUGIN_HOSTS[target.agent] + (target.disabled ? ' (disabled)' : ''));
+            } else {
+              ui.field('Folder', target.skillDir);
+              ui.field('Session notices', noticeStatus(target));
+              ui.field('Files', state.changed.length || state.extra.length || state.commandChanged ? 'Local changes' : 'Verified');
+              if (target.commandFile) ui.field('Command', state.commandStatus);
+              showDiscovery(target, state.hashes, true);
+              showRecovery(target);
+            }
+            continue;
+          }
           if (native) {
             console.log(`${AGENTS[target.agent]} | ${target.scope} | native | ${target.version || 'unknown version'}${target.disabled ? ' | disabled' : ''}`);
             continue;
@@ -241,11 +316,11 @@ async function main() {
           if (selection.issues.length) process.exitCode = 1;
           return;
         }
-        console.log(`Bundled version: ${metadata.version}. Agent activation and npm were not checked.`);
-        const repairs = selection.installations.filter(({ native, target }) => !native && noticeStatus(target) === 'needs repair');
-        const next = await ui.choose('Installation details', [
-          { value: 'exit', label: 'Exit' },
+        ui.gap();
+        const next = await ui.choose('Next action', [
+          { value: 'back', label: 'Back' },
           ...(!values['dry-run'] && repairs.length ? [{ value: 'repair', label: 'Repair missing or outdated session hooks' }] : []),
+          { value: 'exit', label: 'Exit' },
         ], { back: true });
         if (next === 'repair') {
           const targets = await ui.multi('Select hooks to repair', repairs.map(({ target }) => ({
@@ -257,7 +332,7 @@ async function main() {
             if (noticeStatus(target) !== 'configured') process.exitCode = 1;
           }
         }
-        if (next === BACK) { draft = undefined; continue; }
+        if (next === BACK || next === 'back') { draft = undefined; continue; }
         if (selection.issues.length) process.exitCode = 1;
         return;
       }
@@ -270,17 +345,18 @@ async function main() {
         selection.agents = groups[0].agents;
         if (groups.length > 1 || groups[0].native) {
           for (const group of groups) {
-            console.log(`${action} | ${group.agents.join(', ')} | ${group.scope} ${group.profile || ''} | ${group.native ? 'native' : 'standalone'}`);
+            console.log('  ' + group.agents.map(agent => AGENTS[agent]).join(', ') + '  ' +
+              (group.native ? 'Native' : 'Standalone') + ' / ' + (group.scope === 'user' ? 'Personal' : 'Project') + ' ' + (group.profile || ''));
           }
           if (groups.some(group => group.native && group.agents.includes('antigravity')) && action === 'update') {
             console.log(`Antigravity requires a reinstall. Save local changes and run ${helpCommand} install --native --agent antigravity.`);
             if (groups.length === 1) return;
           }
           if (!values['dry-run']) {
-            const decision = await ui.choose('Confirm selected installations', [
-              { value: 'cancel', label: 'Cancel' }, { value: 'continue', label: 'Continue' },
+            const decision = await ui.choose(action === 'uninstall' ? 'Remove selected installations?' : 'Update selected installations?', [
+              { value: 'cancel', label: 'Cancel' }, { value: 'continue', label: action === 'uninstall' ? 'Remove' : 'Update' },
             ], { back: true });
-            if (decision === BACK) { draft = undefined; continue; }
+            if (decision === BACK) { draft = selection; continue; }
             if (decision !== 'continue') return;
           }
           ui.close();
@@ -306,22 +382,47 @@ async function main() {
       values.profile = selection.profile;
       values.destination = selection.destination;
       const guided = action === 'install' && ui.interactive && selection.canGoBack && !values.standalone && !values.replace;
+      const compact = ui.interactive && selection.canGoBack && !values['dry-run'];
+      const details = !compact || review?.details;
+      if (compact) ui.section(action === 'install' ? 'Review installation' : action === 'update' ? 'Review update' : 'Review removal',
+        scope === 'user' ? 'Personal' : 'This project');
+      const commands = [];
       let nativeAgents = [], choices = [];
       if (action === 'install') {
-        const hosts = review?.hosts ?? await nativeInventory({ agents, scope, profile: values.profile, probe: guided, preview: values['dry-run'] });
+        const hosts = review?.hosts ?? await inspectHosts({ agents, scope, profile: values.profile, probe: guided, preview: values['dry-run'] });
         review ??= { selection, hosts, overrides: new Map() };
-        choices = installChoices(agents, scope, hosts, { profile: values.profile, standalone: !guided });
+        try {
+          choices = installChoices(agents, scope, hosts, { profile: values.profile, standalone: !guided });
+        } catch (error) {
+          if (!compact) throw error;
+          const next = await ui.choose(error.message, [
+            { value: 'back', label: 'Back' }, { value: 'retry', label: 'Retry' },
+          ], { back: true });
+          if (next === 'retry') review.hosts = undefined;
+          else { review = undefined; draft = selection; }
+          continue;
+        }
         const method = row => review.overrides.get(row.agent) || row.method;
         for (const row of choices) {
           if (guided && inventory?.installations.some(item => item.target.agent === row.agent && item.target.scope !== scope)) {
             console.log(AGENTS[row.agent] + ': also installed in another scope. Both copies may appear in this project.');
           }
-          if (guided || row.method === 'keep') console.log(AGENTS[row.agent] + ' | ' + method(row) + ' | ' +
+          if (compact) {
+            const label = { native: 'Native', standalone: 'Standalone', keep: 'Already installed' }[method(row)];
+            ui.field(AGENTS[row.agent], label + (row.method === 'keep' ? '  ' + row.reason : ''), 'cyanBright');
+          }
+          if (!compact && (guided || row.method === 'keep')) console.log(AGENTS[row.agent] + ' | ' + method(row) + ' | ' +
             (review.overrides.has(row.agent) ? 'Custom selection' : row.reason));
         }
         nativeAgents = choices.filter(row => method(row) === 'native').map(row => row.agent);
         agents = choices.filter(row => method(row) === 'standalone').map(row => row.agent);
-        if (nativeAgents.length) console.log('Native source: github.com/' + repository + (values['dry-run'] ? ' (manager compatibility checked on install)' : ''));
+        if (compact && nativeAgents.length) ui.field('Source', 'github.com/' + repository);
+        else if (nativeAgents.length) console.log('  Native source: github.com/' + repository + (values['dry-run'] ? ' (manager compatibility checked on install)' : ''));
+        if (compact && details) for (const agent of nativeAgents) {
+          for (const args of pluginCommands(agent, action, scope, process.env, hosts.registered.includes(agent))) {
+            commands.push((agent === 'antigravity' ? 'agy' : agent) + ' ' + args.join(' '));
+          }
+        }
         if (!agents.length && !nativeAgents.length) return;
       }
       const nativeOption = choices.some(row => row.customizable);
@@ -345,18 +446,36 @@ async function main() {
         } catch (error) { entries.push({ targets: group, error }); }
       }
       const prepared = entries.filter(entry => entry.operation || entry.error);
-      for (const { targets } of prepared) if (targets.length) showRecovery(targets[0]);
+      if (details) for (const { targets } of prepared) if (targets.length) showRecovery(targets[0]);
       const valid = prepared.filter(entry => entry.operation);
       const failedBeforeApply = prepared.filter(entry => entry.error);
-      console.log(`PolishUp ${metadata.version} | ${action} | ${scope}`);
+      if (!compact) console.log(`PolishUp ${metadata.version} | ${action} | ${scope}`);
+      if (compact && action === 'install') {
+        const hooks = [...nativeAgents.filter(id => ['claude', 'codex'].includes(id)),
+          ...valid.flatMap(entry => entry.targets.filter(item => noticeStatus(item) !== 'not supported').map(item => item.agent))];
+        if (hooks.length) ui.field('Update notices', hooks.map(id => AGENTS[id]).join(', ') + ' (may require hook approval)');
+        if (commands.length) {
+          ui.section('Commands to run');
+          for (const command of commands) ui.field('', command, 'cyan');
+        }
+      }
       for (const entry of failedBeforeApply) console.log(`${entry.label || entry.targets.map(target => AGENTS[target.agent]).join(' + ')}: failed to prepare: ${entry.error.message}`);
       for (const entry of valid) {
         const { operation, targets } = entry;
         const names = targets.map(target => AGENTS[target.agent]).join(' + ');
         const target = operation.target;
-        if (values['dry-run'] || (ui.interactive && selection.canGoBack)) for (const item of targets) notices(item, action, true);
-        console.log(`${names} | ${operation.kind} | ${target.agent === 'hermes' && target.profile ? `profile ${target.profile} | ` : ''}${target.skillDir}`);
-        console.log(`  Installed: ${operation.current.receipt?.version || (operation.current.exists ? 'unmanaged' : 'not installed')} | Bundled: ${payload.version} (${payload.revision.slice(0, 12)})`);
+        if (compact && details) {
+          ui.section(names, 'Files');
+          ui.field('Folder', target.skillDir);
+          ui.field('Version', (operation.current.receipt?.version || 'New install') + ' → ' + payload.version);
+          for (const item of targets) notices(item, action, true);
+        } else if (details) {
+          if (values['dry-run'] || compact) for (const item of targets) notices(item, action, true);
+          console.log(`${names} | ${operation.kind} | ${target.agent === 'hermes' && target.profile ? `profile ${target.profile} | ` : ''}${target.skillDir}`);
+          console.log(`  Installed: ${operation.current.receipt?.version || (operation.current.exists ? 'unmanaged' : 'not installed')} | Bundled: ${payload.version} (${payload.revision.slice(0, 12)})`);
+        } else if (action !== 'install' || operation.current.exists || target.agent === 'manual' || target.profile) {
+          console.log('  ' + names + '  ' + operation.kind + '  ' + target.skillDir);
+        }
         if (operation.conflicts.length) console.log(`  Conflicts: ${operation.conflicts.join('; ')}`);
         for (const noteTarget of targets.filter(item => item.discoveryNote)) console.log(`  ${AGENTS[noteTarget.agent]}: ${noteTarget.discoveryNote}`);
         for (const consumer of operation.current.consumers) {
@@ -364,7 +483,7 @@ async function main() {
             console.log(`  Other registered consumer: ${AGENTS[consumer.agent]} (${consumer.scope}${consumer.profile ? `, ${consumer.profile}` : ''})`);
           }
         }
-        if (target.commandFile) console.log(`  OpenCode command: ${target.commandFile} (${operation.current.commandStatus})`);
+        if (target.commandFile && details) console.log(`  OpenCode command: ${target.commandFile} (${operation.current.commandStatus})`);
         if (action !== 'uninstall') for (const item of targets) showDiscovery(item, payload.hashes);
       }
 
@@ -413,13 +532,21 @@ async function main() {
       }
       const pending = valid.filter(entry => entry.operation.kind !== 'none' && (!entry.operation.conflicts.length || replace));
       if (ui.interactive && selection.canGoBack && (pending.length || failedBeforeApply.length || nativeOption)) {
-        const choice = await ui.choose('Review changes', [
+        ui.gap();
+        const choice = await ui.choose(action === 'uninstall' ? 'Remove selected installations?' : 'Continue?', [
+          ...(action === 'uninstall' ? [{ value: 'cancel', label: 'Cancel' }] : []),
           ...(pending.length || nativeAgents.length ? [{ value: 'apply', label: action === 'uninstall' ? 'Remove' : action === 'update' ? 'Update' : 'Install' }] : []),
           ...(nativeOption ? [{ value: 'customize', label: 'Customize', hint: 'Choose the installation method per agent' }] : []),
-          { value: 'cancel', label: 'Cancel' },
+          ...(action === 'install' && !details ? [{ value: 'details', label: 'View details' }] : []),
+          ...(action !== 'uninstall' ? [{ value: 'cancel', label: 'Cancel' }] : []),
         ], { back: true, initialValue: action === 'uninstall' || failedBeforeApply.length ? 'cancel' : undefined });
-        if (choice === BACK) { review = undefined; draft = selection; continue; }
+        if (choice === 'details') { review.details = true; continue; }
+        if (choice === BACK) {
+          if (review?.details) { review.details = false; continue; }
+          review = undefined; draft = selection; continue;
+        }
         if (choice === 'customize') {
+          review.details = false;
           await customizeMethods(ui, choices, review.overrides);
           continue;
         }
@@ -429,7 +556,7 @@ async function main() {
       }
       if (nativeAgents.length) {
         await nativePlugins(nativeAgents, scope, review.hosts);
-        if (!prepared.length) return;
+        for (const agent of nativeAgents) console.log(AGENTS[agent] + ' installed through its native manager.');
       }
       let failed = failedBeforeApply.length > 0;
       let hookChanges = 0;
@@ -461,9 +588,11 @@ async function main() {
         for (const target of targets) notices(target, action, false, () => { hookChanges++; });
         if (action !== 'uninstall') for (const target of targets) console.log(`  In ${AGENTS[target.agent]}: ${target.invocation}`);
       }
-      console.log(`Result: ${changed} changed, ${unchanged} unchanged, ${skipped} skipped, ${failedCount} failed.`);
-      if (hookChanges) console.log(`Session hooks ${action === 'uninstall' ? 'removed' : 'updated'}: ${hookChanges}.`);
-      if ((changed || unchanged) && action !== 'uninstall') {
+      if (compact && !failed) {
+        if (action !== 'uninstall') console.log('Start a new chat and ask for PolishUp by name.');
+      } else console.log(`Result: ${changed + nativeAgents.length} changed, ${unchanged} unchanged, ${skipped} skipped, ${failedCount} failed.`);
+      if (hookChanges && !compact) console.log(`Session hooks ${action === 'uninstall' ? 'removed' : 'updated'}: ${hookChanges}.`);
+      if (!compact && (changed || unchanged) && action !== 'uninstall') {
         console.log('Start a new chat in your agent and try the shortcut above. The installer checks files only.');
       }
       if (failed) process.exitCode = 1;

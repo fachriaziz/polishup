@@ -21,6 +21,14 @@ function files(entries, { windows = false } = {}) {
   };
 }
 
+test('Copilot detection skips the VS Code shim and continues searching PATH', async () => {
+  const { detectHarnesses } = await detector();
+  const fileSystem = files({ 'C:\\copilot-shim\\copilot.exe': 'file', 'C:\\bin\\copilot.exe': 'file' }, { windows: true });
+  const detect = PATH => detectHarnesses({ platform: 'win32', env: { PATH } }, { fileSystem }).copilot;
+  assert.equal(detect('C:\\copilot-shim').status, 'not-detected');
+  assert.equal(detect('C:\\copilot-shim;C:\\bin').evidence, 'C:\\bin\\copilot.exe');
+});
+
 test('Windows detection handles Path casing, quoted entries, PATHEXT, spaces and known agy location', async () => {
   const { detectHarnesses } = await detector();
   const fileSystem = files({ 'C:\\Tools With Space\\codex.CMD': 'file', 'C:\\Bin\\claude.EXE': 'file',

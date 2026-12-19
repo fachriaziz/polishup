@@ -159,6 +159,31 @@ test('a newer registry release respects cancellation and does not mask failed pr
   assert.equal(plan(target, payload, 'update').current.receipt.version, '0.0.1');
 });
 
+test('first launch shows stable actions, guards unavailable operations and returns from Status', t => {
+  const context = fixture(t);
+  context.env.PATH = '';
+  const result = runInteractive(['--plain'], '2\n4\n3\n3\n5\n', context);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /1\. Install.*\n.*2\. Update \(Unavailable\).*\n.*3\. Status.*\n.*4\. Uninstall \(Unavailable\).*\n.*5\. Exit/);
+  assert.equal(result.stdout.match(/Choose Install or Status/g).length, 2);
+  assert.equal(result.stdout.match(/What would you like to do/g).length, 2);
+  assert.doesNotMatch(result.stdout, /Select agents/);
+});
+
+test('review hides internal paths until requested, and Back returns without installing', t => {
+  const context = fixture(t);
+  context.env.PATH = '';
+  const result = runInteractive(['--plain'], '1\n{codex}\n1\n2\nb\n3\n', context);
+  assert.equal(result.status, 0, result.stderr);
+  const screens = result.stdout.split('Review installation');
+  assert.equal(screens.length, 4);
+  assert.doesNotMatch(screens[1] + screens[3], /Bundled:|hooks\.json/);
+  assert.match(screens[2], /Version +New install/);
+  assert.doesNotMatch(screens[2], /PolishUp .* \| install|Codex \| standalone/);
+  assert.match(result.stdout, /PolishUp \S+ +by fachriaziz/);
+  assert.ok(!fs.existsSync(path.join(context.home, '.agents')));
+});
+
 test('guided details repair a missing session script without changing the skill', t => {
   const context = fixture(t);
   const installed = runInteractive(['install', '--no-input', '--agent', 'codex', '--scope', 'project'], '', context);
@@ -168,7 +193,7 @@ test('guided details repair a missing session script without changing the skill'
   const receipt = path.join(dir, 'skills', 'polishup', '.polishup-install.json');
   const before = fs.readFileSync(receipt, 'utf8');
   fs.unlinkSync(script);
-  const result = runInteractive(['--plain'], '4\n2\n1\n', context);
+  const result = runInteractive(['--plain'], '3\n1\n2\n1\n', context);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /needs repair/);
   assert.ok(fs.existsSync(script));
@@ -183,10 +208,10 @@ test('guided setup manages shared and independent installs together', t => {
   assert.match(status.stdout, /Codex.*project/);
   assert.match(status.stdout, /Cline.*project/);
   assert.match(status.stdout, /notices: configured/);
-  const cancelled = runInteractive(['--plain'], '3\n1,2,3\n1\n', context);
+  const cancelled = runInteractive(['--plain'], '4\n1,2,3\n1\n', context);
   assert.equal(cancelled.status, 0, cancelled.stderr);
   assert.match(cancelled.stdout, /Shared files/);
-  const removed = runInteractive(['--plain'], '3\n1,2,3\n2\n', context);
+  const removed = runInteractive(['--plain'], '4\n1,2,3\n2\n', context);
   assert.equal(removed.status, 0, removed.stderr || removed.stdout);
   for (const dir of ['.agents', '.cline']) assert.ok(!fs.existsSync(path.join(context.root, 'project', dir, 'skills', 'polishup')));
 });
@@ -194,7 +219,7 @@ test('guided setup manages shared and independent installs together', t => {
 test('actual CLI retries invalid input and previews Codex plus a validated custom path without writing', t => {
   const context = fixture(t);
   const destination = path.join(context.root, 'custom', 'skills', 'polishup');
-  const result = runInteractive(['--plain', '--dry-run'], `0\n{codex},{manual}\n1\nwrong-folder\n${destination}\n`, context);
+  const result = runInteractive(['--plain', '--dry-run'], `1\n0\n{codex},{manual}\n2\nwrong-folder\n${destination}\n`, context);
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   assert.match(result.stdout, /Codex \| install/);
   assert.match(result.stdout, /Manual destination \| install/);
@@ -207,7 +232,7 @@ test('actual CLI retries invalid input and previews Codex plus a validated custo
 
 test('actual CLI cancels on EOF and no-input reports the missing custom destination', t => {
   const context = fixture(t);
-  const cancelled = runInteractive(['--plain', '--dry-run'], '{codex},{manual}\n1\n', context);
+  const cancelled = runInteractive(['--plain', '--dry-run'], '1\n{codex},{manual}\n2\n', context);
   assert.equal(cancelled.status, 130, cancelled.error?.message || cancelled.stderr);
   assert.match(cancelled.stderr, /Cancelled/);
   const noInput = runInteractive(['install', '--agent', 'manual', '--scope', 'project', '--no-input'], '', context);
@@ -222,10 +247,10 @@ test('installation details expose a damaged receipt without modifying it', t => 
   fs.mkdirSync(directory, { recursive: true });
   const receipt = path.join(directory, '.polishup-install.json');
   fs.writeFileSync(receipt, '{broken');
-  const result = runInteractive(['--plain'], '2\n1\n', context);
+  const result = runInteractive(['--plain'], '3\n1\n2\n', context);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Needs attention:.*receipt/);
-  assert.match(result.stdout, /Bundled version: \S+\. Agent activation and npm were not checked\./);
+  assert.match(result.stdout, /Installer +PolishUp \S+/);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
 });
 
@@ -294,12 +319,12 @@ test('Back from a custom path can change scope without losing the entered draft'
 
 test('final review Back can revise the target before any installation is written', t => {
   const context = fixture(t);
-  // Without a native manager, Cancel follows Install directly.
+  // Keep the menu independent of installed host tools.
   context.env.PATH = '';
-  const result = runInteractive(['--plain'], '{codex}\n1\nb\nb\n{claude}\n1\n2\n', context);
+  const result = runInteractive(['--plain'], '1\n{codex}\n2\nb\nb\n{claude}\n2\n3\n', context);
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   assert.match(result.stdout, /Back/);
-  assert.match(result.stdout, /Claude Code \| install/);
+  assert.match(result.stdout, /Claude Code +Standalone/);
   assert.equal(fs.existsSync(path.join(context.root, 'project', '.agents')), false);
   assert.equal(fs.existsSync(path.join(context.root, 'project', '.claude')), false);
 });
@@ -308,7 +333,7 @@ test('guided personal setup can preview a native plugin without running the host
   const context = fixture(t);
   const launcher = path.join(context.home, process.platform === 'win32' ? 'codex.exe' : 'codex');
   fs.writeFileSync(launcher, '', { mode: 0o755 });
-  const result = runInteractive(['install', '--agent', 'codex,opencode', '--plain', '--dry-run'], '2\n', context,
+  const result = runInteractive(['install', '--agent', 'codex,opencode', '--plain', '--dry-run'], '1\n', context,
     'process.env.PATH = ' + JSON.stringify(context.home) + ';');
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   assert.match(result.stdout, /Codex \| native/);
@@ -321,8 +346,8 @@ test('guided personal setup can preview a native plugin without running the host
 test('Customize changes one agent at a time and Automatic clears the override', async () => {
   const rows = ['codex', 'claude'].map(agent => ({ agent, customizable: true }));
   const overrides = new Map();
-  const ui = answers({ selections: ['codex', 'standalone', 'claude', 'native', 'codex', 'auto'] });
-  for (let i = 0; i < 3; i++) await menuNavigation.customizeMethods(ui, rows, overrides);
+  const ui = answers({ selections: ['codex', 'standalone', 'claude', 'native', 'codex', 'auto', 'done'] });
+  await menuNavigation.customizeMethods(ui, rows, overrides);
   assert.deepEqual([...overrides], [['claude', 'native']]);
 });
 
@@ -330,9 +355,9 @@ test('a missing manager falls back only in guided mode and explicit methods cann
   const context = fixture(t);
   const empty = 'process.env.PATH = "";';
   const args = ['install', '--agent', 'codex', '--plain'];
-  const guided = runInteractive(args, '2\n1\n', context, empty);
+  const guided = runInteractive(args, '1\n1\n', context, empty);
   assert.equal(guided.status, 0, guided.stderr);
-  assert.match(guided.stdout, /standalone.*Native manager unavailable/);
+  assert.match(guided.stdout, /Codex +Standalone/);
   const folder = path.join(context.home, '.agents', 'skills', 'polishup');
   assert.ok(fs.existsSync(path.join(folder, 'SKILL.md')));
   const conflict = runInteractive([...args, '--native', '--standalone'], '', context, empty);
@@ -374,7 +399,7 @@ test('installation details can return to the main menu without changing a damage
   fs.mkdirSync(directory, { recursive: true });
   const receipt = path.join(directory, '.polishup-install.json');
   fs.writeFileSync(receipt, '{broken');
-  const result = runInteractive(['--plain'], '2\nb\n3\n', context);
+  const result = runInteractive(['--plain'], '3\nb\n5\n', context);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal((result.stdout.match(/What would you like to do\?/g) || []).length, 2);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
@@ -390,7 +415,8 @@ test('detected harnesses come first with compact labels and no negative installa
   context.env.PATH = bin;
   const choices = harnessChoices(context, { installations: [] });
   const selected = choices.find(choice => choice.value === 'opencode');
-  assert.equal(selected.label, 'OpenCode (Detected)');
+  assert.equal(selected.label, 'OpenCode');
+  assert.equal(selected.group, 'Detected');
   assert.equal(selected.hint, undefined);
   assert.equal(choices.at(-1).value, 'manual');
   assert.ok(choices.indexOf(selected) < choices.findIndex(choice => choice.value === 'claude'));
@@ -459,6 +485,52 @@ test('rich menus and path inputs render navigation in their footer without Back 
     input.emit('keypress', '\x1b', { name: 'escape', sequence: '\x1b' });
     assert.equal(await pending, BACK);
   } finally { ui.close(); input.end(); }
+});
+
+test('Windows console stays responsive after Customize, Escape and View details', { timeout: 4000 }, async () => {
+  const { createPrompts, BACK } = await import('../cli/prompts.mjs');
+  const modes = [];
+  const input = Object.assign(new PassThrough(), { isTTY: true, setRawMode(value) { modes.push(value); } });
+  const output = Object.assign(new PassThrough(), { isTTY: true, columns: 90, rows: 26 });
+  output.resume();
+  const ui = await createPrompts({ input, output, env: {}, windowsConsole: true });
+  const ask = async (labels, keys) => {
+    const pending = ui.choose('Continue?', labels.map(label => ({ label, value: label })), { back: true });
+    input.write(keys);
+    return pending;
+  };
+  try {
+    const review = ['Install', 'Customize', 'View details', 'Cancel'];
+    assert.equal(await ask(review, '\x1b[B\r'), 'Customize');
+    assert.equal(await ask(['Automatic', 'Standalone'], '\x1b'), BACK);
+    assert.equal(await ask(review, '\x1b[B\x1b[B\r'), 'View details');
+    input.write('\r');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(await ask(['Install', 'Customize', 'Cancel'], '\x1b[B\x1b[B\r'), 'Cancel');
+    assert.deepEqual(modes, [true]);
+  } finally { ui.close(); input.destroy(); output.destroy(); }
+  assert.deepEqual(modes, [true, false]);
+  assert.equal(input.listenerCount('data'), 0);
+});
+
+test('narrow keyboard menu rejects disabled actions and still accepts navigation', async () => {
+  const { createPrompts } = await import('../cli/prompts.mjs');
+  const input = Object.assign(new PassThrough(), { isTTY: true, setRawMode() {} });
+  const output = Object.assign(new PassThrough(), { isTTY: true, columns: 42, rows: 12 });
+  let transcript = '';
+  output.on('data', data => { transcript += data; });
+  const ui = await createPrompts({ input, output, env: {} });
+  try {
+    const pending = ui.choose('Choose action', [
+      { value: 'install', label: 'Install' },
+      { value: 'update', label: 'Update', disabled: true },
+      { value: 'status', label: 'Status' },
+    ]);
+    assert.match(transcript, /Update  Unavailable/);
+    assert.match(transcript, /Ctrl\+C Cancel/);
+    input.write('\x1b[B\r');
+    assert.equal(await pending, 'status');
+  } finally { ui.close(); input.destroy(); output.destroy(); }
 });
 
 test('rich menus highlight focused text without a background and distinguish checked options', async () => {

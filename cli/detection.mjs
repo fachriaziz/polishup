@@ -29,6 +29,7 @@ export function detectHarnesses({ home = os.homedir(), cwd = process.cwd(), env 
   const find = commands => {
     for (const directory of directories) for (const command of commands) for (const extension of extensions) {
       const file = paths.join(directory, `${command}${extension}`);
+      if (command === 'copilot' && /[\\/]copilot-shim[\\/]/i.test(file)) continue;
       if (executable(file)) return file;
     }
   };

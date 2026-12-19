@@ -1,6 +1,6 @@
 {
   "name": "polishup",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits.",
   "skills": "./skills/",
   "author": {

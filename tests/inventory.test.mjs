@@ -27,6 +27,31 @@ test('guided defaults depend on each host, scope and existing installation', t =
   assert.throws(() => choose('user'), /native and standalone/);
 });
 
+test('an empty Copilot folder without a CLI is quiet, an unverified plugin is not', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'pu-copilot-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const root = path.join(home, '.copilot', 'installed-plugins');
+  fs.mkdirSync(root, { recursive: true });
+  const probe = () => nativeInventory({ home, cwd: home, env: {}, agents: ['copilot'],
+    resolve: () => { throw new Error('Missing CLI'); } });
+  assert.deepEqual((await probe()).warnings, []);
+  fs.mkdirSync(path.join(root, 'polishup-local'));
+  assert.deepEqual((await probe()).unknown, ['copilot']);
+});
+
+test('fresh Codex probe avoids listing remote catalogs and protects other cached copies', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-probe-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const calls = [];
+  const probe = () => nativeInventory({ home, cwd: home, env: {}, agents: ['codex'], probe: true,
+    resolve: () => ({ executable: process.execPath, prefix: [] }),
+    run: async (_, args) => { calls.push(args); return { stdout: '{"marketplaces":[]}' }; } });
+  assert.deepEqual((await probe()).available, ['codex']);
+  assert.deepEqual(calls, [['plugin', 'marketplace', 'list', '--json']]);
+  fs.mkdirSync(path.join(home, '.codex', 'plugins', 'cache', 'another', 'polishup'), { recursive: true });
+  assert.deepEqual((await probe()).unknown, ['codex']);
+});
+
 test('native setup verifies the marketplace and reuses only a matching registration', async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'source-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));

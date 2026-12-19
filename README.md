@@ -21,7 +21,7 @@ Run this in your project folder with Node.js 22 or later.
 npx polishup-cli
 ```
 
-Choose your agents and select **This project** or **Personal installation**. Review the suggested methods or select **Customize** to change them.
+Select **Install**, choose your agents with Space, then press Enter. Choose **Personal** for all your projects or **This project** for the current repository. Review the suggested methods or select **Customize** to change them.
 
 | Method | How it works |
 | --- | --- |
