@@ -42,22 +42,22 @@ test('native plugin operations use host managers and a durable Git source', asyn
   const { pluginCommands } = await api();
   assert.deepEqual(pluginCommands('codex', 'install', 'user'), [
     ['plugin', 'marketplace', 'add', 'fachriaziz/polishup'],
-    ['plugin', 'add', 'polishup@polishup-local'],
+    ['plugin', 'add', 'polishup@polishup'],
   ]);
   assert.deepEqual(pluginCommands('codex', 'update', 'user'), [
-    ['plugin', 'marketplace', 'upgrade', 'polishup-local'], ['plugin', 'add', 'polishup@polishup-local'],
+    ['plugin', 'marketplace', 'upgrade', 'polishup'], ['plugin', 'add', 'polishup@polishup'],
   ]);
-  assert.deepEqual(pluginCommands('codex', 'uninstall', 'user'), [['plugin', 'remove', 'polishup@polishup-local']]);
+  assert.deepEqual(pluginCommands('codex', 'uninstall', 'user'), [['plugin', 'remove', 'polishup@polishup']]);
   assert.deepEqual(pluginCommands('claude', 'install', 'project'), [
     ['plugin', 'marketplace', 'add', 'fachriaziz/polishup'],
-    ['plugin', 'install', 'polishup@polishup-local', '--scope', 'project'],
+    ['plugin', 'install', 'polishup@polishup', '--scope', 'project'],
   ]);
   assert.deepEqual(pluginCommands('claude', 'update', 'user'), [
-    ['plugin', 'marketplace', 'update', 'polishup-local'],
-    ['plugin', 'update', 'polishup@polishup-local', '--scope', 'user'],
+    ['plugin', 'marketplace', 'update', 'polishup'],
+    ['plugin', 'update', 'polishup@polishup', '--scope', 'user'],
   ]);
   assert.deepEqual(pluginCommands('claude', 'uninstall', 'user'), [
-    ['plugin', 'uninstall', 'polishup@polishup-local', '--scope', 'user'],
+    ['plugin', 'uninstall', 'polishup@polishup', '--scope', 'user'],
   ]);
   assert.throws(() => pluginCommands('codex', 'install', 'project'), /personal|user/);
   assert.throws(() => pluginCommands('opencode', 'install', 'user'), /Codex|Claude/);

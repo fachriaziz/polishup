@@ -10,7 +10,8 @@ export async function createPrompts({ input = process.stdin, output = process.st
   noInput = false, windowsConsole = process.platform === 'win32' && input === process.stdin } = {}) {
   const interactive = Boolean(input.isTTY && !noInput && !enabled(env.CI));
   let rich, core;
-  if (interactive && output.isTTY && !plain && !env.NO_COLOR && env.TERM !== 'dumb' && !enabled(env.ACCESSIBLE)) {
+  const styled = output.isTTY && !plain && !env.NO_COLOR && env.TERM !== 'dumb' && !enabled(env.ACCESSIBLE);
+  if (interactive && styled) {
     try { rich = await import('@clack/prompts'); core = await import('@clack/core'); }
     catch (error) {
       if (error.code !== 'ERR_MODULE_NOT_FOUND' || !error.message.includes('@clack/prompts')) throw error;
@@ -31,7 +32,7 @@ export async function createPrompts({ input = process.stdin, output = process.st
   const endConsole = () => { aborted = true; input.end(); };
   let reader, lines, aborted = false, activeBack = false;
   const write = message => output.write(`${message}\n`);
-  const paint = (format, text) => rich ? styleText(format, text, { validateStream: false }) : text;
+  const paint = (format, text) => styled ? styleText(format, text, { validateStream: false }) : text;
   const bar = () => rich ? paint('gray', rich.S_BAR) + '  ' : '  ';
   const interrupt = () => { aborted = true; reader?.close(); };
   const plainEscape = (_value, key) => {
@@ -89,11 +90,6 @@ export async function createPrompts({ input = process.stdin, output = process.st
       streaming = true;
     }
     const Prompt = kind === 'text' ? core.TextPrompt : kind === 'multi' ? core.MultiSelectPrompt : core.SelectPrompt;
-    const narrow = output.columns < 76;
-    const instructions = narrow
-      ? [kind === 'multi' ? '↑↓ Move   Space Toggle' : kind === 'text' ? 'Type a path' : '↑↓ Move',
-        back ? 'Enter Select   Esc Back' : 'Enter Select', 'Ctrl+C Cancel'].map(line => rich.S_BAR + '  ' + line)
-      : rich.formatInstructionFooter(output, footer(kind, back), true);
     const controller = new AbortController();
     const abort = () => controller.abort();
     const endKey = (_value, key) => { if (key?.ctrl && key.name === 'd') queueMicrotask(abort); };
@@ -102,13 +98,19 @@ export async function createPrompts({ input = process.stdin, output = process.st
       validate: validate || (kind === 'multi' ? value => value?.length ? undefined : 'Select at least one option.'
         : value => choices.find(item => item.value === value)?.disabled ? unavailable : undefined),
       render() {
-        const title = `${rich.symbol(this.state)}  ${message}\n`;
+        const selection = kind === 'multi' && this.state !== 'submit' ? ' (' + (this.value?.length ?? 0) + ' selected)' : '';
+        const title = `${rich.symbol(this.state)}  ${message}${selection}\n`;
         if (this.state === 'cancel') return paint('dim', rich.S_BAR);
         if (this.state === 'submit') {
           const summary = kind === 'text' ? this.value || '' : choices.filter(choice => kind === 'multi'
             ? this.value?.includes(choice.value) : choice.value === this.value).map(choice => choice.label).join(', ');
           return `${title}${rich.S_BAR}  ${paint('dim', summary)}`;
         }
+        const narrow = output.columns < 76;
+        const instructions = narrow
+          ? [kind === 'multi' ? '↑↓ Move   Space Toggle' : kind === 'text' ? 'Type a path' : '↑↓ Move',
+            back ? 'Enter Select   Esc Back' : 'Enter Select', 'Ctrl+C Cancel'].map(line => rich.S_BAR + '  ' + line)
+          : rich.formatInstructionFooter(output, footer(kind, back), true);
         const body = kind === 'text' ? [this.userInputWithCursor] : rich.limitOptions({
           options: this.options, cursor: this.cursor, output, columnPadding: 3, rowPadding: instructions.length + 4,
           style: (choice, focused) => {
@@ -116,9 +118,11 @@ export async function createPrompts({ input = process.stdin, output = process.st
             const marker = kind === 'multi' ? (selected ? rich.S_CHECKBOX_SELECTED : rich.S_CHECKBOX_INACTIVE) + ' ' : '';
             const status = choice.disabled ? 'Unavailable' : choice.status;
             const detail = status || (focused && choice.hint);
-            const row = marker + choice.label + (detail ? (narrow && choice.label.length + detail.length + 11 > output.columns ? '\n    ' : '  ') + detail : '');
+            const row = marker + choice.label;
+            const stack = row.length + (detail?.length ?? 0) + 7 > (output.columns ?? 80);
+            const secondary = detail ? (stack ? '\n    ' : '  ') + paint('dim', detail) : '';
             const heading = choice.heading ? paint('dim', choice.heading) + '\n' : '';
-            return heading + (focused ? paint(['cyanBright', 'bold'], `❯ ${row}`) : `  ${selected ? paint('green', row) : choice.disabled ? paint('dim', row) : row}`);
+            return heading + (focused ? paint(['cyanBright', 'bold'], `❯ ${row}`) : `  ${selected ? paint('green', row) : choice.disabled ? paint('dim', row) : row}`) + secondary;
           },
         });
         const error = this.state === 'error' ? String(this.error).split('\n').map(line => `${rich.S_BAR}  ${paint('yellow', line)}`) : [];
@@ -172,12 +176,20 @@ export async function createPrompts({ input = process.stdin, output = process.st
   };
   return {
     interactive,
-    intro(message, author) {
+    intro(title, version, description, url) {
       if (!interactive) return;
-      const name = paint(['bold', 'cyanBright'], message);
-      const byline = author ? '  ' + paint('dim', 'by ' + author) : '';
-      if (rich) rich.intro(name + byline, { output });
-      else write(name + byline);
+      const lines = [title + ' ' + version, description, url];
+      const width = Math.max(...lines.map(line => line.length));
+      const rendered = [paint(['bold', 'cyanBright'], title) + ' ' + version, description, paint('underline', url)];
+      if (rich && (output.columns ?? 80) > width + 4) {
+        write(paint('cyan', '╭' + '─'.repeat(width + 2) + '╮'));
+        for (const [index, line] of rendered.entries()) {
+          write(paint('cyan', '│') + ' ' + line + ' '.repeat(width - lines[index].length + 1) + paint('cyan', '│'));
+        }
+        write(paint('cyan', '╰' + '─'.repeat(width + 2) + '╯'));
+      } else {
+        for (const line of rendered) write(line);
+      }
       write('');
     },
     section(title, subtitle = '') {
@@ -185,10 +197,11 @@ export async function createPrompts({ input = process.stdin, output = process.st
         (subtitle ? '  ' + paint('cyanBright', subtitle) : ''));
     },
     field(label, value, color) {
-      const short = output.columns < 60;
+      const columns = output.columns ?? 80;
+      const short = columns < 60;
       const prefix = label ? (short ? label : label.padEnd(16)) + '  ' : '';
-      const wrap = prefix && prefix.length + value.length + 3 > output.columns;
-      write(bar() + paint('dim', prefix) + (wrap ? '\n' + bar() + '  ' : '') + (color ? paint(color, value) : value));
+      const wrap = prefix && prefix.length + value.length + 3 > columns;
+      write(bar() + paint('dim', wrap ? label : prefix) + (wrap ? '\n' + bar() + '  ' : '') + (color ? paint(color, value) : value));
     },
     gap() { write(''); },
     choose,

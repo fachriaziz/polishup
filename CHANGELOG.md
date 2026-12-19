@@ -4,6 +4,14 @@ Notable user-facing changes only. Release dates use UTC.
 
 ## Unreleased
 
+## [0.9.1] - 2026-12-19
+
+- Use the marketplace ID `polishup` for new native installations.
+- Group installer plans, results, backups and agent shortcuts into clearly labeled terminal sections.
+- Add a compact installer header with a description and repository link.
+- Adapt keyboard hints when the terminal resizes, show selection counts and distinguish failed installation checks from an empty setup.
+- Keep review details collapsible and show what to do when the selected agents already have PolishUp.
+
 ## [0.9.0] - 2026-12-19
 
 - Find writing, design and code guidance with more precise phrase matching and Indonesian search terms.

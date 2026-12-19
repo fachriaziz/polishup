@@ -167,20 +167,45 @@ test('first launch shows stable actions, guards unavailable operations and retur
   assert.match(result.stdout, /1\. Install.*\n.*2\. Update \(Unavailable\).*\n.*3\. Status.*\n.*4\. Uninstall \(Unavailable\).*\n.*5\. Exit/);
   assert.equal(result.stdout.match(/Choose Install or Status/g).length, 2);
   assert.equal(result.stdout.match(/What would you like to do/g).length, 2);
+  assert.match(result.stdout, /Status \(No installations found\)/);
   assert.doesNotMatch(result.stdout, /Select agents/);
 });
 
-test('review hides internal paths until requested, and Back returns without installing', t => {
+test('installer header fits wide terminals and keeps the link in plain and narrow terminals', async () => {
+  const { PassThrough } = await import('node:stream');
+  const { stripVTControlCharacters } = await import('node:util');
+  const { createPrompts } = await import('../cli/prompts.mjs');
+  const link = 'https://github.com/fachriaziz/polishup';
+  for (const [columns, plain, boxed] of [[80, false, true], [42, false, false], [80, true, false]]) {
+    const input = Object.assign(new PassThrough(), { isTTY: true });
+    const output = Object.assign(new PassThrough(), { isTTY: true, columns });
+    let rendered = '';
+    output.on('data', data => { rendered += data.toString(); });
+    const ui = await createPrompts({ input, output, plain, env: {} });
+    ui.intro('PolishUp', '0.9.0', 'Help your AI agent improve writing, design and code.', link);
+    const header = stripVTControlCharacters(rendered);
+    assert.ok(header.includes(link));
+    assert.ok(header.endsWith('\n\n'));
+    assert.equal(header.startsWith('╭'), boxed);
+    if (boxed) assert.ok(header.trimEnd().split('\n').every(line => line.length === header.indexOf('\n')));
+    if (plain) assert.equal(rendered, header);
+    ui.close();
+  }
+});
+
+test('review can show and hide internal paths without changing the selection', t => {
   const context = fixture(t);
   context.env.PATH = '';
-  const result = runInteractive(['--plain'], '1\n{codex}\n1\n2\nb\n3\n', context);
+  const result = runInteractive(['--plain'], '1\n{codex}\n1\n2\n2\n3\n', context);
   assert.equal(result.status, 0, result.stderr);
   const screens = result.stdout.split('Review installation');
   assert.equal(screens.length, 4);
   assert.doesNotMatch(screens[1] + screens[3], /Bundled:|hooks\.json/);
   assert.match(screens[2], /Version +New install/);
+  assert.match(screens[2], /Hide details/);
+  assert.match(screens[3], /View details/);
   assert.doesNotMatch(screens[2], /PolishUp .* \| install|Codex \| standalone/);
-  assert.match(result.stdout, /PolishUp \S+ +by fachriaziz/);
+  assert.match(result.stdout, /PolishUp \S+\r?\nHelp your AI agent improve writing, design and code\.\r?\nhttps:\/\/github\.com\/fachriaziz\/polishup\r?\n\r?\n/);
   assert.ok(!fs.existsSync(path.join(context.home, '.agents')));
 });
 
@@ -436,6 +461,8 @@ test('installation details can return to the main menu without changing a damage
   const result = runInteractive(['--plain'], '3\nb\n5\n', context);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal((result.stdout.match(/What would you like to do\?/g) || []).length, 2);
+  assert.match(result.stdout, /Status \(Some checks failed\)/);
+  assert.match(result.stdout, /Some installations could not be verified/);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
 });
 
@@ -453,6 +480,7 @@ test('detected harnesses come first with compact labels and no negative installa
   assert.equal(selected.group, 'Detected');
   assert.equal(selected.hint, undefined);
   assert.equal(choices.at(-1).value, 'manual');
+  assert.equal(choices.at(-1).group, 'Custom destination');
   assert.ok(choices.indexOf(selected) < choices.findIndex(choice => choice.value === 'claude'));
   assert.doesNotMatch(JSON.stringify(choices), /not installed|Configured|Shared skills directory|Configuration directory/);
 });
@@ -549,6 +577,7 @@ test('Windows console stays responsive after Customize, Escape and View details'
 
 test('narrow keyboard menu rejects disabled actions and still accepts navigation', async () => {
   const { createPrompts } = await import('../cli/prompts.mjs');
+  const { stripVTControlCharacters } = await import('node:util');
   const input = Object.assign(new PassThrough(), { isTTY: true, setRawMode() {} });
   const output = Object.assign(new PassThrough(), { isTTY: true, columns: 42, rows: 12 });
   let transcript = '';
@@ -560,7 +589,7 @@ test('narrow keyboard menu rejects disabled actions and still accepts navigation
       { value: 'update', label: 'Update', disabled: true },
       { value: 'status', label: 'Status' },
     ]);
-    assert.match(transcript, /Update  Unavailable/);
+    assert.match(stripVTControlCharacters(transcript), /Update  Unavailable/);
     assert.match(transcript, /Ctrl\+C Cancel/);
     input.write('\x1b[B\r');
     assert.equal(await pending, 'status');
@@ -576,13 +605,22 @@ test('rich menus highlight focused text without a background and distinguish che
   try {
     const pending = ui.multi('Choose harnesses', [{ value: 'first', label: 'First option' }, { value: 'second', label: 'Second option' }], { back: true });
     assert.match(transcript, /\x1b\[96m[^\n]*First option/);
+    assert.match(transcript, /0 selected/);
     assert.doesNotMatch(transcript, /\x1b\[(?:7|4[0-9]|10[0-7])m/);
     input.emit('keypress', ' ', { name: 'space', sequence: ' ' });
+    assert.match(transcript, /1 selected/);
     transcript = '';
     input.emit('keypress', undefined, { name: 'down', sequence: '\x1b[B' });
     assert.match(transcript, /\x1b\[96m[^\n]*Second option/);
     assert.doesNotMatch(transcript, /\x1b\[(?:7|4[0-9]|10[0-7])m/);
     assert.match(transcript, /\x1b\[32m[^\n]*First option/);
+    output.columns = 42;
+    transcript = '';
+    output.emit('resize');
+    input.emit('keypress', undefined, { name: 'up', sequence: '\x1b[A' });
+    assert.match(transcript, /↑↓ Move +Space Toggle/);
+    assert.match(transcript, /Enter Select +Esc Back/);
+    assert.doesNotMatch(transcript, /Enter: Continue/);
     input.emit('keypress', '\x1b', { name: 'escape', sequence: '\x1b' });
     assert.equal(await pending, BACK);
   } finally { ui.close(); input.end(); }

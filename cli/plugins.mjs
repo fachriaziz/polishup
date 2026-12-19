@@ -5,7 +5,8 @@ import { spawn } from 'node:child_process';
 import { detectHarnesses } from './detection.mjs';
 
 export const PLUGIN_HOSTS = { codex: 'Codex / ChatGPT desktop', claude: 'Claude Code', antigravity: 'Antigravity CLI', hermes: 'Hermes Skills Hub', copilot: 'GitHub Copilot CLI' };
-const selector = 'polishup@polishup-local';
+export const marketplaceId = 'polishup';
+export const pluginId = 'polishup@' + marketplaceId;
 export const repository = 'fachriaziz/polishup';
 
 export function pluginCommands(agent, action, scope = 'user', env = process.env, registered = false) {
@@ -14,11 +15,11 @@ export function pluginCommands(agent, action, scope = 'user', env = process.env,
   if (!['user', 'project'].includes(scope)) throw new Error('Invalid plugin scope.');
   if (agent === 'copilot') {
     if (scope !== 'user') throw new Error('Copilot CLI plugins require user scope.');
-    const commands = [['plugin', action, selector]];
+    const commands = [['plugin', action, pluginId]];
     const settings = path.join(env.COPILOT_HOME || path.join(os.homedir(), '.copilot'), 'settings.json');
-    const marketplace = fs.existsSync(settings) && JSON.parse(fs.readFileSync(settings, 'utf8')).extraKnownMarketplaces?.['polishup-local'];
+    const marketplace = fs.existsSync(settings) && JSON.parse(fs.readFileSync(settings, 'utf8')).extraKnownMarketplaces?.[marketplaceId];
     if (marketplace && (marketplace.source?.source !== 'github' || marketplace.source.repo !== repository)) {
-      throw new Error('The Copilot marketplace polishup-local points to a different source.');
+      throw new Error('The PolishUp marketplace in Copilot points to a different source.');
     }
     if (action === 'install' && !marketplace) commands.unshift(['plugin', 'marketplace', 'add', repository]);
     return commands;
@@ -31,16 +32,16 @@ export function pluginCommands(agent, action, scope = 'user', env = process.env,
   }
   if (agent === 'codex' && scope !== 'user') throw new Error('The native Codex CLI manages personal plugins. Use --scope user, or install a project-scoped skill without --plugin.');
   if (registered && action === 'install') {
-    return [agent === 'codex' ? ['plugin', 'add', selector] : ['plugin', 'install', selector, '--scope', scope]];
+    return [agent === 'codex' ? ['plugin', 'add', pluginId] : ['plugin', 'install', pluginId, '--scope', scope]];
   }
   if (agent === 'codex') {
-    if (action === 'uninstall') return [['plugin', 'remove', selector]];
+    if (action === 'uninstall') return [['plugin', 'remove', pluginId]];
     return [action === 'install' ? ['plugin', 'marketplace', 'add', repository]
-      : ['plugin', 'marketplace', 'upgrade', 'polishup-local'], ['plugin', 'add', selector]];
+      : ['plugin', 'marketplace', 'upgrade', marketplaceId], ['plugin', 'add', pluginId]];
   }
-  if (action === 'uninstall') return [['plugin', 'uninstall', selector, '--scope', scope]];
+  if (action === 'uninstall') return [['plugin', 'uninstall', pluginId, '--scope', scope]];
   return [action === 'install' ? ['plugin', 'marketplace', 'add', repository]
-    : ['plugin', 'marketplace', 'update', 'polishup-local'], ['plugin', action, selector, '--scope', scope]];
+    : ['plugin', 'marketplace', 'update', marketplaceId], ['plugin', action, pluginId, '--scope', scope]];
 }
 
 export function pluginInvocation(agent, { env = process.env, platform = process.platform, launcher } = {}) {

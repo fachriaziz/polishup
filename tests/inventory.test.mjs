@@ -35,7 +35,7 @@ test('an empty Copilot folder without a CLI is quiet, an unverified plugin is no
   const probe = () => nativeInventory({ home, cwd: home, env: {}, agents: ['copilot'],
     resolve: () => { throw new Error('Missing CLI'); } });
   assert.deepEqual((await probe()).warnings, []);
-  fs.mkdirSync(path.join(root, 'polishup-local'));
+  fs.mkdirSync(path.join(root, 'polishup'));
   assert.deepEqual((await probe()).unknown, ['copilot']);
 });
 
@@ -60,7 +60,7 @@ test('native setup verifies the marketplace and reuses only a matching registrat
       resolve: () => ({ executable: process.execPath, prefix: [] }),
       run: async (_, args) => {
         const market = args.includes('marketplace');
-        const entry = { name: 'polishup-local', source: 'github', repo, marketplaceSource: { source: 'https://github.com/' + repo + '.git' } };
+        const entry = { name: 'polishup', source: 'github', repo, marketplaceSource: { source: 'https://github.com/' + repo + '.git' } };
         const data = agent === 'codex' ? (market ? { marketplaces: [entry] } : { installed: [] }) : market ? [entry] : [];
         return { stdout: JSON.stringify(data) };
       } });
@@ -91,18 +91,18 @@ test('Copilot reuses only the matching marketplace and filters unrelated plugins
   const commands = () => pluginCommands('copilot', 'install', 'user', { COPILOT_HOME: home });
   assert.equal(commands().length, 2);
   const write = repo => fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify({
-    extraKnownMarketplaces: { 'polishup-local': { source: { source: 'github', repo } } },
+    extraKnownMarketplaces: { 'polishup': { source: { source: 'github', repo } } },
   }));
   write('fachriaziz/polishup');
-  assert.deepEqual(commands(), [['plugin', 'install', 'polishup@polishup-local']]);
+  assert.deepEqual(commands(), [['plugin', 'install', 'polishup@polishup']]);
   write('another/repository');
   assert.throws(commands, /different source/);
-  const item = { name: 'polishup', source: 'installed', marketplace: 'polishup-local' };
+  const item = { name: 'polishup', source: 'installed', marketplace: 'polishup' };
   assert.equal(nativeRows('copilot', [item, { ...item, marketplace: '' }]).length, 1);
 });
 
 test('native discovery matches the marketplace, scope and project', () => {
-  const id = 'polishup@polishup-local';
+  const id = 'polishup@polishup';
   const project = process.cwd();
   const plugin = { id, scope: 'project', projectPath: project, version: '0.5.1' };
   assert.equal(nativeRows('claude', [plugin, { ...plugin, projectPath: path.dirname(project) },

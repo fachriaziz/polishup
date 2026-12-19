@@ -55,13 +55,6 @@ Select **Install**, choose agents with Space and press Enter. Choose **Personal*
 
 Run the installer again to check, update or remove PolishUp.
 
-### Other installers
-
-- [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
-- **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
-
-Manage these copies with the original installation method.
-
 <details>
 <summary><strong>Advanced commands</strong></summary>
 

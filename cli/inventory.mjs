@@ -3,20 +3,19 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { PLUGIN_HOSTS, pluginCommands, pluginInvocation, repository } from './plugins.mjs';
+import { PLUGIN_HOSTS, marketplaceId, pluginId, pluginCommands, pluginInvocation, repository } from './plugins.mjs';
 import { getTarget, projectRootFor } from './hosts.mjs';
 import { stableVersion } from '../hooks/notify.mjs';
 
 const execute = promisify(execFile);
-const id = 'polishup@polishup-local';
 
 export function nativeRows(agent, data, project) {
   const rows = agent === 'codex' ? data.installed : data;
   if (!Array.isArray(rows)) throw new Error('Unrecognized plugin list');
   return rows.flatMap(row => {
-    if (agent === 'copilot' && (row.name !== 'polishup' || row.marketplace !== 'polishup-local' || row.source !== 'installed')) return [];
-    if (agent === 'codex' && (row.pluginId !== id || row.installed !== true)) return [];
-    if (agent === 'claude' && (row.id !== id || !['project', 'user'].includes(row.scope))) return [];
+    if (agent === 'copilot' && (row.name !== 'polishup' || row.marketplace !== marketplaceId || row.source !== 'installed')) return [];
+    if (agent === 'codex' && (row.pluginId !== pluginId || row.installed !== true)) return [];
+    if (agent === 'claude' && (row.id !== pluginId || !['project', 'user'].includes(row.scope))) return [];
     if (agent === 'claude' && row.scope === 'project' &&
       (!row.projectPath || path.relative(project, row.projectPath))) return [];
     if (agent === 'antigravity' && (row.name !== 'polishup' || !row.skills?.includes('polishup'))) return [];
@@ -28,7 +27,7 @@ export function nativeRows(agent, data, project) {
 function marketplaceRegistered(agent, data) {
   const list = agent === 'codex' ? data.marketplaces : data;
   if (!Array.isArray(list)) throw new Error('Unrecognized marketplace list');
-  const existing = list.find(item => item.name === 'polishup-local');
+  const existing = list.find(item => item.name === marketplaceId);
   if (!existing) return false;
   const source = agent === 'codex' ? existing.marketplaceSource?.source :
     existing.source === 'github' ? existing.repo : existing.url;
@@ -43,7 +42,7 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
   const project = projectRootFor(cwd, home);
   const roots = {
     copilot: path.join(env.COPILOT_HOME || path.join(home, '.copilot'), 'installed-plugins'),
-    codex: path.join(env.CODEX_HOME || path.join(home, '.codex'), 'plugins', 'cache', 'polishup-local', 'polishup'),
+    codex: path.join(env.CODEX_HOME || path.join(home, '.codex'), 'plugins', 'cache', marketplaceId, 'polishup'),
     claude: path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'plugins'),
     antigravity: path.join(home, '.gemini', 'config', 'plugins', 'polishup'),
   };
@@ -82,7 +81,7 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
         return [];
       }
       const query = async (...args) => {
-        const filter = agent === 'codex' && !args.length && registered.includes(agent) ? ['--marketplace', 'polishup-local'] : [];
+        const filter = agent === 'codex' && !args.length && registered.includes(agent) ? ['--marketplace', marketplaceId] : [];
         const { stdout } = await run(executable, [...prefix, 'plugin', ...args, 'list', '--json', ...filter], {
           env, cwd, timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024, windowsHide: true,
         });
@@ -95,7 +94,7 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
         if (registeredHere) registered.push(agent);
         const cache = path.dirname(path.dirname(root));
         const otherCopy = fs.existsSync(cache) && fs.readdirSync(cache).some(name =>
-          name !== 'polishup-local' && fs.existsSync(path.join(cache, name, 'polishup')));
+          name !== marketplaceId && fs.existsSync(path.join(cache, name, 'polishup')));
         if (otherCopy) throw new Error('Marketplace source mismatch');
         if (!registeredHere && !fs.existsSync(root)) {
           available.push(agent);
@@ -105,9 +104,9 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
       const data = await query();
       const rows = nativeRows(agent, data, project);
       const list = agent === 'codex' ? data.installed : data;
-      if (list.some(row => agent === 'codex' ? row.name === 'polishup' && row.pluginId !== id :
-        agent === 'claude' ? row.id?.startsWith('polishup@') && row.id !== id :
-        agent === 'copilot' && row.name === 'polishup' && row.source === 'installed' && row.marketplace !== 'polishup-local')) {
+      if (list.some(row => agent === 'codex' ? row.name === 'polishup' && row.pluginId !== pluginId :
+        agent === 'claude' ? row.id?.startsWith('polishup@') && row.id !== pluginId :
+        agent === 'copilot' && row.name === 'polishup' && row.source === 'installed' && row.marketplace !== marketplaceId)) {
         throw new Error('Marketplace source mismatch');
       }
       if (agent === 'codex' && rows.length && !registered.includes(agent)) throw new Error('Marketplace source mismatch');
@@ -122,7 +121,7 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
       available.push(agent);
       return rows;
     } catch (error) {
-      warn(agent, /source/.test(error.message) ? 'verify the polishup-local marketplace source.' :
+      warn(agent, /source/.test(error.message) ? 'verify the PolishUp marketplace source.' :
         'native status unknown. Check the host plugin list.');
       return [];
     }

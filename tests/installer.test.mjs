@@ -68,12 +68,13 @@ test('reinstalling shows the shortcut without rewriting the skill or claiming ac
   assert.equal(first.status, 0, first.stderr);
   const again = run(['install', ...args], f);
   assert.equal(again.status, 0, again.stderr);
-  assert.match(again.stdout, /0 changed, 1 unchanged/);
-  assert.match(again.stdout, /In Codex: \$polishup review/);
+  assert.match(again.stdout, /Installation results.*\n.*Codex +Already installed/);
+  assert.match(again.stdout, /Use PolishUp[\s\S]*Codex +\$polishup review/);
   assert.doesNotMatch(again.stdout, /already up to date|activated/i);
   const removed = run(['uninstall', ...args], f);
   assert.equal(removed.status, 0, removed.stderr);
-  assert.doesNotMatch(removed.stdout, /In Codex:/);
+  assert.match(removed.stdout, /Removal results.*\n.*Codex +Removed[\s\S]*Backup/);
+  assert.doesNotMatch(removed.stdout, /Use PolishUp|Start a new chat|0 failed/);
 });
 
 test('help uses commands appropriate to the package publication status', async t => {
@@ -532,7 +533,7 @@ test('a failed target does not prevent an independent selected target from insta
   fs.writeFileSync(path.join(target, 'custom.md'), 'keep this unmanaged folder');
   const result = run(['install', '--agent', 'codex,claude', '--scope', 'project'], f);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /Codex: skipped because conflicts/i);
+  assert.match(result.stdout, /Codex\s+Skipped \(unapproved changes\)/);
   assert.match(result.stdout, /Claude Code.*installed|installed.*Claude Code/i);
   assert.equal(fs.readFileSync(path.join(target, 'custom.md'), 'utf8'), 'keep this unmanaged folder');
   assert.equal(fs.existsSync(path.join(f.cwd, '.claude/skills/polishup/SKILL.md')), true);

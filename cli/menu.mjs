@@ -58,7 +58,8 @@ export function harnessChoices(context = {}, found = { installations: [] }) {
     const status = copies.length > 1 ? copies.length + ' installations' : first ?
       [first.native ? 'Native' : 'Standalone', first.target.scope === 'user' ? 'Personal' : 'Project',
         first.target.disabled && 'Disabled'].filter(Boolean).join(' / ') : '';
-    const group = detected[value]?.status === 'detected' ? 'Detected' : 'Other agents';
+    const group = value === 'manual' ? 'Custom destination' :
+      detected[value]?.status === 'detected' ? 'Detected' : 'Other agents';
     return { value, group, label: value === 'manual' ? 'Custom folder' : label, status };
   });
   const rank = choice => choice.value === 'manual' ? 2 : detected[choice.value]?.status === 'detected' ? 0 : 1;
@@ -113,6 +114,9 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
   }
   const rootMenu = !explicitAction && !agents.length && !values.destination && !values.profile;
   const empty = !found.installations.length;
+  const incomplete = found.issues?.length || found.warnings?.length;
+  const status = incomplete ? 'Some checks failed' : empty ? 'No installations found' :
+    found.installations.length + ' installed';
   const profileStep = () => state.agents.includes('hermes') && state.scope === 'user' && !values.profile && !existingMode();
   const profilesAvailable = () => {
     if (!profileStep()) return false;
@@ -124,7 +128,7 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
   const steps = [
     { enabled: () => rootMenu, run: opts => ui.choose('What would you like to do?', [
       { value: 'install', label: 'Install' }, { value: 'update', label: updateLabel, disabled: empty },
-      { value: 'details', label: 'Status', status: empty ? 'No verified installs' : String(found.installations.length) + ' installed' },
+      { value: 'details', label: 'Status', status },
       { value: 'uninstall', label: 'Uninstall', disabled: empty }, { value: 'exit', label: 'Exit' },
     ], { ...opts, initialValue: state.action }), save: value => {
       if (state.action !== value) {

@@ -29,7 +29,9 @@ test('source plugin contains one portable skill and ready native resources', asy
     for (const forbidden of ['hooks', 'mcpServers', 'apps', 'agents', 'rules']) assert.equal(Object.hasOwn(manifest, forbidden), false);
   }
   const marketplace = JSON.parse(fs.readFileSync(path.join(root, '.agents/plugins/marketplace.json')));
-  assert.equal(marketplace.name, 'polishup-local');
+  assert.equal(marketplace.name, 'polishup');
+  const { marketplaceId } = await import('../cli/plugins.mjs');
+  assert.equal(marketplace.name, marketplaceId);
   assert.equal(marketplace.plugins[0].name, 'polishup');
   assert.equal(marketplace.plugins[0].source.path, './');
   assert.equal(fs.existsSync(path.join(root, marketplace.plugins[0].source.path, 'plugin.json')), true);
@@ -61,6 +63,7 @@ test('source plugin contains one portable skill and ready native resources', asy
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '.codex-plugin/plugin.json'))).interface,
     portable.extensions['com.openai'].interface);
   const claudeMarketplace = JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin/marketplace.json')));
+  assert.equal(claudeMarketplace.name, marketplaceId);
   assert.equal(claudeMarketplace.plugins[0].source, './');
   assert.ok(claudeMarketplace.description?.trim(), 'Claude marketplace needs a description');
   assert.equal(claudeMarketplace.plugins[0].description, metadata.description);
