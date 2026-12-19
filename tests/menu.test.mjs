@@ -132,7 +132,7 @@ function runInteractive(args, input, context, setup = '') {
   fs.writeFileSync(bootstrap, program);
   const env = { ...process.env, HOME: context.home, USERPROFILE: context.home, LOCALAPPDATA: context.home, CI: '0' };
   if (context.env.PATH !== undefined) env.PATH = context.env.PATH;
-  for (const name of ['POLISHUP_NO_NOTICES', 'CODEX_HOME', 'CLAUDE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME', 'GEMINI_CLI_HOME',
+  for (const name of ['POLISHUP_NO_NOTICES', 'POLISHUP_PROJECT_NOTICES', 'CODEX_HOME', 'CLAUDE_CONFIG_DIR', 'OPENCODE_CONFIG_DIR', 'XDG_CONFIG_HOME', 'GEMINI_CLI_HOME',
     'HERMES_HOME', 'HERMES_DATA_DIR_SUFFIX', 'PI_CODING_AGENT_DIR', 'OMP_PROFILE', 'PI_PROFILE', 'PI_CONFIG_DIR', 'XDG_DATA_HOME']) delete env[name];
   const choices = harnessChoices({ ...context, env }, { installations: [] });
   input = input.replace(/\{(codex|claude|manual)\}/g, (_match, agent) => String(choices.findIndex(choice => choice.value === agent) + 1));
@@ -241,14 +241,19 @@ test('status identifies missing helpers separately from edits without replacing 
 
 test('guided details repair a missing session script without changing the skill', t => {
   const context = fixture(t);
-  const installed = runInteractive(['install', '--no-input', '--agent', 'codex', '--scope', 'project'], '', context);
-  assert.equal(installed.status, 0, installed.stderr);
   const dir = path.join(context.root, 'project', '.agents');
   const script = path.join(dir, 'polishup-hooks', 'notify.mjs');
+  const opts = ['install', '--no-input', '--agent', 'codex', '--scope', 'project'];
+  const ordinary = runInteractive(opts, '', context);
+  assert.equal(ordinary.status, 0, ordinary.stderr);
+  assert.equal(fs.existsSync(script), false);
+  const optIn = "process.env.POLISHUP_PROJECT_NOTICES = '1';";
+  const installed = runInteractive(opts, '', context, optIn);
+  assert.equal(installed.status, 0, installed.stderr);
   const receipt = path.join(dir, 'skills', 'polishup', '.polishup-install.json');
   const before = fs.readFileSync(receipt, 'utf8');
   fs.unlinkSync(script);
-  const result = runInteractive(['--plain'], '3\n1\n2\n1\n', context);
+  const result = runInteractive(['--plain'], '3\n1\n2\n1\n', context, optIn);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /needs repair/);
   assert.ok(fs.existsSync(script));
@@ -257,7 +262,8 @@ test('guided details repair a missing session script without changing the skill'
 
 test('guided setup manages shared and independent installs together', t => {
   const context = fixture(t);
-  const result = runInteractive(['install', '--no-input', '--agent', 'codex,antigravity,cline', '--scope', 'project'], '', context);
+  const result = runInteractive(['install', '--no-input', '--agent', 'codex,antigravity,cline', '--scope', 'project'], '', context,
+    "process.env.POLISHUP_PROJECT_NOTICES = '1';");
   assert.equal(result.status, 0, result.stderr);
   const status = runInteractive(['status', '--no-input'], '', context);
   assert.match(status.stdout, /Codex.*project/);

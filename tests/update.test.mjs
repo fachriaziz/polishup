@@ -46,7 +46,7 @@ test('delegation uses Node and npm-cli with argument arrays, not a command shell
   const { updateInvocation, forwardedTargetArgs } = await api();
   const result = updateInvocation('0.2.0', ['--agent', 'codex', '--scope', 'project'], '/example/npm-cli.js');
   assert.equal(result.executable, process.execPath);
-  assert.deepEqual(result.args, ['/example/npm-cli.js', 'exec', '--yes', '--registry=https://registry.npmjs.org/', `--package=${packageName}@0.2.0`, '--', 'polishup', 'update', '--agent', 'codex', '--scope', 'project']);
+  assert.deepEqual(result.args, ['/example/npm-cli.js', 'exec', '--yes', '--ignore-scripts', '--registry=https://registry.npmjs.org/', `--package=${packageName}@0.2.0`, '--', 'polishup', 'update', '--agent', 'codex', '--scope', 'project']);
   assert.throws(() => updateInvocation('x;bad', [], '/npm-cli.js'), /version/);
   assert.deepEqual(forwardedTargetArgs({ agents: ['codex'], scope: 'project', plain: true, noInput: true }),
     ['--agent', 'codex', '--scope', 'project', '--plain', '--no-input']);
@@ -69,7 +69,7 @@ test('the handoff runs a real child process in the selected project without a gl
   const report = path.join(base, 'result.json');
   fs.writeFileSync(npmCli, "require('node:fs').writeFileSync(process.env.POLISHUP_TEST_RESULT, JSON.stringify({args: process.argv.slice(2), cwd: process.cwd(), version: process.env.POLISHUP_UPDATE_HANDOFF}));\n");
   await runNewVersion('0.2.0', ['--agent', 'codex', '--scope', 'project'], {
-    cwd, env: { ...process.env, npm_execpath: npmCli, POLISHUP_TEST_RESULT: report },
+    cwd, resolve: () => npmCli, env: { ...process.env, POLISHUP_TEST_RESULT: report },
   });
   const result = JSON.parse(fs.readFileSync(report));
   assert.equal(result.cwd, cwd);

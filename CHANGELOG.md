@@ -4,6 +4,11 @@ Notable user-facing changes only. Release dates use UTC.
 
 ## Unreleased
 
+## [0.9.2] - 2026-12-19
+
+- Harden installer updates and native launcher checks. New standalone project notices require explicit opt-in.
+- Separate release validation from npm publishing and add a scheduled dependency audit for source and published installs.
+
 ## [0.9.1] - 2026-12-19
 
 - Use the marketplace ID `polishup` for new native installations.

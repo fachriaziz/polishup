@@ -33,15 +33,24 @@ function safeRelative(file) {
     !file.includes(':') && !file.startsWith('/') && file.split('/').every(p => p && p !== '.' && p !== '..');
 }
 
-function filesIn(directory, prefix = '') {
+function filesIn(directory, prefix = '', budget = { bytes: 0, entries: 0 }, depth = 0) {
+  if (depth > 24) throw new Error('Skill folder exceeds the inspection depth limit.');
   assertSafePath(directory);
   const files = {};
   for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (++budget.entries > 1024) throw new Error('Skill folder exceeds the inspection entry limit.');
     const relative = prefix + entry.name;
     if (!safeRelative(relative)) throw new Error(`Unsafe file path: ${relative}`);
     if (entry.isSymbolicLink()) throw new Error(`Refusing a symbolic link: ${path.join(directory, entry.name)}`);
-    if (entry.isDirectory()) Object.assign(files, filesIn(path.join(directory, entry.name), `${relative}/`));
-    else if (entry.isFile()) files[relative] = fs.readFileSync(path.join(directory, entry.name));
+    if (entry.isDirectory()) Object.assign(files, filesIn(path.join(directory, entry.name), `${relative}/`, budget, depth + 1));
+    else if (entry.isFile()) {
+      const file = path.join(directory, entry.name);
+      const size = fs.lstatSync(file).size;
+      if (size > 4 * 1024 * 1024 || budget.bytes + size > 16 * 1024 * 1024) throw new Error('Skill folder exceeds the inspection size limit.');
+      files[relative] = fs.readFileSync(file);
+      budget.bytes += files[relative].length;
+      if (budget.bytes > 16 * 1024 * 1024) throw new Error('Skill folder exceeds the inspection size limit.');
+    }
     else throw new Error(`Unsupported file type: ${relative}`);
   }
   return files;
@@ -250,7 +259,7 @@ export function apply(operation, { replace = false, dryRun = false } = {}) {
     }
     if (target.agent === 'manual') checkManualPaths(target);
     if (inspect(target).signature !== current.signature) throw new Error('Installation changed after inspection. Run the command again.');
-    fs.mkdirSync(backup, { recursive: true });
+    fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
     if (exists(target.skillDir)) { fs.renameSync(target.skillDir, path.join(backup, 'skill')); skillSaved = true; }
     if (target.commandFile && exists(target.commandFile)) { fs.renameSync(target.commandFile, path.join(backup, 'command.md')); commandSaved = true; }
     if (kind !== 'uninstall') {
@@ -308,7 +317,7 @@ function detachConsumer(operation) {
   try {
     assertSafePath(backup);
     if (inspect(target).signature !== current.signature) throw new Error('Installation changed after inspection. Run the command again.');
-    fs.mkdirSync(backup, { recursive: true });
+    fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
     const selectedIds = new Set(operation.selectedConsumers.map(consumerId));
     const consumers = current.consumers.filter(item => !selectedIds.has(consumerId(item)));
     const receipt = { ...current.receipt, schema: 2, storageGroup: target.storageGroup, consumers };

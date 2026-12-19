@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { detectHarnesses } from './detection.mjs';
+import { projectRootFor } from './hosts.mjs';
 
 export const PLUGIN_HOSTS = { codex: 'Codex / ChatGPT desktop', claude: 'Claude Code', antigravity: 'Antigravity CLI', hermes: 'Hermes Skills Hub', copilot: 'GitHub Copilot CLI' };
 export const marketplaceId = 'polishup';
@@ -61,12 +62,25 @@ export function pluginInvocation(agent, { env = process.env, platform = process.
     const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
     const relative = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.[agent];
     if (pkg.name !== packageName || typeof relative !== 'string') continue;
-    const entry = path.resolve(root, relative);
-    const contained = path.relative(path.resolve(root), entry);
+    const declared = path.resolve(root, relative);
+    if (!fs.statSync(declared, { throwIfNoEntry: false })?.isFile()) continue;
+    const entry = fs.realpathSync(declared);
+    const contained = path.relative(fs.realpathSync(root), entry);
     if (!contained || contained.startsWith('..') || path.isAbsolute(contained)) throw new Error('Native CLI entry is outside its package.');
-    if (fs.statSync(entry, { throwIfNoEntry: false })?.isFile()) return { executable: process.execPath, prefix: [entry] };
+    return { executable: process.execPath, prefix: [entry] };
   }
   throw new Error('This Windows CLI launcher could not be resolved safely. Use the native plugin commands directly, or install the host native executable.');
+}
+
+export function checkedPluginInvocation(agent, { env, platform, project, resolve = pluginInvocation }) {
+  const launcher = resolve(agent, { env, platform });
+  const [executable, ...prefix] = [launcher.executable, ...launcher.prefix].map(file => {
+    const absolute = fs.realpathSync(file);
+    const relative = path.relative(project, absolute);
+    if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) throw new Error('Plugin launcher is inside the current project.');
+    return absolute;
+  });
+  return { executable, prefix };
 }
 
 const runNative = (executable, args, { cwd = process.cwd(), env = process.env } = {}) => new Promise((resolve, reject) => {
@@ -93,7 +107,8 @@ export async function runPlugins({ agents, action, scope = 'user', registered = 
   let index = 0;
   try {
     // Resolve every launcher before allowing any host to change its state.
-    const hosts = new Map(agents.map(agent => [agent, resolve(agent, { env, platform })]));
+    const project = projectRootFor(cwd ?? process.cwd());
+    const hosts = new Map(agents.map(agent => [agent, checkedPluginInvocation(agent, { env, platform, project, resolve })]));
     while (index < steps.length) {
       const { agent, args } = steps[index];
       const { executable, prefix } = hosts.get(agent);

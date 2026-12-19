@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { PLUGIN_HOSTS, marketplaceId, pluginId, pluginCommands, pluginInvocation, repository } from './plugins.mjs';
+import { PLUGIN_HOSTS, marketplaceId, pluginId, pluginCommands, pluginInvocation, checkedPluginInvocation, repository } from './plugins.mjs';
 import { getTarget, projectRootFor } from './hosts.mjs';
 import { stableVersion } from '../hooks/notify.mjs';
 
@@ -53,12 +53,7 @@ export async function nativeInventory({ home = os.homedir(), env = process.env, 
     warnings.push(agent + ': ' + message);
   };
   function trustedLauncher(agent) {
-    const launcher = resolve(agent, { env });
-    for (const file of [launcher.executable, ...launcher.prefix]) {
-      const relative = path.relative(project, fs.realpathSync(file));
-      if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) throw new Error('Project launcher');
-    }
-    return launcher;
+    return checkedPluginInvocation(agent, { env, project, resolve });
   }
   const groups = await Promise.all(Object.entries(roots).map(async ([agent, root]) => {
     if ((agents.length && !agents.includes(agent)) || (scope === 'project' && agent !== 'claude') || (!probe && !fs.existsSync(root))) return [];

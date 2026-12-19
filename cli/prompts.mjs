@@ -1,10 +1,11 @@
 import { createInterface } from 'node:readline';
-import { styleText } from 'node:util';
+import { stripVTControlCharacters, styleText } from 'node:util';
 import { PassThrough } from 'node:stream';
 
 const enabled = value => Boolean(value && value !== '0' && value !== 'false');
 const cancelled = () => new Error('Cancelled.');
 export const BACK = Symbol('back');
+const display = value => stripVTControlCharacters(String(value)).replace(/[\p{Cc}\p{Bidi_Control}]/gu, ' ');
 
 export async function createPrompts({ input = process.stdin, output = process.stdout, env = process.env, plain = false,
   noInput = false, windowsConsole = process.platform === 'win32' && input === process.stdin } = {}) {
@@ -99,12 +100,12 @@ export async function createPrompts({ input = process.stdin, output = process.st
         : value => choices.find(item => item.value === value)?.disabled ? unavailable : undefined),
       render() {
         const selection = kind === 'multi' && this.state !== 'submit' ? ' (' + (this.value?.length ?? 0) + ' selected)' : '';
-        const title = `${rich.symbol(this.state)}  ${message}${selection}\n`;
+        const title = `${rich.symbol(this.state)}  ${display(message)}${selection}\n`;
         if (this.state === 'cancel') return paint('dim', rich.S_BAR);
         if (this.state === 'submit') {
           const summary = kind === 'text' ? this.value || '' : choices.filter(choice => kind === 'multi'
             ? this.value?.includes(choice.value) : choice.value === this.value).map(choice => choice.label).join(', ');
-          return `${title}${rich.S_BAR}  ${paint('dim', summary)}`;
+          return `${title}${rich.S_BAR}  ${paint('dim', display(summary))}`;
         }
         const narrow = output.columns < 76;
         const instructions = narrow
@@ -118,10 +119,10 @@ export async function createPrompts({ input = process.stdin, output = process.st
             const marker = kind === 'multi' ? (selected ? rich.S_CHECKBOX_SELECTED : rich.S_CHECKBOX_INACTIVE) + ' ' : '';
             const status = choice.disabled ? 'Unavailable' : choice.status;
             const detail = status || (focused && choice.hint);
-            const row = marker + choice.label;
+            const row = marker + display(choice.label);
             const stack = row.length + (detail?.length ?? 0) + 7 > (output.columns ?? 80);
-            const secondary = detail ? (stack ? '\n    ' : '  ') + paint('dim', detail) : '';
-            const heading = choice.heading ? paint('dim', choice.heading) + '\n' : '';
+            const secondary = detail ? (stack ? '\n    ' : '  ') + paint('dim', display(detail)) : '';
+            const heading = choice.heading ? paint('dim', display(choice.heading)) + '\n' : '';
             return heading + (focused ? paint(['cyanBright', 'bold'], `❯ ${row}`) : `  ${selected ? paint('green', row) : choice.disabled ? paint('dim', row) : row}`) + secondary;
           },
         });
@@ -149,11 +150,11 @@ export async function createPrompts({ input = process.stdin, output = process.st
     if (rich) {
       return result(() => richPrompt({ kind: multiple ? 'multi' : 'select', message, choices, back, initialValue, initialValues }), back);
     }
-    write(message);
+    write(display(message));
     options(choices).forEach((item, i) => {
-      if (item.heading) write(item.heading);
+      if (item.heading) write(display(item.heading));
       const detail = item.disabled ? 'Unavailable' : item.status || item.hint;
-      write(`  ${i + 1}. ${item.label}${detail ? ` (${detail})` : ''}${(multiple ? initialValues.includes(item.value) : item.value === initialValue) ? ' [selected]' : ''}`);
+      write(`  ${i + 1}. ${display(item.label)}${detail ? ` (${display(detail)})` : ''}${(multiple ? initialValues.includes(item.value) : item.value === initialValue) ? ' [selected]' : ''}`);
     });
     if (multiple ? initialValues.length : initialValue !== undefined) write('Enter keeps the previous selection.');
     write(footer(multiple ? 'multi' : 'select', back).join(' | '));
@@ -197,6 +198,8 @@ export async function createPrompts({ input = process.stdin, output = process.st
         (subtitle ? '  ' + paint('cyanBright', subtitle) : ''));
     },
     field(label, value, color) {
+      label = display(label);
+      value = display(value);
       const columns = output.columns ?? 80;
       const short = columns < 60;
       const prefix = label ? (short ? label : label.padEnd(16)) + '  ' : '';

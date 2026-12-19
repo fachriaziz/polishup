@@ -59,12 +59,16 @@ export async function verify(version, channel, read = readRegistry, wait = delay
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { RELEASE_TAG, CHANNEL, GITHUB_OUTPUT } = process.env;
-  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  if (pkg.name !== 'polishup-cli' || RELEASE_TAG !== 'v' + pkg.version ||
-      pkg.publishConfig?.registry !== 'https://registry.npmjs.org/' || pkg.publishConfig.tag !== undefined) {
-    throw new Error('Unexpected package, tag or registry');
+  const { RELEASE_TAG, CHANNEL, GITHUB_OUTPUT, RELEASE_VERSION } = process.env;
+  if (process.argv[2] === 'verify') {
+    if (!stable.test(RELEASE_VERSION) || !['latest', 'backfill'].includes(CHANNEL)) throw new Error('Invalid release');
+    await verify(RELEASE_VERSION, CHANNEL);
+  } else {
+    const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+    if (pkg.name !== 'polishup-cli' || RELEASE_TAG !== 'v' + pkg.version ||
+        pkg.publishConfig?.registry !== 'https://registry.npmjs.org/' || pkg.publishConfig.tag !== undefined) {
+      throw new Error('Unexpected package, tag or registry');
+    }
+    fs.appendFileSync(GITHUB_OUTPUT, 'decision=' + decide(await readRegistry(), pkg.version, CHANNEL) + '\nversion=' + pkg.version + '\n');
   }
-  if (process.argv[2] === 'verify') await verify(pkg.version, CHANNEL);
-  else fs.appendFileSync(GITHUB_OUTPUT, 'decision=' + decide(await readRegistry(), pkg.version, CHANNEL) + '\n');
 }

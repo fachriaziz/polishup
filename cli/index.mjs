@@ -111,7 +111,17 @@ function showDiscovery(target, hashes, details = false) {
   }
 }
 
+function projectNoticesEnabled(target) {
+  return target.scope !== 'project' || process.env.POLISHUP_PROJECT_NOTICES === '1';
+}
+
+function installedNoticeStatus(target) {
+  const status = noticeStatus(target);
+  return status === 'needs repair' && !projectNoticesEnabled(target) ? 'project opt-in required' : status;
+}
+
 function notices(target, action, preview = false, onChange) {
+  if (action !== 'uninstall' && !projectNoticesEnabled(target)) return;
   if (metadata.private && action !== 'uninstall') return;
   try {
     const file = syncNotices(target, action === 'uninstall', preview, onChange);
@@ -279,7 +289,7 @@ async function main() {
       if (selection.action === 'exit') return;
       if (selection.action === 'details') {
         const noticeStates = new Map(selection.installations.filter(row => !row.native)
-          .map(row => [row, noticeStatus(row.target)]));
+          .map(row => [row, installedNoticeStatus(row.target)]));
         const repairs = selection.installations.filter(row => noticeStates.get(row) === 'needs repair');
         if (action !== 'status') {
           ui.section('Installations');
@@ -517,7 +527,7 @@ async function main() {
       if (!compact) ui.section(values['dry-run'] ? actionTitles[action] + ' preview' : actionTitles[action] + ' plan', scopeLabel(scope));
       if (compact && action === 'install') {
         const hooks = [...nativeAgents.filter(id => ['claude', 'codex'].includes(id)),
-          ...valid.flatMap(entry => entry.targets.filter(item => noticeStatus(item) !== 'not supported').map(item => item.agent))];
+          ...valid.flatMap(entry => entry.targets.filter(item => projectNoticesEnabled(item) && noticeStatus(item) !== 'not supported').map(item => item.agent))];
         if (hooks.length) ui.field('Update notices', hooks.map(id => AGENTS[id]).join(', ') + ' (may require hook approval)');
         if (commands.length) {
           ui.section('Commands to run');

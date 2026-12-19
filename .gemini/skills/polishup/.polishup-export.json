@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "generatedBy": "polishup-native-export",
-  "revision": "1d401c9297715e9e025ca08909f2c334e6d5e76f7631f6923c7a2a3224b33e46",
+  "revision": "ec0d838f6ac8110760b72f2e2ec0172d34d87d2061ef738cfa71ce77af16e784",
   "files": {
     "LICENSE.txt": "5e05d64213ea78ab26f0ebd7a09810c00bcbd67136f48a7cd93cfe6235c40f90",
-    "SKILL.md": "afed4cf3f4bc3f20b10dbed3633e598ac9953d8f1591e5b9292dcd0b279157ca",
+    "SKILL.md": "b834c1d3aa805c5a6cd75961f69d3820964cb46ea5518dae1681d2abf231799b",
     "agents/openai.yaml": "8a19ee081e6dbc0c5001633d43c4644c0280b13bd63f7d9215e93d47257b7ed7",
     "references/code/correctness.md": "05f142ef4ddcdce3fecd13fc8efd1eabc86f6b1d4838c1a4c13b4af0881b43c9",
     "references/code/implementation.md": "3f7e0cfcbb8a675c613e3f770a60ebbbc9245d0112437379cf0442f6e47896f3",
@@ -45,7 +45,7 @@
     "references/writing/rules.md": "2b9bea2d7b6889b95afb6d3bbc2c4e0d145d10cf23f70a250acc06a79208614c",
     "references/writing/voice-and-tone.md": "e7f9b7567022e1520c148edd44133fb36bce42b4c4f9cde40a337f79a7d677c1",
     "scripts/NOTICE.txt": "487c85563853230680bcb55508c06e0df7f292c7eba0f1045e13a3246d06d84f",
-    "scripts/color.mjs": "023d53769eb43db17a46efb0f1b1fc8a1ab6f6ac72524a365f9c38d54bde74ab",
+    "scripts/color.mjs": "a22ada156e944388acb939b5435193bd2d1eed308712d06d54cbec81b41254f2",
     "scripts/guides.mjs": "ed5942a51de0d6b26b54edf2d951de88c6bc93624634b2b6da0ad3f61b607fff",
     "scripts/layout.mjs": "bbf085e0ede900ea555856f09098cab0667dc760144eeef84d44135a5c3af844",
     "scripts/text.mjs": "442f36b089f42793636f811d566a05080827b1b2c123a8384b084b820c5afb67"

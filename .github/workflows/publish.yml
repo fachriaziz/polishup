@@ -23,19 +23,19 @@ concurrency:
   queue: max
 
 jobs:
-  publish:
-    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+  validate:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'release' && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
-      id-token: write
+    outputs:
+      decision: ${{ steps.registry.outputs.decision }}
+      version: ${{ steps.registry.outputs.version }}
     env:
       CHANNEL: ${{ inputs.channel || 'latest' }}
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
-    defaults:
-      run:
-        working-directory: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,28 +49,81 @@ jobs:
           path: release
           ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
           persist-credentials: false
+      - name: Require successful Checks on main for this commit
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_EVENT_SHA: ${{ github.event_name == 'release' && github.sha || '' }}
+        shell: bash
+        run: |
+          sha=$(git rev-parse HEAD)
+          if [ -n "$RELEASE_EVENT_SHA" ]; then test "$RELEASE_EVENT_SHA" = "$sha"; fi
+          case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq '.status')" in
+            identical|ahead) ;;
+            *) echo "Release commit is outside main."; exit 1 ;;
+          esac
+          run_id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs" \
+            -f "head_sha=$sha" -f branch=main -f event=push -f status=success \
+            --jq '.workflow_runs[0].id // empty')
+          test -n "$run_id" || { echo "Run Checks on main before publishing."; exit 1; }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - name: Use a pinned npm version with trusted publishing
-        run: npm install --global npm@12.2.2 --ignore-scripts --no-audit --no-fund
       - name: Check release identity and registry order
         id: registry
+        working-directory: release
         run: node ../policy/scripts/release-policy.mjs
-      - name: Install dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check package and native skill copies
-        run: npm test
-      - name: Publish stable release
-        if: steps.registry.outputs.decision == 'publish' && env.CHANNEL == 'latest'
-        run: |
-          test "$(npm config get tag)" = latest
-          npm publish --access public --ignore-scripts
-      - name: Publish historical release
-        if: steps.registry.outputs.decision == 'publish' && env.CHANNEL == 'backfill'
-        run: npm publish --access public --tag backfill --ignore-scripts
-      - name: Verify published tag
+      - name: Test and pack
         if: steps.registry.outputs.decision == 'publish'
-        run: node ../policy/scripts/release-policy.mjs verify
+        working-directory: release
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          mkdir "$RUNNER_TEMP/polishup-release"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/polishup-release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.registry.outputs.decision == 'publish'
+        with:
+          name: polishup-release
+          path: ${{ runner.temp }}/polishup-release/*.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.decision == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CHANNEL: ${{ inputs.channel || 'latest' }}
+      RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: scripts/release-policy.mjs
+          sparse-checkout-cone-mode: false
+          path: policy
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: polishup-release
+          path: ${{ runner.temp }}/polishup-release
+      - name: Use a pinned npm version with trusted publishing
+        run: npm install --global npm@12.2.2 --ignore-scripts --no-audit --no-fund
+      - name: Publish the tested tarball
+        shell: bash
+        run: |
+          npm publish "$RUNNER_TEMP/polishup-release/polishup-cli-$RELEASE_VERSION.tgz" --access public --ignore-scripts --tag "$CHANNEL"
+      - name: Verify published tag
+        run: node policy/scripts/release-policy.mjs verify

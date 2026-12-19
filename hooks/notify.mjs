@@ -19,7 +19,15 @@ export async function latestVersion(fetchImpl, timeout, noticesOnly = false, plu
     signal: AbortSignal.timeout(timeout), redirect: 'error',
   });
   if (!response.ok) throw new Error(`Update registry returned HTTP ${response.status}.`);
-  const data = await response.json();
+  const limit = 1024 * 1024;
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of response.body) {
+    bytes += chunk.byteLength;
+    if (bytes > limit) throw new Error('Update metadata is too large.');
+    chunks.push(chunk);
+  }
+  const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if (data?.name !== 'polishup-cli' || !stableVersion(data.version)) throw new Error('Invalid update package identity or version.');
   if (noticesOnly && stableVersion(data.polishupRuntime) && compareVersions(data.polishupRuntime, data.version) <= 0) {
     return data.polishupRuntime;
@@ -28,7 +36,11 @@ export async function latestVersion(fetchImpl, timeout, noticesOnly = false, plu
 }
 
 function read(file) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+  try {
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.size > 128 * 1024) return null;
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch { return null; }
 }
 
 function save(file, data) {
@@ -46,7 +58,8 @@ function save(file, data) {
 
 async function withClaim(file, work) {
   const lock = file + '.lock';
-  const stat = fs.statSync(lock, { throwIfNoEntry: false });
+  const stat = fs.lstatSync(lock, { throwIfNoEntry: false });
+  if (stat && !stat.isFile()) throw new Error('Unexpected notice lock type.');
   if (stat && Date.now() - stat.mtimeMs > 60000) fs.unlinkSync(lock);
   const claim = randomUUID();
   fs.writeFileSync(lock, JSON.stringify(claim), { flag: 'wx', mode: 0o600 });
@@ -109,7 +122,10 @@ export async function notify(agent, scope, send, {
     const record = read(plugin ? path.join(root, 'package.json') : path.join(skill, '.polishup-install.json'));
     if (record?.private || !stableVersion(record?.version)) return;
     if (!plugin && !record.consumers?.some(c => c.agent === agent && c.scope === scope)) return;
-    fs.mkdirSync(cache, { recursive: true, mode: 0o700 });
+    for (const dir of [path.dirname(cache), cache]) {
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      if (!fs.lstatSync(dir).isDirectory()) return;
+    }
     const key = createHash('sha256').update(root + ':' + agent).digest('hex');
     const file = path.join(cache, key + '.json');
     const required = ['SKILL.md', 'references/writing/rules.md', 'references/code/rules.md',

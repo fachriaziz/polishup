@@ -9,6 +9,20 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(new URL('../cli/index.mjs', import.meta.url));
 const api = () => import('../cli/plugins.mjs');
 
+test('mutating native operations reject launchers inside the active project', async t => {
+  const { runPlugins } = await api();
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'polishup-launcher-check-'));
+  t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(project, '.git'));
+  const launcher = path.join(project, 'native-cli.cjs');
+  fs.writeFileSync(launcher, '// fixture');
+  await assert.rejects(runPlugins({ agents: ['codex'], action: 'update' }, {
+    cwd: project,
+    resolve: () => ({ executable: process.execPath, prefix: [launcher] }),
+    run: () => assert.fail('The host must not start'),
+  }), /launcher is inside/);
+});
+
 test('native Antigravity and Hermes use their own user-level managers', async () => {
   const { pluginCommands, pluginInvocation } = await api();
   for (const agent of ['antigravity', 'hermes']) {
@@ -25,13 +39,17 @@ test('native Antigravity and Hermes use their own user-level managers', async ()
   for (const action of ['update', 'uninstall']) assert.deepEqual(pluginCommands('hermes', action), [['skills', action, 'polishup']]);
 });
 
-test('an interrupted native process cancels remaining steps and releases the listener', async () => {
+test('an interrupted native process cancels remaining steps and releases the listener', async t => {
   const { runPlugins } = await api();
   const before = process.listenerCount('SIGINT');
   const events = [];
   const script = process.platform === 'win32' ? 'process.exit(130)' : "process.kill(process.pid, 'SIGINT')";
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polishup-native-cancel-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const entry = path.join(root, 'fixture.cjs');
+  fs.writeFileSync(entry, script);
   await assert.rejects(runPlugins({ agents: ['codex'], action: 'install' }, {
-    resolve: () => ({ executable: process.execPath, prefix: ['-e', script] }),
+    resolve: () => ({ executable: process.execPath, prefix: [entry] }),
     report: (_agent, _args, status) => events.push(status),
   }), /Cancelled/);
   assert.deepEqual(events, ['cancelled', 'not run']);
@@ -67,14 +85,14 @@ test('native plugin operations use host managers and a durable Git source', asyn
 test('native execution preserves argument boundaries, stops after failure and keeps the marketplace on removal', async () => {
   const { runPlugins } = await api();
   const request = { agents: ['codex'], action: 'install', scope: 'user' };
-  const resolve = () => ({ executable: 'native host', prefix: [] });
+  const resolve = () => ({ executable: process.execPath, prefix: [] });
   const calls = [];
   await runPlugins(request, {
     resolve,
     run: async (file, args) => { calls.push([file, args]); },
   });
   assert.equal(calls.length, 2);
-  assert.equal(calls[0][0], 'native host');
+  assert.equal(calls[0][0], fs.realpathSync(process.execPath));
   assert.equal(calls[0][1].at(-1), 'fachriaziz/polishup');
   let count = 0;
   await assert.rejects(runPlugins(request, {
@@ -117,7 +135,7 @@ test('native batches retain completed work and report failed, cancelled and unst
     const events = [];
     let calls = 0;
     await assert.rejects(runPlugins({ agents: ['codex', 'claude'], action: 'install' }, {
-      resolve: agent => ({ executable: agent, prefix: [] }),
+      resolve: () => ({ executable: process.execPath, prefix: [] }),
       run: async () => { if (++calls === (reason === 'Cancelled.' ? 1 : 4)) throw new Error(reason); },
       report: (agent, args, status) => events.push([agent, args[1], status]),
     }), error => error.message === reason);
