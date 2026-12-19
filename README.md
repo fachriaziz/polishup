@@ -55,6 +55,55 @@ Select **Install**, choose agents with Space and press Enter. Choose **Personal*
 
 Run the installer again to check, update or remove PolishUp.
 
+### Other installers
+
+- [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
+- **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
+
+Manage these copies with the original installation method.
+
+<details>
+<summary><strong>Advanced commands</strong></summary>
+
+### Manage installations
+
+```sh
+npx polishup-cli status
+npx polishup-cli status --check
+npx polishup-cli update
+npx polishup-cli uninstall
+```
+
+Project commands use the nearest Git root or the current folder if none is found. Run them directly from the root if the repository is your home folder, system temporary folder or drive root.
+
+`status` checks native managers and flags missing or edited standalone files. Add `--check` to compare the installer with npm.
+
+Codex and Claude Code can show update notices for both methods. Standalone also supports notices in OpenCode 2, Gemini CLI, Pi and Oh My Pi. Hooks may require approval. Set `POLISHUP_NO_NOTICES=1` to turn notices off.
+
+### Choose agents and scope
+
+```sh
+npx polishup-cli install --agent codex,claude --scope project
+npx polishup-cli install --agent codex --scope user --standalone
+npx polishup-cli --help
+```
+
+Add `--dry-run` to preview changes. Supplying both `--agent` and `--scope` defaults to Standalone. Use `--no-input` to disable prompts.
+
+### Native setup
+
+```sh
+npx polishup-cli --native --agent codex
+npx polishup-cli --native --agent claude
+npx polishup-cli --native --agent antigravity
+npx polishup-cli --native --agent hermes
+npx polishup-cli --native --agent copilot
+```
+
+These commands use the host CLI. Claude Code also supports `--scope project`. For Antigravity, check `agy plugin list` and repeat the install command to replace the plugin after saving local edits.
+
+</details>
+
 ## Usage
 
 Start a new chat and ask for PolishUp by name.
@@ -104,55 +153,6 @@ Use the shortcut below or ask for PolishUp by name. Empty cells indicate no nati
 | Gemini CLI, Cline, Devin Desktop | Ask by name | |
 
 Hermes requires a trusted project for project skills. Native installs use the active account or profile.
-
-<details>
-<summary><strong>Advanced commands</strong></summary>
-
-### Manage installations
-
-```sh
-npx polishup-cli status
-npx polishup-cli status --check
-npx polishup-cli update
-npx polishup-cli uninstall
-```
-
-Project commands use the nearest Git root or the current folder if none is found. Run them directly from the root if the repository is your home folder, system temporary folder or drive root.
-
-`status` checks native managers and flags missing or edited standalone files. Add `--check` to compare the installer with npm.
-
-Codex and Claude Code can show update notices for both methods. Standalone also supports notices in OpenCode 2, Gemini CLI, Pi and Oh My Pi. Hooks may require approval. Set `POLISHUP_NO_NOTICES=1` to turn notices off.
-
-### Choose agents and scope
-
-```sh
-npx polishup-cli install --agent codex,claude --scope project
-npx polishup-cli install --agent codex --scope user --standalone
-npx polishup-cli --help
-```
-
-Add `--dry-run` to preview changes. Supplying both `--agent` and `--scope` defaults to Standalone. Use `--no-input` to disable prompts.
-
-### Native setup
-
-```sh
-npx polishup-cli --native --agent codex
-npx polishup-cli --native --agent claude
-npx polishup-cli --native --agent antigravity
-npx polishup-cli --native --agent hermes
-npx polishup-cli --native --agent copilot
-```
-
-These commands use the host CLI. Claude Code also supports `--scope project`. For Antigravity, check `agy plugin list` and repeat the install command to replace the plugin after saving local edits.
-
-### Other installers
-
-- [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
-- **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
-
-Manage these copies with the original installation method.
-
-</details>
 
 ## Development
 
