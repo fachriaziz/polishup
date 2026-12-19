@@ -4,6 +4,7 @@ import path from 'node:path';
 import { assertSafePath, getTarget, readSkill, revision } from './installations.mjs';
 
 const aliases = {
+  pi: ['.agents'], devin: ['.agents', '.windsurf'], cline: ['.claude'],
   gemini: ['.agents'],
   opencode: ['.agents', '.claude'],
   codex: ['.agents'],

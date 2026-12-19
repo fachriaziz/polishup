@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#showcase">Showcase</a> · <a href="#usage">Usage</a> · <a href="#install-by-agent">Agents</a> · <a href="#update-or-uninstall">Updates</a> · <a href="#local-tools">Local tools</a>
+  <a href="#install">Install</a> · <a href="#showcase">Showcase</a> · <a href="#usage">Usage</a> · <a href="#compatibility">Compatibility</a> · <a href="#local-tools">Local tools</a>
 </p>
 
 ## Install
@@ -21,9 +21,17 @@ Run this in your project folder with Node.js 22 or later.
 npx polishup-cli
 ```
 
-Choose your agent and select **This project** or **Personal installation**. Start a new chat and ask for PolishUp by name.
+Choose your agents and select **This project** or **Personal installation**. Review the suggested methods or select **Customize** to change them.
 
-[Install by agent](#install-by-agent) · [Update or uninstall](#update-or-uninstall)
+| Method | How it works |
+| --- | --- |
+| **Automatic** (recommended) | Chooses a method for each agent and keeps existing installations in place. |
+| **Native** | Your agent’s plugin or skill manager installs and manages PolishUp. |
+| **Standalone** | PolishUp CLI installs and manages files in your agent’s skills folder. |
+
+Both methods include the same skill and references. Automatic prefers Native for personal installs with a compatible Codex, Claude Code or GitHub Copilot CLI. Project installs default to Standalone.
+
+Start a new chat and ask for PolishUp by name. Run `npx polishup-cli` again to check, update or remove an installation. You can also manage native installs directly in your agent.
 
 ## Showcase
 
@@ -49,54 +57,68 @@ Ask PolishUp to **create**, **refine**, **redesign** or **review**. A review lea
 
 PolishUp flags unsupported claims, repetitive layouts and unnecessary code. It avoids em dashes and semicolons in new prose while preserving exact quotes, data and code syntax.
 
-## Install by agent
+## Compatibility
 
-Choose one command. Use `--scope user` instead of `--scope project` for a personal skill. Native installs use your agent’s CLI and active account.
-
-| Agent | Project skill | Native install |
+| Agent | Standalone | Native |
 | --- | --- | --- |
-| Codex | `npx polishup-cli --agent codex --scope project` | `npx polishup-cli --native --agent codex` |
-| Claude Code | `npx polishup-cli --agent claude --scope project` | `npx polishup-cli --native --agent claude` |
-| OpenCode | `npx polishup-cli --agent opencode --scope project` | N/A |
-| Antigravity | `npx polishup-cli --agent antigravity --scope project` | `npx polishup-cli --native --agent antigravity` |
-| Cursor | `npx polishup-cli --agent cursor --scope project` | N/A |
-| Hermes | `npx polishup-cli --agent hermes --scope project` | `npx polishup-cli --native --agent hermes` |
-| Oh My Pi | `npx polishup-cli --agent omp --scope project` | N/A |
-| Gemini CLI | `npx polishup-cli --agent gemini --scope project` | N/A |
-| GitHub Copilot | `npx polishup-cli --agent copilot --scope project` | N/A |
+| Codex | `$polishup` | `$polishup:polishup` |
+| Claude Code | `/polishup` | `/polishup:polishup` |
+| OpenCode | `/polishup` | |
+| Antigravity | `/polishup` | Ask by name |
+| Cursor | Select PolishUp in the Agent menu | |
+| Hermes | `/skill polishup` | Skills Hub |
+| Pi, Oh My Pi | `/skill:polishup` | |
+| GitHub Copilot | Ask by name | Copilot CLI |
+| Gemini CLI, Cline, Devin Desktop | Ask by name | |
 
-Claude Code also supports `--native --scope project`. Hermes requires a trusted project for project installs.
+Hermes requires a trusted project for project skills. Native installs use the active account or profile.
+
+<details>
+<summary><strong>Advanced commands</strong></summary>
+
+### Manage installations
+
+```sh
+npx polishup-cli status
+npx polishup-cli status --check
+npx polishup-cli update
+npx polishup-cli uninstall
+```
+
+Run project commands from the project directory. `status` checks local files and native managers. Add `--check` to compare the installer with npm.
+
+Codex and Claude Code can show update notices for both methods. Standalone also supports notices in OpenCode 2, Gemini CLI, Pi and Oh My Pi. Hooks may require approval. Set `POLISHUP_NO_NOTICES=1` to turn notices off.
+
+### Choose agents and scope
+
+```sh
+npx polishup-cli install --agent codex,claude --scope project
+npx polishup-cli install --agent codex --scope user --standalone
+npx polishup-cli --help
+```
+
+Add `--dry-run` to preview changes. Supplying both `--agent` and `--scope` defaults to Standalone. Use `--no-input` to disable prompts.
+
+### Native setup
+
+```sh
+npx polishup-cli --native --agent codex
+npx polishup-cli --native --agent claude
+npx polishup-cli --native --agent antigravity
+npx polishup-cli --native --agent hermes
+npx polishup-cli --native --agent copilot
+```
+
+These commands use the host CLI. Claude Code also supports `--scope project`. For Antigravity, check `agy plugin list` and repeat the install command to replace the plugin after saving local edits.
+
+### Other installers
 
 - [Skills CLI](https://skills.sh/docs/cli) · `npx skills add fachriaziz/polishup`
 - **Manual** · Copy the [polishup folder](https://github.com/fachriaziz/polishup/tree/main/skills/polishup) into your agent’s skills directory. For the OpenCode shortcut, also copy [polishup.md](https://github.com/fachriaziz/polishup/blob/main/.opencode/commands/polishup.md) into its commands directory.
 
-### Chat shortcuts
+Manage these copies with the original installation method.
 
-| Agent | Standalone skill | Native install |
-| --- | --- | --- |
-| Codex | `$polishup` | `$polishup:polishup` |
-| Claude Code | `/polishup` | `/polishup:polishup` |
-| Antigravity | `/polishup` | Ask for PolishUp by name |
-| OpenCode | `/polishup` | N/A |
-| Cursor | Select PolishUp in the Agent slash menu | N/A |
-| Oh My Pi | `/skill:polishup` | N/A |
-| Hermes | `/skill polishup` | `/skill polishup` |
-| Gemini CLI, GitHub Copilot | Ask for PolishUp by name | N/A |
-
-## Update or uninstall
-
-Use the same method you used to install PolishUp.
-
-| Installer | Update | Remove |
-| --- | --- | --- |
-| PolishUp CLI | `npx polishup-cli update` | `npx polishup-cli uninstall` |
-| Skills CLI (project) | `npx skills update polishup -p` | `npx skills remove polishup` |
-| Native Codex | `npx polishup-cli update --native --agent codex` | `npx polishup-cli uninstall --native --agent codex` |
-| Native Claude Code | `npx polishup-cli update --native --agent claude` | `npx polishup-cli uninstall --native --agent claude` |
-| Native Antigravity | Save local edits and repeat the native install command | `agy plugin uninstall polishup` |
-| Hermes Skills Hub | `hermes skills update polishup` | `hermes skills uninstall polishup` |
-
-For a Claude Code project plugin, add `--scope project` to either command. For manual installs, back up local edits before replacing or removing the skill folder.
+</details>
 
 ## Local tools
 

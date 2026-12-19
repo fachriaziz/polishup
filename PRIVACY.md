@@ -10,9 +10,11 @@ The standalone text and color scripts process supplied inputs locally. Results g
 
 ## Installation and updates
 
-The PolishUp CLI registers session hooks for Codex, Claude Code and Gemini CLI, a terminal plugin for OpenCode 2 or an interactive extension for Oh My Pi. Native Codex and Claude Code packages include their own hook. These integrations check for missing core files and request public version metadata from `https://registry.npmjs.org/polishup-cli/latest` at most once per day per user cache. They send no prompts, files, project paths or installed versions. They do not download or execute the new release.
+Guided setup and `status` read local installation records and may run `plugin list --json` and `plugin marketplace list --json` in installed host CLIs. Those CLIs follow their own network and account settings. PolishUp reads the active Hermes Skills Hub lock locally. Use `status --check` to check npm as well.
 
-The cache in `~/.polishup/notifications` holds the last check time, release version and notice state keyed by a hash of the installation path and agent. It can remain after uninstall and is safe to delete. Set `POLISHUP_NO_NOTICES=1` in the agent environment to skip these checks. Explicit CLI updates still contact npm.
+The PolishUp CLI registers session hooks for Codex, Claude Code and Gemini CLI, a terminal plugin for OpenCode 2 or an interactive extension for Pi or Oh My Pi. Native Codex and Claude Code packages include their own hook. These integrations check for missing core files and request public version metadata at most once per day per source and user cache. Standalone installs check `https://registry.npmjs.org/polishup-cli/latest`. Native plugin hooks check `https://raw.githubusercontent.com/fachriaziz/polishup/main/package.json`. They send no prompts, files, project paths or installed versions. They do not download or execute the new release.
+
+The cache in `~/.polishup/notifications` holds the last check time, release version and notice state keyed by a hash of the installation path and agent. It can remain after uninstall and is safe to delete. Set `POLISHUP_NO_NOTICES=1` in the agent environment to skip these checks. Explicit updates still use npm or the native manager.
 
 The installer checks local paths and configuration to identify agents and scopes. It writes skill files, installation records and recovery backups on your machine. Backups can include local edits and remain after uninstall. Review the recovery path printed by the CLI before deleting backups.
 

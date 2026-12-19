@@ -9,7 +9,7 @@ const contextFor = context => ({ cwd: process.cwd(), home: os.homedir(), env: pr
 
 export function findInstallations(context = {}) {
   const options = contextFor(context);
-  const installations = [], issues = [], seen = new Set(), failedPaths = new Set();
+  const installations = [], issues = [], seen = new Set(), failedPaths = new Set(), external = new Set();
   for (const agent of Object.keys(AGENTS).filter(agent => agent !== 'manual')) {
     for (const scope of options.scope ? [options.scope] : ['project', 'user']) {
       let profiles = [undefined];
@@ -20,7 +20,10 @@ export function findInstallations(context = {}) {
       for (const profile of profiles) {
         let target;
         try { target = getTarget({ ...options, agent, scope, profile }); }
-        catch { continue; }
+        catch (error) {
+          if (scope === 'user') issues.push({ target: { agent, scope, skillDir: AGENTS[agent] }, error });
+          continue;
+        }
         if (!fs.existsSync(target.skillDir)) continue;
         const directory = options.platform === 'win32' ? target.skillDir.toLowerCase() : target.skillDir;
         const key = `${agent}:${scope}:${directory}`;
@@ -29,13 +32,17 @@ export function findInstallations(context = {}) {
         try {
           const state = inspect(target);
           if (state.hasTarget) installations.push({ target, state, profile });
+          else if (!state.receipt && state.hashes['SKILL.md'] && (!options.agents?.length || options.agents.includes(agent))) external.add(target.skillDir);
         } catch (error) {
           if (!failedPaths.has(directory)) { issues.push({ target, error }); failedPaths.add(directory); }
         }
       }
     }
   }
-  return { installations, issues };
+  // Pi and OMP can share PI_CODING_AGENT_DIR. Report only the receipt's actual owner.
+  const conflicts = issues.filter(({ target, error }) =>
+    !(/ownership differs/.test(error.message) && installations.some(item => item.target.skillDir === target.skillDir)));
+  return { installations, issues: conflicts, external: [...external] };
 }
 
 export function harnessChoices(context = {}, found = { installations: [] }) {
@@ -50,12 +57,30 @@ export function harnessChoices(context = {}, found = { installations: [] }) {
   return choices.sort((left, right) => rank(left) - rank(right));
 }
 
-export async function selectSetup({ action = 'install', explicitAction = false, agents = [], values = {}, ui, context = {}, resume, bundledVersion }) {
+export async function customizeMethods(ui, choices, overrides) {
+  const editable = choices.filter(row => row.customizable);
+  const agent = editable.length === 1 ? editable[0].agent :
+    await ui.choose('Customize which agent?', editable.map(row => ({ value: row.agent, label: AGENTS[row.agent] })), { back: true });
+  if (agent === BACK) return;
+  const method = await ui.choose('Installation method for ' + AGENTS[agent], [
+    { value: 'auto', label: 'Automatic (Recommended)', hint: 'Choose for this agent and scope' },
+    { value: 'native', label: 'Native', hint: 'Managed by the agent' },
+    { value: 'standalone', label: 'Standalone', hint: 'Managed by PolishUp CLI' },
+  ], { back: true, initialValue: overrides.get(agent) || 'auto' });
+  if (method === 'auto') overrides.delete(agent);
+  else if (method !== BACK) overrides.set(agent, method);
+}
+
+export async function selectSetup({ action = 'install', explicitAction = false, agents = [], values = {}, ui, context = {}, resume, bundledVersion, inventory }) {
   context = contextFor(context);
-  const found = (!agents.length || ui.interactive) ? findInstallations({ ...context, scope: values.scope, profile: values.profile }) : { installations: [], issues: [] };
+  const found = inventory ?? ((!agents.length || ui.interactive) ? findInstallations({ ...context, scope: values.scope, profile: values.profile }) : { installations: [], issues: [] });
   const state = { action, agents: [...agents], scope: values.scope, profile: values.profile, destination: values.destination, ...resume };
   const existingMode = () => state.action !== 'install' && !agents.length && found.installations.length > 0;
-  const selectExisting = entry => { state.agents = [entry.target.agent]; state.scope = entry.target.scope; state.profile = entry.profile; };
+  const selectExisting = entry => {
+    const first = Array.isArray(entry) ? entry[0] : entry;
+    state.selected = Array.isArray(entry) ? entry : [entry];
+    state.agents = [first.target.agent]; state.scope = first.target.scope; state.profile = first.profile;
+  };
   const selection = () => ({ action: state.action, agents: state.agents, scope: state.scope,
     profile: state.scope === 'user' && state.agents.includes('hermes') ? state.profile : undefined,
     destination: state.agents.includes('manual') ? state.destination : undefined, issues: found.issues });
@@ -65,25 +90,30 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
     if (state.agents.includes('manual') && !state.destination) throw new Error('--agent manual requires --destination <path> when input is disabled.');
     return selection();
   }
-  const rootMenu = !explicitAction && !agents.length && !values.destination && !values.profile && Boolean(found.installations.length || found.issues.length);
+  const rootMenu = !explicitAction && !agents.length && !values.destination && !values.profile && Boolean(found.installations.length || found.issues.length || found.external?.length);
   const profileStep = () => state.agents.includes('hermes') && state.scope === 'user' && !values.profile && !existingMode();
   const profilesAvailable = () => {
     if (!profileStep()) return false;
     try { return hermesProfiles(context).length > 0; }
     catch { return true; }
   };
-  const older = entry => bundledVersion && compareVersions(entry.state.receipt.version, bundledVersion) < 0;
+  const older = entry => !entry.native && bundledVersion && compareVersions(entry.state.receipt.version, bundledVersion) < 0;
   const updateLabel = found.installations.some(older) ? `Update (version ${bundledVersion} available)` : 'Update';
   const steps = [
     { enabled: () => rootMenu, run: opts => ui.choose('What would you like to do?', [
       { value: 'install', label: 'Install' }, { value: 'update', label: updateLabel },
       { value: 'uninstall', label: 'Uninstall' }, { value: 'details', label: 'View installation details' }, { value: 'exit', label: 'Exit' },
-    ], { ...opts, initialValue: state.action }), save: value => { state.action = value; } },
-    { enabled: existingMode, run: opts => ui.choose('Choose an existing installation', found.installations.map(entry => ({
-      value: entry, hint: entry.target.skillDir,
-      label: `${AGENTS[entry.target.agent]} (${entry.target.scope}${entry.target.profile ? `, ${entry.target.profile}` : ''}) ${entry.state.receipt.version}` +
-        (state.action === 'update' && older(entry) ? ` -> ${bundledVersion}` : ''),
-    })), { ...opts, initialValue: found.installations.find(entry => entry.target.agent === state.agents[0] && entry.target.scope === state.scope && entry.profile === state.profile) }), save: selectExisting },
+    ].filter(item => found.installations.length || !['update','uninstall'].includes(item.value)), { ...opts, initialValue: state.action }), save: value => { state.action = value; } },
+    { enabled: existingMode, run: opts => {
+      const choices = found.installations.map(entry => ({
+        value: entry, hint: entry.target.skillDir,
+        label: `${AGENTS[entry.target.agent]} (${entry.target.scope}${entry.target.profile ? `, ${entry.target.profile}` : ''}) ` +
+          (entry.native ? `Native ${entry.target.version || ''}${entry.target.disabled ? ' (disabled)' : ''}` : entry.state.receipt.version) +
+          (state.action === 'update' && older(entry) ? ` -> ${bundledVersion}` : ''),
+      }));
+      return choices.length > 1 ? ui.multi('Select installations to ' + state.action, choices, opts)
+        : ui.choose('Choose an existing installation', choices, opts);
+    }, save: selectExisting },
     { enabled: () => !agents.length && !existingMode(), run: opts => ui.multi('Select agents', harnessChoices(context, found),
       { ...opts, initialValues: state.agents }), save: value => { state.agents = value; } },
     { enabled: () => !values.scope && !existingMode(), run: opts => ui.choose('Where should PolishUp be available?', [
@@ -123,5 +153,5 @@ export async function selectSetup({ action = 'install', explicitAction = false, 
     if (state.action === 'exit' || state.action === 'details') return { action: state.action, ...found };
     index++;
   }
-  return { ...selection(), canGoBack: available().length > 0 };
+  return { ...selection(), selected: existingMode() ? state.selected : undefined, canGoBack: available().length > 0 };
 }

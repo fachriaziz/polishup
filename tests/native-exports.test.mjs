@@ -42,7 +42,7 @@ test('exports cover every declared project installer target with shared location
   const root = fixture(t);
   fs.mkdirSync(path.join(root, '.git'));
   const result = nativeExports({ root });
-  const destinations = Object.keys(HOSTS).filter(agent => HOSTS[agent].projectDir).map(agent =>
+  const destinations = Object.keys(HOSTS).filter(agent => HOSTS[agent].projectDir && HOSTS[agent].exportCopy !== false).map(agent =>
     getTarget({ agent, scope: 'project', cwd: root, env: {} }).skillDir);
   assert.equal(destinations.length, 9);
   assert.equal(new Set(destinations).size, 7);

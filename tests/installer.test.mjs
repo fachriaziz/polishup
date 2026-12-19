@@ -38,6 +38,17 @@ function run(args, f) {
   return spawnSync(process.execPath, [entry, ...args], { cwd: f.cwd, env, encoding: 'utf8' });
 }
 
+test('Pi and OMP cannot overwrite one another through a shared custom home', t => {
+  const f = fixture(t);
+  const dir = path.join(f.home, 'shared');
+  const args = [entry, 'install', '--agent', 'pi,omp', '--scope', 'user', '--no-input'];
+  const result = spawnSync(process.execPath, args, { cwd: f.cwd, encoding: 'utf8',
+    env: { ...process.env, PI_CODING_AGENT_DIR: dir, HOME: f.home, USERPROFILE: f.home } });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /incompatible ownership/);
+  assert.equal(fs.existsSync(dir), false);
+});
+
 test('help and the install alias do not require an interactive terminal', t => {
   const f = fixture(t);
   const help = run(['--help'], f);

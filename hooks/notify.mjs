@@ -12,13 +12,18 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-export async function latestVersion(fetchImpl, timeout) {
-  const response = await fetchImpl('https://registry.npmjs.org/polishup-cli/latest', {
+export async function latestVersion(fetchImpl, timeout, noticesOnly = false, plugin = false) {
+  const url = plugin ? 'https://raw.githubusercontent.com/fachriaziz/polishup/main/package.json'
+    : 'https://registry.npmjs.org/polishup-cli/latest';
+  const response = await fetchImpl(url, {
     signal: AbortSignal.timeout(timeout), redirect: 'error',
   });
   if (!response.ok) throw new Error(`Update registry returned HTTP ${response.status}.`);
   const data = await response.json();
   if (data?.name !== 'polishup-cli' || !stableVersion(data.version)) throw new Error('Invalid update package identity or version.');
+  if (noticesOnly && stableVersion(data.polishupRuntime) && compareVersions(data.polishupRuntime, data.version) <= 0) {
+    return data.polishupRuntime;
+  }
   return data.version;
 }
 
@@ -33,8 +38,8 @@ function save(file, data) {
 }
 
 // Share the registry result across projects. Never store project paths or session data.
-async function cachedVersion(dir, fetchImpl) {
-  const file = path.join(dir, 'latest.json');
+async function cachedVersion(dir, fetchImpl, plugin) {
+  const file = path.join(dir, plugin ? 'github.json' : 'latest.json');
   const cached = read(file);
   const age = Date.now() - cached?.time;
   if (age >= 0 && age < 86400000) return cached.version;
@@ -45,7 +50,7 @@ async function cachedVersion(dir, fetchImpl) {
   try {
     const time = Date.now();
     save(file, { time });
-    const version = await latestVersion(fetchImpl, 1200);
+    const version = await latestVersion(fetchImpl, 1200, true, plugin);
     save(file, { time, version });
     return version;
   } finally { fs.unlinkSync(lock); }
@@ -76,9 +81,9 @@ export async function notify(agent, scope, send, {
       return;
     }
     if (seen?.missing) save(file, { ...seen, missing: false });
-    const version = await cachedVersion(cache, fetchImpl);
+    const version = await cachedVersion(cache, fetchImpl, plugin);
     if (!stableVersion(version) || compareVersions(version, record.version) <= 0 || seen?.version === version) return;
-    const action = plugin ? 'Update PolishUp in your plugin manager.' : `Run npx polishup-cli update --agent ${agent} --scope ${scope}`;
+    const action = plugin ? 'Use your plugin manager or run npx polishup-cli update.' : `Run npx polishup-cli update --agent ${agent} --scope ${scope}`;
     await send(`PolishUp ${version} available (installed ${record.version}). ${action}`);
     save(file, { version });
   } catch { /* Offline, busy or read-only. A notice must never prevent a session. */ }

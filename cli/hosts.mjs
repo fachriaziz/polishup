@@ -11,6 +11,9 @@ export const HOSTS = {
   cursor: { projectDir: '.cursor', label: 'Cursor', invocation: '/polishup review ... (select the skill in Agent chat)' },
   hermes: { projectDir: '.agents', label: 'Hermes', invocation: '/skill polishup (then state the task and target)' },
   omp: { projectDir: '.omp', label: 'Oh My Pi (OMP)', invocation: '/skill:polishup review ... (when skill commands are enabled)' },
+  pi: { projectDir: '.pi', exportCopy: false, label: 'Pi', invocation: '/skill:polishup review ...' },
+  cline: { projectDir: '.cline', userDir: '.cline', exportCopy: false, label: 'Cline', invocation: 'Ask for PolishUp by name' },
+  devin: { projectDir: '.devin', userDir: '.config/devin', exportCopy: false, label: 'Devin Desktop (Windsurf)', invocation: 'Ask for PolishUp by name' },
   gemini: { projectDir: '.gemini', label: 'Gemini CLI', invocation: 'Use the polishup skill to review ...; approve native activation when prompted.' },
   copilot: { projectDir: '.github', label: 'GitHub Copilot', invocation: 'Use the polishup skill to review ...' },
   manual: { label: 'Manual destination', invocation: 'Read the installed SKILL.md and follow its linked references.' },
@@ -127,6 +130,10 @@ export function getTarget({ agent, scope, cwd = process.cwd(), home = os.homedir
     configRoot = path.resolve(env.OPENCODE_CONFIG_DIR || path.join(env.XDG_CONFIG_HOME || path.join(base, '.config'), 'opencode'));
   } else if (agent === 'antigravity') {
     configRoot = path.join(base, '.gemini', 'config');
+  } else if (definition.userDir) {
+    configRoot = path.join(base, definition.userDir);
+  } else if (agent === 'pi') {
+    configRoot = path.resolve(expandHome(env.PI_CODING_AGENT_DIR || path.join(base, '.pi', 'agent'), base));
   } else if (agent === 'cursor' || agent === 'copilot') {
     configRoot = path.join(base, agent === 'cursor' ? '.cursor' : '.copilot');
   } else if (agent === 'gemini') {

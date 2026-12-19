@@ -94,7 +94,7 @@ test('npm packs the complete installer directly from source without development 
     'assets/readme/mark.svg', 'PRIVACY.md', 'SECURITY.md',
     'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
     '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
-    'cli/plugins.mjs', 'cli/discovery.mjs', 'cli/notices.mjs', 'hooks/hooks.json', 'hooks/notify.mjs',
+    'cli/plugins.mjs', 'cli/discovery.mjs', 'cli/notices.mjs', 'cli/inventory.mjs', 'hooks/hooks.json', 'hooks/notify.mjs',
     'cli/index.mjs', 'cli/hosts.mjs', 'cli/detection.mjs', 'cli/menu.mjs', 'cli/prompts.mjs', 'cli/installations.mjs', 'cli/update.mjs'];
   assert.deepEqual(packed.files.map(file => file.path).sort(), expected.sort());
   const included = new Set(packed.files.map(file => file.path));

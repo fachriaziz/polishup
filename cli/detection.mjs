@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const COMMANDS = {
+  pi: ['pi'], cline: ['cline'], devin: ['devin', 'windsurf'],
   codex: ['codex'], claude: ['claude'], opencode: ['opencode'], cursor: ['cursor', 'cursor-agent'],
   omp: ['omp'], gemini: ['gemini'], copilot: ['copilot'], antigravity: ['agy', 'antigravity'], hermes: ['hermes'],
 };
@@ -56,6 +57,7 @@ export function detectHarnesses({ home = os.homedir(), cwd = process.cwd(), env 
     if (evidence) { results[agent] = { status: 'detected', evidence }; continue; }
     const own = name => [paths.join(cwd, name), paths.join(home, name)];
     const configDirectories = {
+      pi: own('.pi'), cline: own('.cline'), devin: [...own('.devin'), paths.join(home, '.config', 'devin')],
       codex: [configured(get('CODEX_HOME')), ...own('.codex')],
       claude: [configured(get('CLAUDE_CONFIG_DIR')), ...own('.claude')],
       opencode: [configured(get('OPENCODE_CONFIG_DIR')), ...own('.opencode'), paths.join(get('XDG_CONFIG_HOME') || paths.join(home, '.config'), 'opencode')],

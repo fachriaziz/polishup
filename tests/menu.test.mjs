@@ -158,6 +158,38 @@ test('a newer registry release respects cancellation and does not mask failed pr
   assert.equal(plan(target, payload, 'update').current.receipt.version, '0.0.1');
 });
 
+test('guided details repair a missing session script without changing the skill', t => {
+  const context = fixture(t);
+  const installed = runInteractive(['install', '--no-input', '--agent', 'codex', '--scope', 'project'], '', context);
+  assert.equal(installed.status, 0, installed.stderr);
+  const dir = path.join(context.root, 'project', '.agents');
+  const script = path.join(dir, 'polishup-hooks', 'notify.mjs');
+  const receipt = path.join(dir, 'skills', 'polishup', '.polishup-install.json');
+  const before = fs.readFileSync(receipt, 'utf8');
+  fs.unlinkSync(script);
+  const result = runInteractive(['--plain'], '4\n2\n1\n', context);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /needs repair/);
+  assert.ok(fs.existsSync(script));
+  assert.equal(fs.readFileSync(receipt, 'utf8'), before);
+});
+
+test('guided setup manages shared and independent installs together', t => {
+  const context = fixture(t);
+  const result = runInteractive(['install', '--no-input', '--agent', 'codex,antigravity,cline', '--scope', 'project'], '', context);
+  assert.equal(result.status, 0, result.stderr);
+  const status = runInteractive(['status', '--no-input'], '', context);
+  assert.match(status.stdout, /Codex.*project/);
+  assert.match(status.stdout, /Cline.*project/);
+  assert.match(status.stdout, /notices: configured/);
+  const cancelled = runInteractive(['--plain'], '3\n1,2,3\n1\n', context);
+  assert.equal(cancelled.status, 0, cancelled.stderr);
+  assert.match(cancelled.stdout, /Shared files/);
+  const removed = runInteractive(['--plain'], '3\n1,2,3\n2\n', context);
+  assert.equal(removed.status, 0, removed.stderr || removed.stdout);
+  for (const dir of ['.agents', '.cline']) assert.ok(!fs.existsSync(path.join(context.root, 'project', dir, 'skills', 'polishup')));
+});
+
 test('actual CLI retries invalid input and previews Codex plus a validated custom path without writing', t => {
   const context = fixture(t);
   const destination = path.join(context.root, 'custom', 'skills', 'polishup');
@@ -189,10 +221,10 @@ test('installation details expose a damaged receipt without modifying it', t => 
   fs.mkdirSync(directory, { recursive: true });
   const receipt = path.join(directory, '.polishup-install.json');
   fs.writeFileSync(receipt, '{broken');
-  const result = runInteractive(['--plain'], '4\n1\n', context);
+  const result = runInteractive(['--plain'], '2\n1\n', context);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Needs attention:.*receipt/);
-  assert.match(result.stdout, /Checked local files only\. Bundled version: \S+\. Agent status and npm were not checked\./);
+  assert.match(result.stdout, /Bundled version: \S+\. Agent activation and npm were not checked\./);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');
 });
 
@@ -261,7 +293,7 @@ test('Back from a custom path can change scope without losing the entered draft'
 
 test('final review Back can revise the target before any installation is written', t => {
   const context = fixture(t);
-  const result = runInteractive(['--plain'], '{codex}\n1\nb\nb\n{claude}\n1\n1\n2\n', context);
+  const result = runInteractive(['--plain'], '{codex}\n1\nb\nb\n{claude}\n1\n3\n', context);
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   assert.match(result.stdout, /Back/);
   assert.match(result.stdout, /Claude Code \| install/);
@@ -271,12 +303,41 @@ test('final review Back can revise the target before any installation is written
 
 test('guided personal setup can preview a native plugin without running the host', t => {
   const context = fixture(t);
-  const result = runInteractive(['--plain', '--dry-run'], '{codex}\n2\n2\n', context);
+  const launcher = path.join(context.home, process.platform === 'win32' ? 'codex.exe' : 'codex');
+  fs.writeFileSync(launcher, '', { mode: 0o755 });
+  const result = runInteractive(['install', '--agent', 'codex,opencode', '--plain', '--dry-run'], '2\n', context,
+    'process.env.PATH = ' + JSON.stringify(context.home) + ';');
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
-  assert.match(result.stdout, /Installation type/);
+  assert.match(result.stdout, /Codex \| native/);
+  assert.match(result.stdout, /OpenCode \| standalone/);
   assert.match(result.stdout, /codex plugin marketplace add fachriaziz\/polishup/);
-  assert.match(result.stdout, /no native commands were executed/);
+  assert.match(result.stdout, /no native changes were made/);
   assert.equal(fs.existsSync(path.join(context.home, '.codex')), false);
+});
+
+test('Customize changes one agent at a time and Automatic clears the override', async () => {
+  const rows = ['codex', 'claude'].map(agent => ({ agent, customizable: true }));
+  const overrides = new Map();
+  const ui = answers({ selections: ['codex', 'standalone', 'claude', 'native', 'codex', 'auto'] });
+  for (let i = 0; i < 3; i++) await menuNavigation.customizeMethods(ui, rows, overrides);
+  assert.deepEqual([...overrides], [['claude', 'native']]);
+});
+
+test('a missing manager falls back only in guided mode and explicit methods cannot conflict', t => {
+  const context = fixture(t);
+  const empty = 'process.env.PATH = "";';
+  const args = ['install', '--agent', 'codex', '--plain'];
+  const guided = runInteractive(args, '2\n1\n', context, empty);
+  assert.equal(guided.status, 0, guided.stderr);
+  assert.match(guided.stdout, /standalone.*Native manager unavailable/);
+  const folder = path.join(context.home, '.agents', 'skills', 'polishup');
+  assert.ok(fs.existsSync(path.join(folder, 'SKILL.md')));
+  const conflict = runInteractive([...args, '--native', '--standalone'], '', context, empty);
+  assert.equal(conflict.status, 1);
+  assert.match(conflict.stderr, /either --standalone or --native/);
+  const duplicate = runInteractive([...args, '--native', '--dry-run'], '', context, empty);
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /existing skill folder/);
 });
 
 test('Back from a Hermes profile can switch to project scope without leaking the personal profile', async t => {
@@ -310,7 +371,7 @@ test('installation details can return to the main menu without changing a damage
   fs.mkdirSync(directory, { recursive: true });
   const receipt = path.join(directory, '.polishup-install.json');
   fs.writeFileSync(receipt, '{broken');
-  const result = runInteractive(['--plain'], '4\nb\n5\n', context);
+  const result = runInteractive(['--plain'], '2\nb\n3\n', context);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal((result.stdout.match(/What would you like to do\?/g) || []).length, 2);
   assert.equal(fs.readFileSync(receipt, 'utf8'), '{broken');

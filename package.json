@@ -1,6 +1,6 @@
 {
   "name": "polishup-cli",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits.",
   "author": "fachriaziz",
   "homepage": "https://github.com/fachriaziz/polishup#readme",
@@ -57,6 +57,7 @@
     "hooks/hooks.json",
     "hooks/notify.mjs",
     "cli/notices.mjs",
+    "cli/inventory.mjs",
     "cli/hosts.mjs",
     "cli/detection.mjs",
     "cli/discovery.mjs",

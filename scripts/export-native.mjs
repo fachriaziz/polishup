@@ -8,7 +8,7 @@ import { HOSTS } from '../cli/hosts.mjs';
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const MARKER = '.polishup-export.json';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const TARGETS = [...new Set(Object.values(HOSTS).map(host => host.projectDir).filter(Boolean))];
+const TARGETS = [...new Set(Object.values(HOSTS).filter(host => host.exportCopy !== false).map(host => host.projectDir).filter(Boolean))];
 
 function inventory(directory, prefix = '') {
   assertSafePath(directory);

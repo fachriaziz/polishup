@@ -21,6 +21,7 @@ test('additional harnesses use documented project and personal locations without
   const f = fixture(t);
   for (const [agent, projectDir, userDir] of [
     ['cursor', '.cursor', '.cursor'], ['omp', '.omp', '.omp/agent'],
+    ['pi', '.pi', '.pi/agent'], ['cline', '.cline', '.cline'], ['devin', '.devin', '.config/devin'],
     ['gemini', '.gemini', '.gemini'], ['copilot', '.github', '.copilot'],
   ]) {
     const project = getTarget({ ...f, cwd: f.nested, agent, scope: 'project', env: {} });

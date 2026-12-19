@@ -2,6 +2,16 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.6.0] - 2026-12-19
+
+- Guided installs recommend a method per agent. Choose Customize to mix native and standalone installs. Existing native plugins stay in place.
+- Native session notices check GitHub separately from standalone npm releases.
+- Manage standalone and recognized native installations from the same menu. Select multiple installations to update or remove.
+- Inspect installations and hook configuration with `status`. Add `--check` for npm version information.
+- Added standalone targets for Pi, Cline and Devin Desktop, plus interactive Pi notifications.
+- Added native GitHub Copilot CLI setup through its marketplace manager.
+- Project session hooks now resolve Git roots from nested working directories.
+
 ## [0.5.1] - 2026-12-18
 
 - Simplified the README and grouped installation commands, chat shortcuts and updates by agent. No runtime changes.

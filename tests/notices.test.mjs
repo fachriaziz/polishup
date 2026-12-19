@@ -57,7 +57,7 @@ test('native plugin command emits only a user-facing message and honors the opt-
   const config = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));
   const { command } = config.hooks.SessionStart[0].hooks[0];
   fs.mkdirSync(cache, { recursive: true });
-  fs.writeFileSync(path.join(cache, 'latest.json'), JSON.stringify({ time: Date.now(), version: '99.0.0' }));
+  fs.writeFileSync(path.join(cache, 'github.json'), JSON.stringify({ time: Date.now(), version: '99.0.0' }));
   const run = () => {
     const result = spawnSync(command, { cwd: root, env, shell: true, encoding: 'utf8', timeout: 5000 });
     assert.equal(result.status, 0, result.stderr);
@@ -72,7 +72,7 @@ test('native plugin command emits only a user-facing message and honors the opt-
   assert.equal(run(), '');
 });
 
-for (const agent of ['codex', 'claude', 'gemini', 'opencode', 'omp']) {
+for (const agent of ['codex', 'claude', 'gemini', 'opencode', 'omp', 'pi']) {
   for (const scope of ['project', 'user']) test(`${agent} ${scope} notices install, display once and uninstall`, async t => {
     const { root, cache, env, target } = fixture(t);
     const dest = target(agent, scope);
@@ -86,18 +86,19 @@ for (const agent of ['codex', 'claude', 'gemini', 'opencode', 'omp']) {
     syncNotices(dest);
     syncNotices(dest);
     const source = fs.readFileSync(file, 'utf8');
-    const entries = ['opencode', 'omp'].includes(agent) ? null : JSON.parse(source).hooks.SessionStart;
+    const entries = ['opencode', 'omp', 'pi'].includes(agent) ? null : JSON.parse(source).hooks.SessionStart;
     if (entries) assert.equal(entries.length, 1);
     const run = (hasUI = true) => {
-      const result = spawnSync(process.execPath, entries ?
-        [entries[0].hooks[0].command.match(/^node "(.+)"$/)[1]] : agent === 'omp' ?
+      const command = entries?.[0].hooks[0].command;
+      const result = spawnSync(command || process.execPath, entries ?
+        [] : agent === 'omp' || agent === 'pi' ?
         ['--input-type=module', '-e', `import plugin from './extensions/polishup/index.js';
           plugin({on(event, handler) {
             if (event !== 'session_start') throw Error(event);
             handler({}, {hasUI:${hasUI}, ui:{notify:message=>console.log(JSON.stringify({systemMessage:message}))}});
           }})`] :
         ['--input-type=module', '-e', `import plugin from './plugins/polishup/tui.js';plugin.setup({ui:{toast:{show:({message})=>console.log(JSON.stringify({systemMessage:message}))}}})`],
-      { cwd: entries ? root : dest.configRoot, env, encoding: 'utf8', timeout: 5000 });
+      { cwd: dest.configRoot, shell: Boolean(entries), env, encoding: 'utf8', timeout: 5000 });
       assert.equal(result.status, 0, result.stderr);
       return result.stdout;
     };
