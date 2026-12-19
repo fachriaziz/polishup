@@ -74,9 +74,10 @@ export function pluginInvocation(agent, { env = process.env, platform = process.
 
 export function checkedPluginInvocation(agent, { env, platform, project, resolve = pluginInvocation }) {
   const launcher = resolve(agent, { env, platform });
+  const projectRoot = fs.realpathSync(project);
   const [executable, ...prefix] = [launcher.executable, ...launcher.prefix].map(file => {
     const absolute = fs.realpathSync(file);
-    const relative = path.relative(project, absolute);
+    const relative = path.relative(projectRoot, absolute);
     if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) throw new Error('Plugin launcher is inside the current project.');
     return absolute;
   });

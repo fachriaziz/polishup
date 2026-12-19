@@ -35,7 +35,7 @@ export function findNpmCli(env, cwd = process.cwd()) {
     path.resolve(path.dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),
     env.npm_execpath && path.isAbsolute(env.npm_execpath) && path.join(path.dirname(env.npm_execpath), 'npm-cli.js'),
   ].filter(Boolean);
-  const project = projectRootFor(cwd);
+  const project = fs.realpathSync(projectRootFor(cwd));
   for (const file of candidates) {
     try {
       const entry = fs.realpathSync(file);

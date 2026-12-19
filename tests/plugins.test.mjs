@@ -112,7 +112,7 @@ test('Windows npm launchers use Node directly without a shell or PowerShell exec
   const launcher = path.join(root, 'codex.cmd'); fs.writeFileSync(launcher, '');
   const resolved = pluginInvocation('codex', { platform: 'win32', launcher });
   assert.equal(resolved.executable, process.execPath);
-  assert.deepEqual(resolved.prefix, [path.join(pkg, 'bin/codex.js')]);
+  assert.deepEqual(resolved.prefix, [fs.realpathSync(path.join(pkg, 'bin/codex.js'))]);
   fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@openai/codex', bin: { codex: '../outside.js' } }));
   assert.throws(() => pluginInvocation('codex', { platform: 'win32', launcher }), /launcher|entry|outside/);
 });
