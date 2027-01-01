@@ -24,7 +24,17 @@ function provision(root, version, driver) {
     for (const name of assets) fs.copyFileSync(asset(name), path.join(stage, name));
     fs.writeFileSync(path.join(stage, 'version'), version);
     const copy = path.join(stage, 'driver');
-    fs.cpSync(source, copy, { recursive: true });
+    // The package and personal runtime can be on different Windows drives.
+    // Copy the verified tree without resolving one drive relative to the other.
+    fs.mkdirSync(copy);
+    for (const child of fs.readdirSync(source, { recursive: true })) {
+      const from = path.join(source, child);
+      const to = path.join(copy, child);
+      const stat = fs.lstatSync(from);
+      if (stat.isDirectory()) fs.mkdirSync(to);
+      else if (stat.isFile()) fs.copyFileSync(from, to);
+      else throw Error('Unexpected file in Live driver.');
+    }
     if (fingerprint(copy) !== driverDigest) throw Error('Incomplete Live driver copy.');
     const id = fingerprint(stage);
     const dest = path.join(root, id);

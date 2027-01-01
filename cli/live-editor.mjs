@@ -2245,7 +2245,7 @@ export function mount({ css, font, mark, current, preferences, origin, connected
         make(paint, 'small', { textContent: 'This color sits beneath an image or gradient.' });
       }
       function show(hex) {
-        field.value = hex ?? originalValue;
+        field.defaultValue = field.value = hex ?? originalValue;
         field.removeAttribute('aria-invalid');
         error.hidden = !!hex;
         swatch.disabled = opacity.disabled = !hex;
@@ -2308,7 +2308,8 @@ export function mount({ css, font, mark, current, preferences, origin, connected
     if (!refreshFields || pressingControl || transient || controls.querySelector('.choice[aria-expanded=true]') || (!target && !elementFocused())) return;
     const focused = ui.activeElement;
     // A delayed rebuild must not replace the next field after typing has begun.
-    if (controls.contains(focused) && focused.matches('input[type=number]') && focused.value !== focused.defaultValue) {
+    if (paint.querySelector('input[aria-invalid=true]')) return;
+    if (controls.contains(focused) && focused.matches('input[type=number], input[type=text]') && focused.value !== focused.defaultValue) {
       focused.addEventListener('blur',requestRefresh,{once:true});
       return;
     }

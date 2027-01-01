@@ -248,7 +248,17 @@ test('select without invoking, preview, annotate and recover from remount', asyn
   assert.equal(await bg.inputValue(), '#00ff00');
   await changeColor('oklch(50% 0 0)');
   assert.equal(await bg.inputValue(), '#636363');
-  await changeColor('oklch(50% 0.4 170)');
+  // Start the next input before the previous commit's deferred panel refresh.
+  await bg.evaluate(el => {
+    el.dispatchEvent(new Event('change'));
+    el.focus();
+    el.value = 'oklch(50% 0.4 170)';
+    el.dispatchEvent(new Event('input'));
+    return new Promise(resolve => setTimeout(resolve, 0));
+  });
+  assert.equal(await bg.inputValue(), 'oklch(50% 0.4 170)');
+  await bg.dispatchEvent('change');
+  await bg.blur();
   assert.equal(await bg.getAttribute('aria-invalid'), 'true', 'Out-of-gamut input became ' + await bg.inputValue());
   await changeColor('#abcd');
   assert.equal(await bg.inputValue(), '#aabbccdd');
@@ -792,6 +802,8 @@ test('fitted preview keeps agent coordinates in app pixels and respects framing 
   await click('Add more');
   await root.getByRole('combobox',{name:'Selection mode'}).click();
   await root.getByRole('option',{name:'Area',exact:true}).click();
+  // The dock can wrap after changing modes, which refits the preview.
+  await (await canvas.elementHandle()).waitForElementState('stable');
   const area = await canvas.boundingBox();
   assert.ok(area.height < 640);
   const scale = area.width/390;
