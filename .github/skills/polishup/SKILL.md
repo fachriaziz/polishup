@@ -1,7 +1,7 @@
 ---
 name: polishup
 license: MIT
-description: Create, refine or review writing, UI/UX, graphic design, motion design and code. Use for copywriting, humanization, localization, documentation, redesign, animation, feature development, debugging, architecture and PR review, refactoring, performance tuning, test strategy and AI slop removal. Start PolishUp Live or pick up a request only when asked. Skip mechanical edits, simple questions and tool-only tasks unless the user requests PolishUp.
+description: Create, improve or review writing, UI/UX, graphic design, motion and code. Use for copywriting, humanization, localization, documentation, redesigns, animation, feature development, debugging, architecture and PR reviews, refactoring, performance tuning, testing and AI slop removal. Use PolishUp Live only for explicit session or pickup requests. Skip simple questions, mechanical edits and tool-only tasks unless PolishUp is requested.
 ---
 
 # PolishUp
@@ -14,15 +14,16 @@ Follow the request and compatible prior decisions. User and project requirements
 
 ## Route by decision
 
-Match the requested outcome and constraints to the rows below. Reading a file grants no editing permission. Stop at a requested plan.
+Identify the deliverable and what must stay unchanged. For broad requests, [inspect the target](references/workflow.md#resolve-open-scope) before choosing a domain. Stop at a requested plan.
 
 For tool-only requests, use the [helper](references/tools.md#choose-checks-for-the-task). For purely mechanical edits, use shared checks only.
 
-Combine only relevant rows. Read required sections and their subsections once. Open optional detail as needed. Keep routing internal. Resolve links relative to their source in this installation. With Node.js 22+, [read several sections together](references/tools.md#find-a-guide).
+Combine relevant rows. Read required sections and subsections once. Open optional detail as needed. Keep routing internal. Resolve links relative to their source in this installation. With Node.js 22+, [read several sections together](references/tools.md#find-a-guide).
 
 | Decision | Required | Optional detail |
 | --- | --- | --- |
-| Explicit Live session or pickup | [Session](references/live.md) | [Controls](references/live-editor.md), [replies](references/live-replies.md) |
+| Start PolishUp Live on request | [Launch](references/live.md#polishup-live) | [Controls](references/live-editor.md) |
+| Listen, pick up or recover an existing Live request | [Pickup](references/live.md#polishup-live-request-pickup) | [Replies](references/live-replies.md) |
 | Write, edit, translate, humanize or review prose, UI text or comments | [Writing](references/writing/rules.md#required) | [Humanization](references/writing/editing-patterns.md#humanize-a-draft), [product copy](references/writing/product-copy.md), [index](references/writing/index.md) |
 | Design or evaluate interface behavior or states | [UI/UX and interaction anti-slop checks](references/ui-ux/rules.md#protect-the-task) | [Interaction](references/ui-ux/interaction-design.md), [index](references/ui-ux/index.md) |
 | Review or refine one isolated visual detail on an existing screen | [UI/UX](references/ui-ux/rules.md#protect-the-task) and [local anti-slop checks](references/ui-ux/visual-defaults.md#check-a-local-visual-detail) | [Visual design](references/ui-ux/visual-design.md) |
@@ -35,7 +36,7 @@ Combine only relevant rows. Read required sections and their subsections once. O
 
 A label edit needs Writing. Deciding when it appears adds UI/UX. A handler fix alone needs Code. Include component selection for new interactive screens.
 
-For broad requests, [inspect the target](references/workflow.md#resolve-open-scope) first. When decisions depend on each other, [coordinate one action](references/workflow.md#coordinate-a-product-change) across behavior, words and implementation. Check a failure or boundary.
+When decisions depend on each other, [coordinate one action](references/workflow.md#coordinate-a-product-change) across behavior, words and implementation. Check a failure or boundary. Review screenshots and pasted exports in chat unless asked to open Live.
 
 Pair motion with the relevant design row. Apply UI/UX anti-slop checks before design and on delivery, even for short prompts. Explicit preferences override only the matching default. Preserve usability, accessibility and truthful behavior. Style cannot establish authorship.
 

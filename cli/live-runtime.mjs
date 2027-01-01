@@ -24,7 +24,7 @@ export function liveRoot(home = os.homedir()) {
 }
 
 // Include names and empty directories. A changed tree is never executed or deleted.
-export function fingerprint(directory) {
+export function fingerprint(directory, { verifyDriver = false } = {}) {
   const entries = [];
   function visit(dir, prefix) {
     if (!fs.lstatSync(dir).isDirectory()) throw Error('Invalid Live directory.');
@@ -41,6 +41,14 @@ export function fingerprint(directory) {
     }
   }
   visit(directory, '');
+  if (verifyDriver) {
+    // Reuse the same file hashes for the independent driver check. Its pinned
+    // digest uses paths relative to the driver directory, without its root.
+    const prefix = 'driver/';
+    const driver = entries.filter(([name]) => name.startsWith(prefix))
+      .map(([name, value]) => [name.slice(prefix.length), value]);
+    if (hash(JSON.stringify(driver)) !== driverDigest) throw Error('Live driver changed or incompatible. Check the installed version before updating.');
+  }
   return hash(JSON.stringify(entries));
 }
 
@@ -114,7 +122,7 @@ function installed(root) {
   const state = readState(root);
   if (!state) throw Error('Live runtime missing. Use a personal PolishUp CLI installation.');
   const dir = path.join(root, state.id);
-  if (fingerprint(dir) !== state.id || fingerprint(path.join(dir, 'driver')) !== driverDigest ||
+  if (fingerprint(dir, { verifyDriver: true }) !== state.id ||
       fs.readFileSync(path.join(dir, 'version'), 'utf8') !== state.version) {
     throw Error('Live runtime changed or incompatible. Check the installed version before updating.');
   }

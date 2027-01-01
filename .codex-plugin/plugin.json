@@ -1,7 +1,7 @@
 {
   "name": "polishup",
-  "version": "0.10.0",
-  "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits.",
+  "version": "0.10.1",
+  "description": "An AI agent skill for clearer writing, better interfaces, and simpler code.",
   "skills": "./skills/",
   "author": {
     "name": "fachriaziz"

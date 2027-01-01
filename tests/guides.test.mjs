@@ -79,7 +79,8 @@ test('guide search keeps product controls separate from general design and writi
     ['keamanan percobaan ulang', 'code/correctness.md'],
     ['unnecessary abstractions', 'review-code-complexity'],
     ['live antrean', 'live.md'],
-    ['pickup code', 'live.md'],
+    ['start PolishUp Live', 'live.md#polishup-live'],
+    ['pickup code', 'live.md#polishup-live-request-pickup'],
     ['Try change', 'live-editor.md'],
     ['What will be shared', 'live-editor.md'],
   ]) {

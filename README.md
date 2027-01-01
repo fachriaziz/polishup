@@ -1,6 +1,6 @@
 <h1 align="center"><img src="https://raw.githubusercontent.com/fachriaziz/polishup/main/assets/readme/banner.png" alt="PolishUp" width="680"></h1>
 
-<p align="center"><strong>An AI agent skill for better writing, design and code, built to catch AI slop.</strong></p>
+<p align="center"><strong>An AI agent skill for clearer writing, better interfaces, and simpler code.</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/polishup-cli"><img alt="npm version" src="https://img.shields.io/npm/v/polishup-cli?label=npm"></a>

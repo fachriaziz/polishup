@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { execFile, execFileSync } from 'node:child_process';
 import { syncLive } from '../cli/live.mjs';
-import { acquire, launch, liveRoot, readState } from '../cli/live-runtime.mjs';
+import { acquire, fingerprint, launch, liveRoot, readState } from '../cli/live-runtime.mjs';
 import { localURL } from '../cli/live-session.mjs';
 
 test('Live accepts explicit local web origins without credentials or private URL parameters', () => {
@@ -81,6 +81,33 @@ test('personal consumers share a verified release and a running browser keeps th
   assert.ok(fs.existsSync(last.dir));
   last.release();
   assert.deepEqual(fs.readdirSync(root), []);
+});
+
+test('reinstalling an unchanged Live consumer leaves the receipt untouched', t => {
+  const { root, standalone, native, sync } = fixture(t);
+  sync('install', [standalone]);
+  const receipt = path.join(root, 'runtime.json');
+  fs.utimesSync(receipt, 1, 1);
+  const before = fs.statSync(receipt).mtimeMs;
+  assert.equal(sync('install', [standalone]).consumers, 1);
+  assert.equal(fs.statSync(receipt).mtimeMs, before);
+  sync('install', [native]);
+  assert.equal(readState(root).consumers.length, 2);
+  sync('uninstall', [native]);
+  assert.equal(readState(root).consumers.length, 1);
+});
+
+test('the driver pin is checked even when a modified runtime matches its receipt', t => {
+  const { root, home, standalone, sync } = fixture(t);
+  sync('install', [standalone]);
+  const state = readState(root);
+  const dir = path.join(root, state.id);
+  fs.appendFileSync(path.join(dir, 'driver', 'LICENSE'), '\n');
+  const id = fingerprint(dir);
+  fs.renameSync(dir, path.join(root, id));
+  fs.writeFileSync(path.join(root, 'runtime.json'), JSON.stringify({ ...state, id }));
+  assert.throws(() => acquire(home), /driver changed/);
+  assert.throws(() => sync('install', [standalone]), /driver changed/);
 });
 
 test('retirement recovers an abandoned lease but preserves an unknown owner', t => {

@@ -7,8 +7,8 @@
   "license": "MIT",
   "homepage": "https://github.com/fachriaziz/polishup",
   "repository": "https://github.com/fachriaziz/polishup",
-  "version": "0.10.0",
-  "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits.",
+  "version": "0.10.1",
+  "description": "An AI agent skill for clearer writing, better interfaces, and simpler code.",
   "extensions": {
     "com.openai": {
       "interface": {

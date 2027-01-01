@@ -331,6 +331,7 @@ test('decision links retrieve the core rules without loading optional catalogs',
   const { files } = loadPayload(path.resolve(import.meta.dirname, '..'));
   const guides = sections();
   const optional = new Map([
+    ['references/live.md', 'route-the-claimed-operation'],
     ['references/writing/rules.md', 'anti-slop-defaults'],
     ['references/code/rules.md', 'anti-slop-checks'],
     ['references/ui-ux/visual-defaults.md', 'evidence-behind-the-checks'],
@@ -342,7 +343,8 @@ test('decision links retrieve the core rules without loading optional catalogs',
   const rows = files['SKILL.md'].toString().split(/\r?\n/)
     .filter(line => line.startsWith('|')).slice(2).map(line => line.split('|'));
   for (const [decision, required] of [
-    [/Live/, ['live.md']],
+    [/Start PolishUp Live/, ['live.md#polishup-live']],
+    [/existing Live request/, ['live.md#polishup-live-request-pickup']],
     [/prose/, ['writing/rules.md#required']],
     [/interface behavior/, ['ui-ux/rules.md#protect-the-task']],
     [/isolated visual detail/, ['ui-ux/rules.md#protect-the-task', 'ui-ux/visual-defaults.md#check-a-local-visual-detail']],

@@ -8,7 +8,7 @@
     {
       "name": "polishup",
       "source": "./",
-      "description": "Help your AI agent write clearer text, improve layouts and simplify code. Ask for a review or let it make specific edits."
+      "description": "An AI agent skill for clearer writing, better interfaces, and simpler code."
     }
   ]
 }

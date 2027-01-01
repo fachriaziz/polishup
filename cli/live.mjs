@@ -35,8 +35,7 @@ function provision(root, version, driver) {
       else if (stat.isFile()) fs.copyFileSync(from, to);
       else throw Error('Unexpected file in Live driver.');
     }
-    if (fingerprint(copy) !== driverDigest) throw Error('Incomplete Live driver copy.');
-    const id = fingerprint(stage);
+    const id = fingerprint(stage, { verifyDriver: true });
     const dest = path.join(root, id);
     if (!fs.existsSync(dest)) fs.renameSync(stage, dest);
     else if (fingerprint(dest) !== id) throw Error('Existing Live files changed. Inspect ' + dest);
@@ -69,7 +68,7 @@ function runtimePlan(root, keys, action, metadata) {
     const dir = old && path.join(root, old.id);
     if (!old) kind = 'Install';
     else if (old.version !== metadata.version || old.driver !== metadata.dependencies['playwright-core'] ||
-      !fs.existsSync(dir) || fingerprint(dir) !== old.id ||
+      !fs.existsSync(dir) || fingerprint(dir, { verifyDriver: true }) !== old.id ||
       assets.some(name => !fs.existsSync(path.join(dir, name)) ||
         !fs.readFileSync(path.join(dir, name)).equals(fs.readFileSync(asset(name))))) kind = 'Replace';
   }
@@ -99,7 +98,8 @@ export function syncLive(targets, action, metadata, home, { dryRun = false } = {
       next = { protocol, version, driver, id: provision(root, version, driver) };
     }
     if (!consumers.length) fs.unlinkSync(receipt);
-    else {
+    else if (next !== old || consumers.length !== old.consumers.length ||
+        consumers.some((key, index) => key !== old.consumers[index])) {
       const temp = path.join(root, '.receipt-' + randomUUID());
       try {
         fs.writeFileSync(temp, JSON.stringify({ ...next, consumers }), { flag: 'wx', mode: 0o600 });

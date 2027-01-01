@@ -2,6 +2,11 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
+## [0.10.1] - 2027-01-01
+
+- Check the Live runtime and its browser driver in one pass. Reinstalling the same version with the same files and consumers leaves the installation record untouched.
+- Give agents separate instructions for starting Live and picking up an existing request. Pasted feedback can be reviewed directly in chat.
+
 ## [0.10.0] - 2027-01-01
 
 - Warn about competing skill copies in more project and personal folders. Show shortcuts for Cline, Devin Desktop, Hermes and Copilot CLI.
