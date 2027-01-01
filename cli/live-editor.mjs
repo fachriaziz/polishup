@@ -2124,8 +2124,8 @@ export function mount({ css, font, mark, current, preferences, origin, connected
       if (detail) make(info,'span',{textContent:detail});
     }
     const actions = group(dialog,'color-actions','row');
-    button(actions,'Cancel',()=>dialog.close());
-    const done = button(actions,'Done',()=>dialog.close('apply'),'primary');
+    button(actions,'Cancel',()=>finish(false));
+    const done = button(actions,'Done',()=>finish(true),'primary');
     let saturation, brightness, hex, timer;
     function display(next) {
       hex = value.value = next;
@@ -2207,19 +2207,23 @@ export function mount({ css, font, mark, current, preferences, origin, connected
       }
     };
     value.onkeydown = e=>{ if (e.key === 'Enter') done.click(); };
-    dialog.onclose = ()=>{
+    // Commit or restore before another control can edit the same color.
+    // The browser queues the close event, so reserve it for cleanup.
+    function finish(apply) {
+      if (!dialog.open) return;
       clearTimeout(timer);
-      dialog.remove();
+      dialog.close();
       if (node !== editNode() || !anchor.isConnected) return;
-      if (dialog.returnValue === 'apply' && hex !== initial) edit(key,hex,true);
+      if (apply && hex !== initial) edit(key,hex,true);
       else {
         show(initial);
         transient = undefined;
         render();
       }
-    };
+    }
+    dialog.onclose = ()=>dialog.remove();
     load(initial);
-    popover(dialog,anchor);
+    popover(dialog,anchor,()=>finish(false));
   }
 
   function buildPaint(styles) {
@@ -3030,8 +3034,7 @@ export function mount({ css, font, mark, current, preferences, origin, connected
     const buttons = [...bar.querySelectorAll('button:enabled')];
     buttons[(buttons.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length].focus();
   };
-  function popover(el,anchor) {
-    const close = () => el.close();
+  function popover(el,anchor,close = () => el.close()) {
     const outside = e => { if (!e.composedPath().includes(el)) close(); };
     const position = () => {
       const b = rect(anchor), p = rect(el);

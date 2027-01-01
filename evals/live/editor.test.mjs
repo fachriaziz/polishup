@@ -234,9 +234,25 @@ test('select without invoking, preview, annotate and recover from remount', asyn
   const picker = root.getByRole('dialog',{name:'Background picker'});
   await picker.getByLabel('HEX, RGB, HSL or OKLCH').fill('#aabbcc');
   await picker.locator('#color-contrast:not([data-state=checking])').waitFor();
-  await picker.getByText('Done').click();
-  await picker.waitFor({state:'hidden'});
-  assert.equal(await bg.inputValue(), '#aabbcc');
+  // An edit can land before the browser delivers the dialog's close event.
+  const done = picker.getByText('Done');
+  await done.evaluate(button => {
+    button.addEventListener('click', () => {
+      const opacity = button.getRootNode().querySelector('[aria-label="Background opacity percent"]');
+      opacity.value = '75';
+      opacity.dispatchEvent(new Event('input'));
+      opacity.dispatchEvent(new Event('change'));
+    }, { once: true });
+  });
+  await done.click();
+  await root.locator('#color-picker').waitFor({state:'detached'});
+  assert.equal(await bg.inputValue(), '#aabbccbf');
+  assert.equal(await order.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(170, 187, 204, 0.75)');
+  await click('Background swatch');
+  await picker.getByLabel('HEX, RGB, HSL or OKLCH').fill('#123456');
+  await picker.getByRole('button', { name: 'Cancel' }).click();
+  await root.locator('#color-picker').waitFor({state:'detached'});
+  assert.equal(await bg.inputValue(), '#aabbccbf');
   await root.getByLabel('Background opacity percent').fill('50');
   await root.getByLabel('Background opacity percent').press('Tab');
   assert.equal(await bg.inputValue(), '#aabbcc80');

@@ -4,6 +4,7 @@ Notable user-facing changes only. Release dates use UTC.
 
 ## [0.10.1] - 2027-01-01
 
+- Keep opacity changes made immediately after closing the Live color picker.
 - Check the Live runtime and its browser driver in one pass. Reinstalling the same version with the same files and consumers leaves the installation record untouched.
 - Give agents separate instructions for starting Live and picking up an existing request. Pasted feedback can be reviewed directly in chat.
 
