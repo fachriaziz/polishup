@@ -93,7 +93,7 @@ test('personal previews disclose Live without creating it and setup gives an off
   assert.match(native.stdout, /Live runtime +Install/);
   assert.ok(!fs.existsSync(home));
   const installed = run(['install', ...args], f);
-  assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(installed.status, 0, installed.stdout + installed.stderr);
   const receipt = path.join(home, 'runtime.json');
   const original = fs.readFileSync(receipt, 'utf8');
   const launcher = path.join(home, JSON.parse(original).id, 'live-runtime.mjs');

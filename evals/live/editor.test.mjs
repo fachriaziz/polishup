@@ -249,7 +249,7 @@ test('select without invoking, preview, annotate and recover from remount', asyn
   await changeColor('oklch(50% 0 0)');
   assert.equal(await bg.inputValue(), '#636363');
   await changeColor('oklch(50% 0.4 170)');
-  assert.equal(await bg.getAttribute('aria-invalid'), 'true');
+  assert.equal(await bg.getAttribute('aria-invalid'), 'true', 'Out-of-gamut input became ' + await bg.inputValue());
   await changeColor('#abcd');
   assert.equal(await bg.inputValue(), '#aabbccdd');
   await click('Original');
@@ -795,9 +795,11 @@ test('fitted preview keeps agent coordinates in app pixels and respects framing 
   const area = await canvas.boundingBox();
   assert.ok(area.height < 640);
   const scale = area.width/390;
-  await page.mouse.move(area.x+scale*48,area.y+scale*220);
+  // Round each endpoint to the nearest screen pixel before the browser quantizes it.
+  const move = (x,y) => page.mouse.move(Math.round(area.x+scale*x),Math.round(area.y+scale*y));
+  await move(48,220);
   await page.mouse.down();
-  await page.mouse.move(area.x+scale*198,area.y+scale*300);
+  await move(198,300);
   await page.mouse.up();
   await click('Done');
   await click('Agent');
@@ -807,7 +809,8 @@ test('fitted preview keeps agent coordinates in app pixels and respects framing 
   const q = await bridge.editor.evaluate(fn=>fn('claim'));
   assert.deepEqual([q.width,q.height],[390,844]);
   assert.deepEqual(q.targets[0].bounds,[40,110,160,52]);
-  for (const [i,value] of [48,220,150,80].entries()) assert.ok(Math.abs(q.targets[1].bounds[i]-value)<=2);
+  for (const [i,value] of [48,220,150,80].entries()) assert.ok(Math.abs(q.targets[1].bounds[i]-value)<=2,
+    `Unexpected app bounds ${q.targets[1].bounds} at scale ${scale}`);
   await page.setViewportSize({width:1250,height:760});
   assert.equal((await root.locator('#panel').boundingBox()).width,width);
   assert.deepEqual(await el.evaluate(()=>[innerWidth,innerHeight]),[390,844]);
