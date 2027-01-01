@@ -249,7 +249,8 @@ test('select without invoking, preview, annotate and recover from remount', asyn
   await changeColor('oklch(50% 0 0)');
   assert.equal(await bg.inputValue(), '#636363');
   // Start the next input before the previous commit's deferred panel refresh.
-  await bg.evaluate(el => {
+  await root.evaluate(host => {
+    const el = host.shadowRoot.querySelector('input[aria-label="Background color"]');
     el.dispatchEvent(new Event('change'));
     el.focus();
     el.value = 'oklch(50% 0.4 170)';
@@ -581,6 +582,8 @@ test('instant editing preserves scope, spacing attribution and mixed values', as
   };
   await scrub(true);
   assert.equal((await read('width'))[0],'220px');
+  // A focused input reserves the pointer for native text selection.
+  await widthInput.blur();
   await scrub(false,widthInput);
   assert.equal((await read('width'))[0],'240px');
   await click('Undo');

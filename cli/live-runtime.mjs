@@ -150,7 +150,7 @@ export async function launch(driver, preference = 'auto', managed = false) {
     const engine = ['chrome', 'edge'].includes(name) ? 'chromium' : name;
     const type = driver[engine] ?? (engine === 'chromium' && driver.launch ? driver : null);
     if (!type) continue;
-    const options = { headless: false, timeout: 10000 };
+    const options = { headless: false, timeout: preference === 'auto' ? 10000 : 30000 };
     // Playwright's SIGINT handler exits before the editor can release its lease.
     if (managed) options.handleSIGINT = options.handleSIGTERM = false;
     if (engine === 'chromium') {

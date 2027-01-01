@@ -2308,8 +2308,8 @@ export function mount({ css, font, mark, current, preferences, origin, connected
     if (!refreshFields || pressingControl || transient || controls.querySelector('.choice[aria-expanded=true]') || (!target && !elementFocused())) return;
     const focused = ui.activeElement;
     // A delayed rebuild must not replace the next field after typing has begun.
-    if (paint.querySelector('input[aria-invalid=true]')) return;
-    if (controls.contains(focused) && focused.matches('input[type=number], input[type=text]') && focused.value !== focused.defaultValue) {
+    if ([...paint.querySelectorAll('input[type=text]')].some(field => field.value !== field.defaultValue)) return;
+    if (controls.contains(focused) && focused.matches('input[type=number]') && focused.value !== focused.defaultValue) {
       focused.addEventListener('blur',requestRefresh,{once:true});
       return;
     }
