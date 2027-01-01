@@ -46,7 +46,9 @@ test('local agent workflow with a disposable source and two similar checkout act
   session = await connectAgent(bridge, home);
   browser = (await launch(playwright, process.env.POLISHUP_TEST_BROWSER)).browser;
   const page = bridge.page = await attach(browser, localURL('http://127.0.0.1:' + server.address().port), bridge);
-  page.setDefaultTimeout(3000);
+  // A cold browser can expose the toolbar before it has painted stable frames.
+  // Give the first real click the same startup budget as the preview load.
+  page.setDefaultTimeout(15000);
   const root = page.locator('[data-polishup-live]');
   const app = page.frameLocator('#polishup-preview');
   const click = name => root.getByRole('button', { name, exact: true }).click();
@@ -84,6 +86,7 @@ test('local agent workflow with a disposable source and two similar checkout act
   assert.equal(await page.mainFrame().childFrames()[0].evaluate(() => window.polishUpControl('approve')), false);
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.exported=text}}}));
   await click('More');
+  page.setDefaultTimeout(3000);
   await root.getByRole('menuitem',{name:'Audit current view'}).click();
 
   const audit = await run('claim');
