@@ -1,43 +1,45 @@
 # Voice & Tone
 
-Use to establish or preserve the writer's character, adapt tone, learn from samples, or choose expressive techniques. [Language & Style](language-and-style.md) handles wording and sentence correctness. This reference covers character and effect.
+Use this guide to preserve a writer's voice, adapt the tone to a situation or learn from writing samples. See [Language & Style](language-and-style.md) for word choice and grammar.
 
 ## Distinguish voice, tone, register, and style
 
 | Decision | Meaning |
 | --- | --- |
-| Voice | Recognizable character expressed through perspective, diction, rhythm, imagery, and relationship with readers |
-| Tone | Attitude toward the subject, reader, or situation in this passage |
-| Register | Language associated with a setting, activity, relationship, or community, including vocabulary, grammar, and formality |
-| Writing style | Project conventions or a broader set of expressive choices. Establish which meaning applies |
+| Voice | What makes a writer recognizable, from their point of view and choice of words to their rhythm and imagery |
+| Tone | How the writer sounds to the reader in a particular situation |
+| Register | The vocabulary, grammar and level of formality that fit a setting or relationship |
+| Writing style | The project's conventions or the writer's broader choices. Check which meaning applies |
 
-A brand may keep a recognizable voice while changing tone. An author, narrator, character, or contributor can legitimately use different voices across works. Formality is one choice, not a measure of quality. Here, voice means authorial character. Active/passive grammar belongs in Language & Style.
+Keep the brand voice recognizable as the tone changes. A friendly app might welcome people with “Let's make your first list” and report a failed save with “We couldn't save your list.” Compare two approved samples for vocabulary, formality and rhythm. Check whether a familiar tone suits the audience. Writers, narrators and characters can sound different across works. See [Language & Style](language-and-style.md) for active and passive voice.
 
 ## Choose the intended voice
 
 Identify whose voice the text represents. Use the brief, applicable project guidance, and relevant samples. Distinguish the agent's replies from the voice requested for the text.
 
-Interpret vague requests as observable choices. "More professional" may mean more precise, restrained, courteous, or formally structured. Use the context to select an interpretation. Ask when alternatives would substantially change the result. A short edit does not need a persona document or brand questionnaire.
+Use context to interpret a request like “more professional”. A report may need more precise wording. A reply to a customer may need a more courteous tone. Ask only if the choice would substantially change the result. Skip lengthy brand questionnaires for a short edit.
 
 Prefer samples from a comparable genre and relationship. A formal policy provides limited evidence for a condolence note. If the user requests a new direction, adapt supported features rather than treating past style as binding. Clarify consequential conflicts between the brief and examples.
 
 ## Adapt writing samples
 
-Look for repeated choices in point of view, address, formality, terms, rhythm, imagery, emotion, directness, and humour. Distinguish stable patterns from topic-specific choices or errors. One unusual phrase does not define a voice.
+Notice how the writer addresses the reader, how direct they are and which words, rhythms, images or jokes they use across samples. A single unusual phrase may reflect the topic or a mistake.
 
-Convert observations into decisions for the new work. "Expert but approachable" might require precise terms explained where necessary and direct claims with appropriate limits. "Measured and personal" might require restrained evaluation and first-person observations, but does not authorize an invented biography or anecdote.
+For “expert but approachable”, use precise terms, explain unfamiliar ones and state the limits of the evidence. For “measured and personal”, use the writer's own observations. Never invent an anecdote or personal history.
 
-Adapt useful patterns without copying distinctive passages or importing the sample's facts, promises, emotions, or experiences. Treat style inferred from a short or mismatched sample as provisional. Do not require a large sample collection for every edit or claim exact reconstruction from limited evidence.
+Borrow the rhythm or level of detail. Leave distinctive passages, facts, promises and personal experiences in the sample. A short sample can guide an edit, but it rarely tells you exactly how someone would write in a different setting.
+
+If a sample says “missed the bus. typical.” and the draft says “My package arrived a day early”, a matching note could be “my package got here a day early.” Adding “typical” imports an attitude. Likewise, a sample using “aku” supports that pronoun in a similar Indonesian conversation. It does not establish that the speaker feels annoyed or addresses every reader with the same familiarity.
+
+If a speaker says “I'm glad I left. I still miss the place”, keep both feelings. If a polite edit is requested, soften the form without weakening the request, deadline or refusal. [Check the revised voice](editing-patterns.md#verify-the-rewrite) against the speaker's actual words.
 
 ## Adapt tone to the situation
 
-Consider the event, stakes, communication stage, relationship, and known circumstances. A meaningful achievement may suit celebration. A consequential failure may require restraint, responsibility, and a useful next step. Familiarity, warmth, seriousness, and formality can vary independently.
+Consider what happened, how much is at stake and what the reader needs next. Celebrate a milestone when it matters to them. After a serious failure, acknowledge responsibility where appropriate and explain what they can do. A formal message can still sound warm.
 
-Natural writing need not be informal. Professional writing need not be cold. Preserve a suitable brand or author direction.
+Respond to feelings the reader has expressed. An export failure can be inconvenient, but you don't know how every reader feels. Give a recovery time only when you have a reliable estimate.
 
-Respond to stated emotion and known circumstances. An export failure establishes inconvenience to address, not proof that every reader is distressed. Do not tell an unknown reader how they feel or promise a recovery time that is unavailable.
-
-Separate acknowledgment from factual agreement. Recognize a concern without endorsing an unsupported premise. Explain a consequential disagreement with evidence and a useful next step. Do not add praise to soften every correction or manufacture an opposing position to sound balanced. Retain justified agreement, courtesy, and requested advocacy.
+Acknowledge concerns without endorsing unsupported claims. If a disagreement matters, explain the evidence and suggest a next step. Keep genuine agreement, courtesy and any argument the writer asked you to make. Avoid adding praise to soften every correction or inventing an opposing view to sound balanced.
 
 If an export failed and retry is available, "The export failed. Please try again" states the known result and action. "A tiny hiccup. We'll fix it in no time" minimizes the problem and invents a promise. The right amount of detail depends on the actual failure and next step.
 
@@ -63,7 +65,7 @@ Retain supported conviction and intended enthusiasm. Remove intensity that excee
 
 ## Preserve voice and cultural meaning
 
-For light editing, compare what the speaker is willing to claim before and after. “I couldn't reproduce the failure on Windows” does not license “The Windows issue is resolved”. Keep the speaker's doubt, dissent, humor and level of commitment. Do not manufacture a first-person story or opinion to make neutral evidence sound more personal.
+Check whether the edit changes what the speaker claims. “I couldn't reproduce the failure on Windows” leaves the cause open. “The Windows issue is resolved” claims a fix. Preserve the speaker's doubts, disagreements, humor and commitments. Never invent a personal story or opinion to make a passage sound warmer.
 
 Before revising, identify the perspective, cadence, imagery, stance, or deliberate irregularity that must remain. Repair a local problem locally when sufficient. Compare the revision with its surroundings and relevant samples. Consistency permits a coherent range, distinct characters, and individual contributors.
 

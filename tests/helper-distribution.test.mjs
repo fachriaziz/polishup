@@ -76,6 +76,19 @@ test('the installer owns and verifies helper files with the rest of a manual ski
   const receipt = JSON.parse(fs.readFileSync(path.join(target.skillDir, '.polishup-install.json'), 'utf8'));
   assert.equal(receipt.files['scripts/color.mjs'], payload.hashes['scripts/color.mjs']);
   const guides = path.join(target.skillDir, 'scripts/guides.mjs');
+  const glossary = 'scripts/search-terms.json';
+  assert.ok(receipt.files[glossary]);
+  assert.equal(receipt.files[glossary], payload.hashes[glossary]);
+  const search = query => {
+    const result = spawnSync(process.execPath, [guides, 'search', query, '--json'], {
+      cwd: directory, encoding: 'utf8', windowsHide: true,
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    return JSON.parse(result.stdout).results;
+  };
+  const english = search('button label');
+  assert.ok(english[0].id.includes('writing/product-copy.md'));
+  assert.deepEqual(search('label tombol'), english);
   const lookup = spawnSync(process.execPath, [guides, 'guide', 'references/writing/rules.md#required'], {
     cwd: directory, encoding: 'utf8', windowsHide: true,
   });

@@ -3,16 +3,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { assertSafePath, getTarget, readSkill, revision } from './installations.mjs';
 
+// Compatibility paths supplement the install destination. A project alias
+// need not be a personal alias or be searched from nested workspaces.
 const aliases = {
-  pi: ['.agents'], devin: ['.agents', '.windsurf'], cline: ['.claude'],
-  gemini: ['.agents'],
-  opencode: ['.agents', '.claude'],
-  codex: ['.agents'],
-  copilot: ['.agents', '.claude'],
-  cursor: ['.agents'],
-  antigravity: ['.agent', '.agents'],
-  hermes: ['.hermes'],
-  omp: ['.omp'],
+  pi: { ancestors: ['.agents'], user: ['.agents'] },
+  devin: { project: ['.agents', '.windsurf'], user: ['.agents'] },
+  cline: { project: ['.clinerules', '.claude'] },
+  gemini: { project: ['.agents'], user: ['.agents'] },
+  opencode: { ancestors: ['.opencode', '.agents', '.claude'], user: ['.agents', '.claude'] },
+  codex: { ancestors: ['.agents'], user: ['.agents'] },
+  claude: { ancestors: ['.claude'] },
+  copilot: { project: ['.agents', '.claude'], ancestors: ['.github'], user: ['.agents'] },
+  cursor: { project: ['.agents', '.claude', '.codex'], user: ['.agents', '.claude', '.codex'] },
+  antigravity: { ancestors: ['.agent', '.agents'], user: ['.agents'] },
+  hermes: { project: ['.hermes'] },
+  omp: { ancestors: ['.omp', '.claude', '.agents', '.agent'], cwd: ['.codex', '.opencode'], user: ['.agents', '.agent'] },
 };
 
 function priority(target, scope, folder) {
@@ -52,29 +57,24 @@ export function discover(target, hashes, { cwd = process.cwd(), home = os.homedi
       const digest = revision(copy.hashes);
       candidates.push({ ...candidate, version: copy.receipt?.version, revision: digest, identical: digest === expected });
     } catch (error) {
+      if (error.code === 'ENOTDIR' && path.basename(configRoot) === '.clinerules') return;
       candidates.push({ ...candidate, error: error.message });
     }
   }
-  for (const scope of ['project', 'user']) {
-    if (scope !== target.scope) {
-      try { add(scope, getTarget({ agent, scope, cwd, home, env }).configRoot); }
-      catch (error) { candidates.push({ scope, error: error.message, reason: 'Location unresolved.' }); }
-    }
-    if (agent === 'opencode' && scope === 'user' && env.OPENCODE_CONFIG_DIR) {
-      add(scope, path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'opencode'));
-    }
-    const bases = [scope === 'project' ? projectRoot : home];
-    if (scope === 'user' && agent === 'gemini' && env.GEMINI_CLI_HOME) bases.push(path.resolve(cwd, env.GEMINI_CLI_HOME));
-    if (scope === 'project' && ['codex', 'opencode', 'omp', 'antigravity'].includes(agent)) {
-      for (let dir = path.resolve(cwd); dir !== projectRoot && path.dirname(dir) !== dir; dir = path.dirname(dir)) {
-        bases.push(dir);
-        if (agent === 'opencode') add(scope, path.join(dir, '.opencode'));
-      }
-    }
-    for (const base of bases) for (const folder of aliases[agent] || []) {
-      if (scope === 'user' && (agent === 'omp' || agent === 'hermes' || folder === '.agent' ||
-          (agent === 'copilot' && folder === '.claude'))) continue;
-      add(scope, path.join(base, folder));
+  const scope = target.scope === 'project' ? 'user' : 'project';
+  try { add(scope, getTarget({ agent, scope, cwd, home, env }).configRoot); }
+  catch (error) { candidates.push({ scope, error: error.message, reason: 'Location unresolved.' }); }
+  if (agent === 'opencode' && env.OPENCODE_CONFIG_DIR) {
+    add('user', path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'opencode'));
+  }
+  const { user = [], project = [], cwd: launch = [], ancestors = [] } = aliases[agent] ?? {};
+  for (const folder of user) add('user', path.join(home, folder));
+  if (agent === 'gemini' && env.GEMINI_CLI_HOME) add('user', path.resolve(cwd, env.GEMINI_CLI_HOME, '.agents'));
+  for (const folder of [...project, ...ancestors]) add('project', path.join(projectRoot, folder));
+  for (const folder of launch) add('project', path.resolve(cwd, folder));
+  if (ancestors.length) {
+    for (let dir = path.resolve(cwd); dir !== projectRoot && path.dirname(dir) !== dir; dir = path.dirname(dir)) {
+      for (const folder of ancestors) add('project', path.join(dir, folder));
     }
   }
   return candidates;

@@ -127,6 +127,43 @@ test('token lookup ranks equivalent roles separately and discloses incomplete co
   assert.deepEqual(JSON.parse(missing.stdout).matches, []);
 });
 
+test('contrast filtering considers every token before limiting nearest matches', () => {
+  const input = { roles: {
+    a: { color: '#888' }, b: { color: '#898989' }, c: { color: '#878787' },
+    d: { color: '#767676' }, e: { color: '#000' },
+  }, contrast: { background: '#fff', minimum: 4.5 } };
+  const run = (code, helper = false) => {
+    const argv = helper ? [fileURLToPath(new URL('../skills/polishup/scripts/color.mjs', import.meta.url))] : [entry, 'color'];
+    const result = spawnSync(process.execPath, [...argv, 'match', '#888', '--input', '-', '--json'],
+      { input: JSON.stringify(input), encoding: 'utf8', windowsHide: true });
+    assert.equal(result.status, code, result.stdout + result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const ranked = run(0);
+  assert.deepEqual(ranked.matches.map(item => item.role), ['d','e']);
+  assert.equal(ranked.contrast.excluded, 3);
+  assert.ok(ranked.matches.every(item => item.ratio >= 4.5));
+  assert.deepEqual(run(0, true), ranked);
+  input.contrast.minimum = ranked.matches[0].ratio;
+  assert.equal(run(0).matches[0].role, 'd');
+  input.contrast.minimum += 1e-9;
+  assert.equal(run(0).matches[0].role, 'e');
+  delete input.roles.e;
+  assert.equal(run(1).status, 'no-match');
+  input.roles.unknown = { color: 'var(--ink)' };
+  assert.equal(run(3).status, 'incomplete');
+  delete input.roles.unknown;
+  input.contrast.background = 'transparent';
+  const unknown = run(3);
+  assert.deepEqual(unknown.matches, []);
+  assert.equal(unknown.contrast.excluded, 0);
+  assert.match(unknown.limitations.join(' '), /background/i);
+  input.contrast = { background: '#fff' };
+  run(2);
+  input.contrast = { background: '#fff', minimum: 3, typo: true };
+  run(2);
+});
+
 test('invalid palette contracts fail explicitly', () => {
   for (const sample of [null, '  ', 'a\nb', 'x'.repeat(257)]) {
     const input = roleInput();

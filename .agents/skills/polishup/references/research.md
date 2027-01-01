@@ -8,11 +8,26 @@ Inspect the brief and relevant existing work. Identify the deliverable, audience
 
 Separate stated requirements, observed conditions, assumptions, and unresolved choices. Ask when a consequential gap has no defensible default. Otherwise state material assumptions and continue. Public research cannot establish a private preference or authorize a redesign. For a source-only transformation, check the method against available guidance. Seek additional evidence when uncertainty or a requirement warrants it. Keep outside facts out of the transformed content.
 
+## When to stop research
+
+For mixed tasks, reuse one investigation across domains when the source supports each conclusion. A product walkthrough can show wording and interaction together. It cannot prove that a private API supports the same action. Check the version, market, locale and state before transferring evidence. Refresh stale or conflicting facts. Keep unresolved claims out of the deliverable.
+
+Follow explicit research and host requirements first. For discretionary research, name the decision and the observation that would change it. If another example would only repeat an established pattern, use the evidence in hand.
+
+| Decision | Start with | Stop or narrow the result |
+| --- | --- | --- |
+| Visual hierarchy | Actual content, user task and project conventions. Consult comparable products for an unresolved interaction and galleries for composition | Once the layout supports the task and the hardest content fits, further inspiration is optional. A static reference leaves behavior unverified |
+| Localized wording | The action behind the label, product glossary and approved examples in the same locale. Check usage when terms imply different commitments | Stop when the term, actor and outcome agree. If product behavior is unknown, preserve uncertainty |
+| Version support | Project targets, lockfile and deployments. Check official docs and release notes for the applicable version | Stop when the supported path and exceptions are clear. Local success on a newer runtime leaves the older target unverified |
+| Consequential claim | Original evidence for the population, period and unit. Seek independent evidence if credible accounts disagree | Explain the remaining disagreement or narrow the claim. Repeated citations to one study count as one source |
+
+For conflicting sources, distinguish intended behavior from observed behavior. If documentation promises export but a role cannot access it, check permissions and rollout scope before changing copy. A public feature page alone cannot establish access for everyone.
+
 ## Research methods and failure modes
 
 Start from the task and the decisions it requires. Look for applicable professional methods, quality criteria, standards, and relevant examples. Investigate concrete failures alongside successful practice, including documented AI-output problems. Do not frame every query to confirm that a pattern is bad. If the field lacks reliable AI-slop research, use established failure criteria without inventing a blacklist or claiming prevalence.
 
-Choose sources for their role:
+Match the source to the question.
 
 - Official documentation establishes supported behavior, requirements, and version-specific methods.
 - Original research or a sound synthesis supports findings within its methods, population, and conditions.

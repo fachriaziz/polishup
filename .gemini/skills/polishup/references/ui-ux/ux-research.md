@@ -26,9 +26,20 @@ Framing can evolve during exploration. If a sketch reveals missing data rather t
 
 Describe relevant behavior and conditions, not invented demographic biographies. Domain expertise, product familiarity, use frequency, language, permissions, and access needs can affect decisions independently.
 
-For complex work, identify the trigger, desired end state, inputs, decisions, handoffs, tools, and consequential exceptions. Inspect workarounds: an accompanying spreadsheet may reveal missing functionality or a necessary approval. Determine a step's purpose before removing it as friction. Use a diagram only when it clarifies complexity.
+For complex work, identify the trigger, desired end state, inputs, decisions, handoffs, tools, and consequential exceptions. Inspect workarounds: an accompanying spreadsheet may reveal missing functionality or a necessary approval. Determine a step's purpose before removing it as friction. Use a diagram only when it clarifies complexity. When another person or service controls the outcome, [trace both sides](#service-blueprints-and-user-flows).
 
 Use mental models to describe how users expect objects, terms, steps, status, and consequences to work. Compare these expectations with observed behavior. Clicks alone do not reveal motives. Preserve familiar conventions and explain necessary differences.
+
+## Service blueprints and user flows
+
+Use the smallest view that explains the risk. A [journey](https://www.nngroup.com/articles/user-journeys-vs-user-flows/) follows a goal across channels. A flow follows decisions in one task. A [service blueprint](https://www.nngroup.com/articles/service-blueprinting-faq/) connects visible steps to the people and systems behind them. A short trace is enough for a single handoff.
+
+- **Start and return.** Identify what triggers the task and what the person should see if they come back midway from a notification, another device or a saved link.
+- **Ownership.** At each consequential transition, identify who can act, which record confirms the change, what each party sees and when an option stops being valid. Check product rules before assuming cancellation, payment or retry is possible.
+- **Interruption.** Follow a plausible late, duplicated or conflicting event. Keep the last confirmed state visible, explain uncertainty and provide a supported next step. Check the [interaction states](interaction-design.md#define-relevant-states) and [return path](information-architecture.md#check-navigation-and-task-flows).
+- **Evidence.** Test the hardest transition with safe data when authorized. Verify both sides when available. If only one is observable, flag the assumption about the other. Do not turn a hypothesis into a new feature.
+
+For example, compare [pickup and merchant actions](design-sources.md#restaurants-and-order-handoffs). A customer opens an old cancellation link after staff mark an order ready. Recheck the current order before presenting an action. If cancellation is unavailable, show the confirmed status and a valid alternative. Trace a similar delay in [account recovery or refunds](design-sources.md#commitment-and-recovery).
 
 ## Assess evidence and assumptions
 
@@ -93,11 +104,13 @@ Choose sample size for the method, participant variation, and risk. There is no 
 
 Reuse established tasks, real content, audience, brand, platform expectations, components, and constraints. A missing design-system file does not make an existing interface a blank slate. Separate missing visual direction from unknown user needs. Resolve gaps that change this task. A missing formal system does not require adopting a complete one.
 
+For unresolved product decisions, adapt the [Double Diamond](https://www.designcouncil.org.uk/resources/framework-for-innovation/) or [Experience Canvas](https://www.atlassian.com/team-playbook/plays/experience-canvas) to the uncertainty. Frame the obstacle, compare distinct solutions on the same content and try the assumption most likely to change the choice. For a repair estimate, compare a full breakdown with a summary that expands. Can someone identify the new charge and total before approving? Revisit the choice if a revised estimate invalidates the test. Skip formal worksheets when the decision is clear.
+
 Before substantial visual work, define enough character, hierarchy, density, and conventions to guide implementation. Turn broad style requests into concrete choices. Do not assign a style from the industry alone. Use [Art Direction](art-direction.md) to research references or compare meaningfully different concepts when the choice warrants it.
 
-Research only gaps that could change the result. Use relevant guidelines, comparable products, and user evidence to answer questions about tasks, interaction, density, content, or identity. Comparing system names or spacing numbers alone does not establish fit. When existing guidance suffices, proceed. A small repair needs no new moodboard or approval cycle.
+For a new product surface or substantial redesign, [research comparable work](art-direction.md#research-visual-references) and test the strongest ideas against the actual task. Reuse recent, relevant research already in context. For a local repair, inspect the affected flow and investigate only gaps that could change the fix.
 
-Use [Visual Design](visual-design.md) for craft choices. Its spacing fallback fills missing spatial choices after context is understood. It does not choose the direction or replace needed research. When evidence or tools are unavailable, state consequential assumptions and keep affected choices provisional. Record useful rationale in the existing deliverable without requiring a separate design-system document.
+Use [Visual Design](visual-design.md) for craft choices. When evidence or tools are unavailable, state consequential assumptions and keep affected choices provisional. Record useful rationale in the existing deliverable without requiring a separate design-system document.
 
 ## Define requirements and success criteria
 

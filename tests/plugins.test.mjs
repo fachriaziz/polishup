@@ -120,11 +120,13 @@ test('Windows npm launchers use Node directly without a shell or PowerShell exec
 test('CLI plugin previews need no host executable, do not alter files and reject unsupported targets', t => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'polishup-plugin-preview-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
-  const result = spawnSync(process.execPath, [cli, 'install', '--plugin', '--agent', 'codex', '--dry-run', '--no-input'], { cwd, encoding: 'utf8' });
+  // The preview must not discover a developer's installed plugins or host CLI.
+  const env = { HOME: cwd, USERPROFILE: cwd, PATH: cwd, SystemRoot: process.env.SystemRoot };
+  const result = spawnSync(process.execPath, [cli, 'install', '--plugin', '--agent', 'codex', '--dry-run', '--no-input'], { cwd, env, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /codex plugin marketplace add fachriaziz\/polishup/);
   assert.deepEqual(fs.readdirSync(cwd), []);
-  const invalid = spawnSync(process.execPath, [cli, 'install', '--plugin', '--agent', 'opencode', '--no-input'], { cwd, encoding: 'utf8' });
+  const invalid = spawnSync(process.execPath, [cli, 'install', '--plugin', '--agent', 'opencode', '--no-input'], { cwd, env, encoding: 'utf8' });
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /Codex|Claude/);
 });
@@ -133,12 +135,15 @@ test('native batches retain completed work and report failed, cancelled and unst
   const { runPlugins } = await api();
   for (const reason of ['Cancelled.', 'host error']) {
     const events = [];
+    const completed = [];
     let calls = 0;
     await assert.rejects(runPlugins({ agents: ['codex', 'claude'], action: 'install' }, {
       resolve: () => ({ executable: process.execPath, prefix: [] }),
       run: async () => { if (++calls === (reason === 'Cancelled.' ? 1 : 4)) throw new Error(reason); },
       report: (agent, args, status) => events.push([agent, args[1], status]),
+      onComplete: agent => completed.push(agent),
     }), error => error.message === reason);
+    assert.deepEqual(completed, reason === 'Cancelled.' ? [] : ['codex']);
     assert.deepEqual(events.map(event => event[2]), reason === 'Cancelled.'
       ? ['cancelled', 'not run', 'not run', 'not run']
       : ['completed', 'completed', 'completed', 'failed']);

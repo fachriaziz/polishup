@@ -13,6 +13,40 @@ The [earlier pilot report](pilot-results.md) records exploratory results and the
 
 Each split is evenly divided between Indonesian and English. Freeze the files and record their hashes before running. Use only dev results to tune. Keep related prompts and any paraphrases in the same family and split. Reserve holdout outputs for a frozen finalist and its controls. Retire exposed holdouts before further tuning.
 
+## Independent product benchmark
+
+Freeze the [criteria](benchmark/protocol.md) and both skill revisions before starting. Copy only [the brief](benchmark/brief.md) and [initial worker](benchmark/worker.mjs) into each disposable workspace. Keep the answer key, other candidates and checks outside the working folder. Use separate sessions for each condition. For the [multi-turn trial](benchmark/transfer.md), supply only [the page](benchmark/shelf.html) and one request at a time.
+
+Inspect submissions before executing them. Run these checks from the repository root only for trusted local fixtures in an isolated environment. The page runner uses the pinned `playwright-core` dependency, blocks external requests and writes screenshots into each candidate folder. Use `CHROMIUM_PATH` for a compatible browser outside the default location.
+
+```sh
+node evals/benchmark/check-worker.mjs path/to/candidate/worker.mjs
+node --test path/to/candidate/worker.test.mjs
+node evals/benchmark/check-page.mjs path/to/candidate
+```
+
+Check that the worker oracle also rejects the original and that each submitted regression test catches a real baseline defect. Treat page probe failures as leads for inspection. Its locators assume the supplied names, common control semantics and the fixture's time formatting. Do not mistake a different valid implementation for a product defect. Review the actual renders and copy blind before matching them to the conditions. The trial evaluates explicit skill use separately from host discovery.
+
+## Cross-domain checks
+
+Use [the development scenarios](workflow.md) to compare skill revisions with explicit invocation. Keep those observations separate from automatic discovery and the final holdout. Run `node --test tests/workflow.test.mjs` for guide retrieval and scope checks. These tests exercise actual links and CLI behavior. Only a model trial can show which guides an agent chooses.
+
+## Engineering checks
+
+Run `node --test evals/engineering/changes.test.mjs` from the repository root. These synthetic examples reuse development fixtures T09, T10 and T12. They compare a baseline and one candidate on legacy values, retry scope, response ordering, preserving validation, shared pricing, compatibility and operation counts. The retry fixture promises failure before delivery. A timeout in a real service needs separate reconciliation.
+
+For an optional framework check, install matching React and React DOM packages in an isolated scratch directory. The reference run used 19.3.1 for both. With the repository's development dependencies installed, run `node evals/engineering/browser.mjs <scratch/node_modules> [chromium-executable]`. Use an absolute path to a compatible browser if the Playwright default is unavailable. This builds a local React fixture and checks filtering, keyboard focus and layout against explicit constraints across five widths. It does not require a running service.
+
+These exercises measure the supplied implementations. They do not measure model performance. For an independent evaluation, keep the candidate and test answers out of the task context and compare equivalent runs in disposable copies.
+
+## Bilingual editorial checks
+
+[Writing cases](writing-cases.jsonl) are separate development examples for editing. Each pair is synthetic, including chat-style drafts and protected quotations. The reference edits show one acceptable outcome, with unchanged controls. They are neither blind test data nor model results.
+
+For manual review, read the candidate without the source for naturalness, clarity, audience fit, economy and consistency with the speaker. Then compare meaning, facts, limits, terminology and tone in both directions. Check any product behavior against the brief. A shorter result can still fail. For a later authorized model comparison, show only the task, locale, relevant constraints and input. Keep reference edits and criteria out of the prompt. Use fresh families for holdout evaluation.
+
+Run `node --test tests/writing.test.mjs` for structural, protected-value and retrieval checks. These do not establish semantic equivalence, naturalness or automatic skill selection.
+
 ## Prepare each trial
 
 1. Start with one host and model. Record versions, revision and skill hash, language, case ID, split, condition, repetition, randomization seed, permissions, network policy, tools, context budget and timeout. Match settings across conditions for a case. Disable network for T03 and T11. Allow public primary sources for T15. Never submit private fixture contents to external services.
@@ -22,11 +56,20 @@ Each split is evenly divided between Indonesian and English. Freeze the files an
 
 ## Confirm prompt assembly before model trials
 
-For Codex app-server, run `node --test evals/codex-preflight.mjs` from a development checkout. Use `CODEX_BIN` for the absolute path of a trusted native executable if the command is a shell wrapper. Tested with Codex CLI 0.163.0. This optional check needs loopback access. It starts a disposable local receiver, uses an empty configuration directory and sends no request to a model. The receiver checks a unique marker in a temporary skill copy, then intentionally rejects the request. It retains no prompt text.
+For Codex app-server, run `node --test evals/codex-preflight.mjs` from a development checkout. Use `CODEX_BIN` for the absolute path of a trusted native executable if the command is a shell wrapper. Tested with Codex CLI 0.163.0. This optional check needs loopback access. It starts a disposable local receiver with an empty configuration directory. The receiver checks separate markers in the entry and Writing rules, then intentionally rejects each request. It retains no prompt text and sends nothing to a model.
 
-The negative control selects no environments. The positive control uses the default workspace. Confirm the marker appears only in the positive request. If either check fails, inspect the installed host contract before spending inference quota. Keep shell access and external actions disabled independently of workspace discovery. Never loosen host trust to make a trial pass.
+The probe checks a project skill, a local marketplace plugin and both together. Each run uses a disposable `CODEX_HOME`. The plugin fixture includes the skill, manifests and icon. Hooks and remote plugins stay disabled. Each copy has a unique marker. With both installed, explicit selection and literal shortcuts must load only the intended copy. The project shortcut is `$polishup`. The plugin shortcut is `$polishup:polishup`.
 
-This checks the explicit skill body only. Verify the expected catalog, reference access and isolation again in the actual trial environment. If the first trial lacks required evidence, pause that comparison immediately. Exclude contaminated runs, retain the failure reason and count the consumed attempts.
+| Codex CLI 0.163.0 | Project skill body | Plugin skill body |
+| --- | --- | --- |
+| Selected skill, no environments | Absent | Present |
+| Selected skill, default workspace | Present | Present |
+| Literal shortcut, default workspace | Present | Present |
+| Plain name, implicit writing request or near miss | Absent | Absent |
+
+None should preload Writing rules or the search glossary. For the last three cases the probe also checks the catalog path and reports whether the full description is visible. [Codex defaults vary by version](https://developers.openai.com/codex/skills/).
+
+This probe stops before model selection. A missing body on an ordinary prompt says nothing about later implicit activation. If checks fail, inspect the host contract before model trials. Keep shell access and external actions disabled for the probe. Never loosen host trust to make a trial pass. Verify catalog, reference access and isolation again in actual trials. Pause a comparison if evidence is missing, exclude contaminated runs and count consumed attempts.
 
 ## Activation
 
@@ -48,7 +91,7 @@ Keep per-run raw input, output and cached token counts, elapsed milliseconds, to
 
 ## Local checkout probe
 
-Run `node --test evals/checkout.cjs` with Node 22+, an available Playwright package and Chromium. Use a matching Playwright browser where possible. For an existing external setup, `NODE_PATH` can point to its node_modules directory and `CHROMIUM_PATH` to a trusted browser executable. This optional probe is separate from `npm test`. It installs nothing.
+Run `node --test evals/checkout.cjs` with Node 22+, the repository's pinned `playwright-core` dependency and Chromium. Use a matching Playwright browser where possible. Set `CHROMIUM_PATH` to a trusted browser executable if needed. This optional probe is separate from `npm test`. It installs nothing.
 
 The [runner](checkout.cjs) loads the trusted [synthetic checkout](fixtures/checkout.html) offline. A local payment stub records effects by order key and loses the first response. Each viewport gets a working control and four independent mutations. The narrow clipping defect must disappear at desktop width. A failed control invalidates the comparison. The checks cover this fixture only. They cannot establish skill activation, general accessibility or real payment safety.
 

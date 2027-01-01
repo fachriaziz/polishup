@@ -1,65 +1,67 @@
 # Multilingual Writing
 
-Use for translation, localization, transcreation, source-meaning checks, or language-specific delivery requirements. Reuse established audience and style decisions. Use [Accessibility & Inclusive Writing](accessibility-and-inclusion.md) when access barriers or representation need separate attention.
+Use this guide for translation, localization and creative adaptation. Follow the project's decisions about audience and style. For Indonesian and English, check [local conventions](language-conventions.md#choose-a-language-standard) and [mixed terminology](language-conventions.md#code-switching-and-terminology). See [Accessibility & Inclusive Writing](accessibility-and-inclusion.md) for questions about access or representation.
 
 ## Choose the adaptation approach
 
-Identify source and target languages, relevant variety or locale, purpose, and permitted changes when they affect the result. Reuse the existing brief and terminology. A short task does not require a separate localization plan.
+For localization, start with what people can do in the product. Check the source and target languages, regional conventions and any limits on what you can change. Use the brief and the project's glossary. A short edit rarely needs a separate plan. [Research the target locale](language-conventions.md#research-the-target-locale) when choosing language-specific patterns. For parallel versions, [compare the same decision](language-conventions.md#compare-bilingual-copy).
 
-| Approach | Primary obligation | Boundary |
+| Approach | Goal | What to check |
 | --- | --- | --- |
-| Translation | Convey source meaning in appropriate target-language expression | Syntax and idiom may change. Unsupported additions, omissions, and commitments are not authorized |
-| Localization | Adapt content and relevant conventions for a locale | A language is not one country. Formatting a value does not authorize changing it or inventing a local fact |
-| Transcreation | Rework expression for an agreed communicative or persuasive effect | Establish creative freedom. A rewritten slogan may no longer preserve each statement individually |
+| Translation | Express the original meaning in natural language | Change grammar and idioms as needed. Preserve claims, conditions and commitments |
+| Localization | Adapt wording and conventions to a particular audience | Check the region as well as the language. Preserve values when changing their format and verify local facts |
+| Transcreation | Rewrite creative work to have the intended effect on a new audience | Agree on how much can change. A new slogan may convey a different promise |
 
-Terminology can vary. Clarify important conflicts between preserving source meaning and creative adaptation rather than silently choosing one.
-
-Preserve the intended relationship, register, and effect using suitable target-language forms. A joke, honorific, metaphor, or address can need a different expression. Use relevant language and cultural evidence instead of national stereotypes. Flag an unresolved consequential nuance or seek qualified review.
+Ask which goal takes priority if a creative change would alter an important claim. A joke, title or form of address may need different wording to preserve the relationship between writer and reader. Check how the intended audience uses the language. Avoid assumptions based on nationality.
 
 ## Check meaning against the source
 
-For a customer notice, “Tim kami belum dapat memastikan apakah 12 pesanan akan tiba hari Senin” can become “Kami belum bisa memastikan 12 pesanan akan tiba hari Senin” when a conversational register fits. In English, “We can't yet confirm whether 12 orders will arrive on Monday” preserves the uncertainty. “12 orders will arrive late” invents a delay. Keep direct quotations intact when the brief protects them.
+Consider a delivery notice. “We can't yet confirm whether 12 orders will arrive on Monday” can become “Kami belum bisa memastikan apakah 12 pesanan akan tiba pada hari Senin.” Both versions leave the arrival date open. “12 orders will arrive late” invents a delay.
 
-Keep a reliable source version. Compare consequential passages for actors, actions, recipients, negation, quantities, time, conditions, certainty, attribution, and defined terms. Check omissions, additions, untranslated text, and technical terms used with the wrong meaning. Fluent target wording can still carry the wrong message.
+Keep the source handy. Compare who does what, who receives it, how much, when and under which conditions. Check negation, certainty, attribution and defined terms. Look for omissions, additions, untranslated text and technical terms used in the wrong sense.
 
-For example, translating "Administrators may export selected records" as "All users can export every record" changes permission, actor scope, and content scope. Restore those distinctions even if the target sentence sounds fluent.
+For example, “Administrators may export selected records” limits both who can export and which records they can export. “All users can export every record” removes both limits.
 
 Preserve names, diacritics, identifiers, placeholders, and quotations according to their role. Distinguish transliteration, an official translated name, and a new translation when relevant. If the source is ambiguous or appears wrong, ask or flag the issue instead of silently correcting it while claiming source fidelity. Use [Content & Evidence](content-and-evidence.md#preserve-meaning-when-summarizing-or-revising) for questions about preserving source meaning.
 
 ## Review target-language quality
 
-For Indonesian product copy, match the established register and the action. Avoid switching between formal and informal address across a flow. Do not force a pronoun into a short label.
+Resolve an ambiguous translation by checking what the control does. “Apply” can mean “Terapkan” for a filter or “Lamar” for a job. Use the same term for the same action in labels, help and error messages.
 
-- “Dengan hadirnya fitur ini, pengguna kini dapat dengan mudah melakukan proses pengunduhan” can become “Kini Anda bisa mengunduh laporan” if the feature is new and the object is a report. Use “Unduh laporan” on the button.
-- “Payment failed” means “Pembayaran gagal”. If confirmation was lost, use “Payment status unknown” or “Status pembayaran belum diketahui”. Offer “Cek status pembayaran” only for a lookup. If the button resubmits, flag the mismatch. Remove any prompt to pay again after confirmation.
-- “Refund requested” can become “Pengembalian dana sudah diajukan”. “Dana sudah masuk” claims the recipient has received the money. Preserve the actual stage even when space is tight.
-- “Retry failed uploads” can become “Coba lagi untuk berkas yang gagal diunggah”. Use “Coba lagi” when the failed items are already clearly identified. Verify the action excludes successful uploads.
-- “Belum ada pesanan” fits an empty order history. “Tidak ada pesanan yang cocok dengan filter ini” fits an active filter with no matches. Keep the filter editable.
+In Indonesian, keep the form of address consistent throughout a task. A product announcement might say “Kini Anda bisa mengunduh laporan.” The button only needs “Unduh laporan”. In a casual app, “Yuk, buat daftar pertama” can welcome a new user. After a failed save, “Daftar belum tersimpan” tells them what happened.
 
-Avoid translating an English slogan or discourse marker word for word. Read the result as a standalone message, then compare the implied action and commitment to the source.
+| English | Indonesian | When to use it |
+| --- | --- | --- |
+| Payment failed | Pembayaran gagal | The failure is confirmed |
+| Payment status unknown | Status pembayaran belum diketahui | Confirmation is missing. The payment may have gone through |
+| Check payment status | Cek status pembayaran | The button looks up the payment. Flag a button that submits it again and remove prompts to pay again after confirmation |
+| Refund requested | Pengembalian dana sudah diajukan | The request has been submitted. “Dana sudah masuk” would mean the money has arrived |
+| Retry failed uploads | Ulangi unggahan yang gagal | Retry only the files that failed. Use “Coba lagi” if the list already shows just those files |
+| Upload queued | Unggahan masuk antrean | The upload is waiting to start |
+| File uploaded | Berkas sudah diunggah | The upload is complete |
+| No orders yet | Belum ada pesanan | The order history is empty |
+| No orders match these filters | Tidak ada pesanan yang sesuai dengan filter ini | The current filters exclude all orders. Let people change the filters |
 
-Check whether wording, register, terminology, grammar, and conventions fit the target audience and intended use. [Bilingual revision and monolingual review](https://translation.ec.europa.eu/languages-and-translation-european-commission/translation-quality_en) check source correspondence and target suitability respectively. Neither replaces the other. Adapt the method without requiring an institutional workflow.
+Read the translated message on its own, then compare it with the source. Check whether the wording sounds natural, preserves the writer's [voice](voice-and-tone.md) and makes the same promise. Be especially careful with slogans and idioms. [Bilingual revision and monolingual review](https://translation.ec.europa.eu/languages-and-translation-european-commission/translation-quality_en) answer different questions.
 
-Preserve specialist depth where required. Subject expertise, language proficiency, literacy, and cultural familiarity are distinct. Avoid flattening an author's character or replacing local expression with a generic assistant voice. Use [Voice & Tone](voice-and-tone.md) for expressive decisions.
+Readers may know the subject well but be less familiar with the language or local conventions. Keep the technical detail they need. If an error could change a decision, seek review from someone who knows the subject and the language pair. Check each language pair separately.
 
-Prioritize important or uncertain passages, considering the language pair, subject, and source quality. Use qualified bilingual or subject review when errors could affect decisions or actions. Check actual capability for less-supported language pairs instead of assuming performance transfers from another pair.
-
-Another generated version, translation back into the source language, model agreement, or a favorable score can reveal problems but does not prove correctness or independent verification. State what was checked and the affected uncertainty when adequate review is unavailable. Do not claim a verified or publication-ready translation without the necessary evidence.
+Translating back into the source language, consulting another model or checking a quality score can reveal problems. None proves the translation is correct. Explain what you checked and what remains uncertain. Only call a translation ready to publish if the review supports that claim.
 
 ## Preserve values and delivery requirements
 
-Resolve ambiguous numeric dates from verified context. Do not guess whether a date uses day/month or month/day. Preserve quantities when adapting decimal separators, units, currency, or time presentation. An actual conversion or change to locale-specific facts needs a reliable basis.
+Use the source to check whether a date lists the day or month first. If the order is unclear, ask. Keep amounts and times unchanged when adapting decimal separators, units and currency formats. Verify any conversion or change to local facts.
 
-Keep a reusable message together so translators can reorder placeholders and change agreement. Supply speaker, action and variable meanings. Use the target locale's [plural categories](https://unicode-org.github.io/icu/userguide/format_parse/messages/), including fractional values if supported. A special zero message is a product decision. For example, “No files selected” may invite a choice, while “0 files uploaded” describes a result. Preserve placeholder identities and check expansion with real values. For one simple message pair, the [optional text check](../tools.md#optional-text-check) can compare named placeholders. Use the project parser for plural branches or catalogs.
+Keep a reusable message together. Check each translation placeholder for changes to its name, delimiters or count. Allow reordering for natural grammar. Supply speaker, action and variable meanings. Use the target locale's [plural categories](https://unicode-org.github.io/icu/userguide/format_parse/messages/), including fractional values if supported. A special zero message is a product decision. For example, “No files selected” may invite a choice, while “0 files uploaded” describes a result. Check expansion with real values. For one simple message pair, the [placeholder check](../tools.md#check-missing-placeholders) can locate differences in named variables. Use the project parser for plural branches or catalogs.
 
 Distinguish a [calendar date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDate) from an instant. A birthday should keep its day across time zones. A scheduled call needs an explicit zone or audience-local rendering. Check examples near midnight before converting.
 
 Identify relevant language changes and text-direction needs. For mixed scripts, isolate dynamic names or IDs using the platform’s bidirectional text support. Inspect adjacent punctuation and numbers in the rendered sentence. Preserve required characters and diacritics. Word translation alone does not verify mixed-direction rendering, assistive-technology pronunciation, or language-switch behavior. Not every borrowed word requires different language markup. Applicable exceptions matter.
 
-Writing supplies meaning, language identification, alternatives, and adaptation constraints. UI/UX checks presentation and interaction. Engineering checks encoding, semantics, direction, plural handling, associations, and rendered behavior. Report these implementation needs without claiming they have been built or tested.
+Use Writing to check meaning, language, alternatives and what may change. Use UI/UX to check how the text looks and how people interact with it. Use Code to check encoding, semantics, text direction, plural forms, label associations and rendering. Distinguish recommendations from changes you've made and tested.
 
 ## Verify the requested result
 
 Check the target against both the source and the intended use. Preserve the authorized degree of adaptation, and keep facts, conditions, values, names, and placeholders intact unless a change was expressly required and supported.
 
-For review-only work, identify the affected source/target passage, the discrepancy or suitability problem, its consequence, and a proposed correction or question. A request to translate does not automatically require an accessibility audit or complete product-localization assessment.
+For a review, show the source and translation side by side. Explain the issue, its effect and how to fix it, or ask about the missing context. Keep the review within scope. A translation alone rarely calls for a full accessibility or localization audit.

@@ -78,7 +78,7 @@ In practical or business copy, prefer digits for quantities, measurements, price
 
 Use a current language authority when uncertain. For example, [EYD V](https://ejaan.kemendikdasmen.go.id/eyd/) distinguishes the separate preposition in "di kantor" from the attached prefix in "dijual". Do not apply that distinction to every occurrence of "di".
 
-Apply [required writing rules](rules.md#required) in every language. Never use em dashes (U+2014) or semicolons (U+003B) in authored prose. Preserve the logical relationship when recasting. For example, “Save failed. Your draft is still here.” states two facts. “Keep this tab open until the upload finishes” preserves a condition. Use a list for complex items as suggested by the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/semicolons). Preserve protected strings. Flag suspected errors in quotations without silently changing attributed words.
+Apply [required writing rules](rules.md#required) in every language. Preserve the logical relationship when recasting. For example, “Save failed. Your draft is still here.” states two facts. “Keep this tab open until the upload finishes” preserves a condition. Use a list for complex items as suggested by the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/semicolons). Preserve protected strings. Flag suspected errors in quotations without silently changing attributed words.
 
 ## Check flow and readability
 

@@ -1,6 +1,16 @@
 # Diagnosis and review
 
-For a review, report findings without edits. For a repair, reproduce the defect when practical and verify the fix through the affected entry point. Start with the requested change and its contract.
+For code review, report findings without edits. When debugging, reproduce the defect when practical and verify the fix through the affected entry point. Start with the requested change and its contract.
+
+## Systematic debugging
+
+Capture the smallest safe reproduction with expected and observed outcomes, input, version, configuration and timing. If a live incident requires mitigation, separate containment from the root cause. Protect evidence and avoid replaying real writes.
+
+Trace one failing and one working case through the same boundaries. Locate the first divergence. If data disappears between storage and view, inspect the stored value, serialized field and rendered branch before changing all three. Collect only the evidence needed, redacted at source.
+
+For each plausible cause, predict an observation that distinguishes it from the alternative. Vary one factor. If the response already contains the right value, a database patch cannot explain the display defect. If reproduction fails, narrow the environment difference or add a bounded diagnostic in scope. Report hypotheses as uncertain.
+
+For intermittent failures, control order, clocks or random seeds. Force both completion orders and record what each caller observes. If repeated patches expose different shared assumptions, revisit ownership. Remove temporary probes and repeat the original path after the fix. See [Google SRE](https://sre.google/sre-book/effective-troubleshooting/) and [Superpowers](https://github.com/obra/superpowers/tree/v7.1.0/skills/systematic-debugging).
 
 ## Review staged changes and other revisions
 
@@ -28,6 +38,12 @@ For prose, use a [text baseline](../tools.md#optional-text-check) when existing 
 | Assuming arrival order matches user intent | Complete the older request last. Check the final state, cancellation and cleanup. |
 | Returning an empty list on an error | Check whether a caller incorrectly treats unavailable data as a successful empty result. |
 
+## Review duplicate code and policy boundaries
+
+Before merging two paths, check for distinct contracts. A small adapter that scopes requests to one tenant can prevent cross-tenant reads. Check [the direct path](implementation.md#review-code-complexity) before removing it.
+
+For duplicate code, try a plausible change to one policy. A maximum file size shared by upload and import may diverge if imports support larger archives. Share the size calculation if its semantics match. Keep independently owned limits at their respective boundaries. Check the exact limit and one byte above it through each affected entry point.
+
 ## Review the scope
 
 For each surprising change, identify the requirement or failure it addresses. Look for a new public option without a consumer, a second source of truth, dependencies for built-in operations, or a repo-wide rewrite caused by running a formatter. Suggest removal only after checking who depends on it. A small patch can also be incomplete if it fixes only the visible caller.
@@ -44,9 +60,13 @@ For a working interface, follow a meaningful action through the actual route, ha
 - Check the relevant failure boundary. A rejected request must not leave optimistic success behind. Confirm what happens to edits, focus and recovery. Preserve native link, button and form behavior where appropriate.
 - A screenshot match can conceal an image substituted for accessible content or invisible controls layered over it. Check real text, keyboard interaction and [responsive behavior](../ui-ux/responsive-design.md#check-responsive-behavior) when those are part of the deliverable. A static illustration has different requirements.
 
+For frontend implementation, map the [reference design](../ui-ux/design-systems.md#design-system-generation-and-design-to-code-checks) to actual tokens, components and states. Compare matching content at the intended viewport, an intermediate width and a constrained layout. Check loaded fonts, alignment, clipping, focus visibility, disabled states and long translations. Recheck another use of the same component.
+
+For interactive changes, use the intended input method where possible. A narrow viewport establishes layout only. For drag behavior test cancellation, loss of pointer capture, focus loss and scroll conflicts. Check keyboard alternatives and reduced motion where applicable. Distinguish simulated touch from a physical device and report untested conditions. See [Impeccable audit](https://github.com/pbakaus/impeccable/blob/b6ac55db8e4d880695f2a5f03dc39e9facf0e839/skill/reference/audit.md).
+
 ## Challenge the evidence
 
-Derive expected values independently. For a documented 25% discount on 80, assert 60. Computing the expected value with the production helper hides defects in that helper. Use a small table of input and expected outcome when it makes boundary cases easier to review.
+For a regression test or unit test, derive expected values independently. When a threshold matters, cover the boundary and values on both sides. For a documented 25% discount on 80, assert 60. Computing the expected value with the production helper hides defects in that helper. Use a small table of input and expected outcome when it makes boundary cases easier to review.
 
 When feasible, observe the regression check fail for the intended reason before the repair, then pass with the repair and a nearby valid case. Prefer an observable effect over a mock call count unless the count is itself contractual. Check that the code path runs with actual registration and configuration. Review blanket snapshot updates and test deletions against the requested change.
 

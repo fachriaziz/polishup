@@ -12,7 +12,7 @@ Measure system timing separately from perceived speed, predictability and effort
 
 ## Choose loading feedback
 
-Choose feedback for the affected area, expected delay and variation, measurable progress, risk, and content that remains usable. Prefer product evidence over fixed timing rules.
+Choose feedback for the affected area, expected delay and variation, measurable progress, risk, and content that remains usable. Prefer product evidence over fixed timing rules. For animated indicators, [check interruption and reduced motion](motion-design.md#choose-motion-checks).
 
 | Situation | Starting treatment | Important limit |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Consider bandwidth, devices, and optional deferred media. Report file size or du
 
 ## Preserve work during interruptions
 
-Identify what should survive delay, connection loss, expiry, refresh, or switching tasks, and what the product actually supports.
+Identify what should survive delay, connection loss, expiry, refresh, or switching tasks, and what the product actually supports. For disconnected work, check [offline mode and reconnection](#offline-mode-and-reconnection).
 
 | Evidence | Honest status |
 | --- | --- |
@@ -77,6 +77,12 @@ Identify what should survive delay, connection loss, expiry, refresh, or switchi
 Retain usable content and input during temporary interruptions where permitted. Privacy, permissions, expiry, and storage can limit retention. Promise recovery after closing or signing in again only when supported.
 
 For an unconfirmed consequential action, use [Interaction's safe-retry guidance](interaction-design.md#retry-without-duplicating-consequences). Prefer a supported status check over a potentially duplicating retry. Reconnection alone does not establish success or current validity. Bound supported retries and explain when another action is needed. Avoid endless waiting and repeated notices.
+
+## Offline mode and reconnection
+
+Identify what can be read, edited or queued offline and how recent cached content is. Mark local changes that still need sync. Keep sensitive data within the supported account and storage policy. Never promise offline saving without durable storage.
+
+Make an edit, disconnect before acknowledgment and reconnect after another device changes the same item. Verify that retries do not duplicate work or silently overwrite a newer version. Retain both versions where supported and offer a clear conflict resolution path. Test a reload with pending work and an expired session. Use [interruption states](#preserve-work-during-interruptions) to describe what survived.
 
 ## Support long-running operations
 

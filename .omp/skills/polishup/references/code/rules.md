@@ -1,24 +1,29 @@
 # Code rules
 
-## Before adding code
+Start with [scope and correctness](#scope-and-correctness). Use [anti-slop checks](#anti-slop-checks) to investigate unnecessary complexity and misleading evidence.
 
-- Identify the gap at the real entry point and what must stay unchanged. Questions and reviews do not authorize patches.
-- Check whether correcting an input, removing an obsolete override or using an existing option solves the problem. Otherwise change the responsible implementation directly. Prefer compatible project facilities, platform features and installed packages before building another mechanism.
-- For a local fix, start at the affected symbol and nearest caller or test. Widen the search if the evidence points elsewhere. Avoid creating a generator, dependency, framework, migration or public setting for a one-off edit.
-- Keep each changed hunk tied to a requirement, a real dependency, a safeguard or verification. Compare the final diff with the starting state and the requested outcome. Remove only your unrelated formatting, lockfile churn and extra refactors. Preserve others' edits, including changes in the same file.
+## Scope and correctness
 
-## Preserve correctness
+### Before adding code
 
-- Preserve contracts, safeguards, stored data and callers. Refactors preserve behavior. Corrections address the defect and necessary related work.
-- Keep boundaries that enforce policy or isolate side effects. Similar code can represent different rules. Share logic when it must change together.
-- For version-sensitive choices, identify supported targets and check official documentation for those versions. Verify uncertain APIs, imports and package identity. Prefer stable supported patterns. Avoid unrelated migrations.
-- Keep control flow readable. Name important units and states. Explain non-obvious constraints and preserve required notices. Remove redundant narration, dead branches and scratch code introduced by the change.
-- Propagate failures or handle them deliberately. Avoid swallowed exceptions, invented fallback data, unbounded retries, timing guesses and hardcoded success. Preserve validation, access checks and cleanup. Wait for observable completion.
-- Exercise the behavior a user relies on. Derive expected results from the contract. Never hide a regression by loosening assertions, suppressing errors, bypassing types or mocking the behavior under test. If an expectation must change, identify the requirement that changed first. Keep a case that would still catch the original failure when applicable.
+Identify the requested outcome and a case that could disprove it. For a local change, check the affected path directly. For new projects, shared changes or uncertain failures, [choose the depth](workflows.md#choose-the-depth) by consequence and reversibility.
+
+Trace the reported behavior from the real entry point to the responsible code and a caller or test. Check whether correcting an input, configuration or stale override solves it. Reuse compatible project facilities before adding a dependency or public option.
+
+Refactors preserve behavior. For fixes, identify what must change and which callers rely on the rest. Compare the diff with the starting state. Keep necessary caller updates and other people's edits. Remove your own unrelated churn.
+
+### Preserve correctness
+
+- Preserve stored data, access checks, validation, cleanup and failure handling. Share logic only when the rules must change together. Check supported versions against primary documentation when compatibility matters.
+- Distinguish missing, empty, zero, false and failed results. A lost response can hide a successful write. [Check retry safety](correctness.md#retries-and-concurrent-edits) before repeating a side effect.
+- Derive expectations from the contract. Exercise the failing case and a nearby valid one through an actual caller when possible. Never silence failures, weaken assertions or mock away the behavior under test. Explain any changed expectation.
+- For review, [identify the requested revision](review.md#review-staged-changes-and-other-revisions). For changes, run required checks and widen coverage with impact. Ask about unresolved behavior or data choices when they affect the fix.
+
+Before delivery, check for speculative work, hidden failures and tests that merely mirror the implementation. Follow [anti-slop checks](#anti-slop-checks) when these risks arise. Match [verification](verification.md#test-strategy) to the claim and [check the rendered result](review.md#trace-a-frontend-action) for visible changes.
 
 ## Anti-slop checks
 
-For an anti-slop code review, trace the cost of each pattern to an actual caller or maintenance task.
+For an anti-slop code review, trace the cost of each pattern to an actual caller or maintenance task. For examples and exceptions, choose [structure](patterns.md#abstraction-and-structure), [maintenance](patterns.md#maintenance-and-compatibility), [runtime](patterns.md#state-and-failure-handling) or [test evidence](patterns.md#weak-tests-and-evidence).
 
 Keep complexity that protects a real guarantee. A passing example alone cannot establish correctness.
 
@@ -33,12 +38,8 @@ Keep complexity that protects a real guarantee. A passing example alone cannot e
 | A sleep that makes a flaky test pass | Wait for the actual event. Keep justified deadlines, scheduling and bounded retry backoff |
 | Empty collections on failure, truthiness defaults and optimistic success before persistence | Distinguish failure, missing, empty, zero and false. Confirm the write or handle rollback and uncertain outcomes |
 | Tests that only check mocks, copy implementation logic or refresh every snapshot | Assert an independently derived outcome through a real caller. Explain contract changes before updating expectations |
-| Renaming for taste, comments describing syntax and stale commented-out versions | Follow local conventions. Keep rationale, units, constraints and required notices. Apply [Writing rules](../writing/rules.md) to new prose |
+| Renaming for taste, comments describing syntax and stale commented-out versions | Follow local conventions. Keep rationale, units, constraints and required notices. Apply [Writing rules](../writing/rules.md#required) to new prose |
 | Unused imports, debug output, scratch files, hardcoded demo responses and abandoned stubs | Clean up work introduced by the change. Keep operational logs, fixtures, evidence and unrelated user work. Regenerate artifacts through project tooling |
 
-Confirm consequential unresolved behavior, compatibility or data choices before dependent changes. The number of affected files alone does not require approval. Continue necessary caller updates. Avoid arbitrary limits on helpers, dependencies, function length or tests.
-
-Choose the smallest check that could expose the mistake. For a label, inspect the rendered text and accessible name. For logic, use the closest existing test and cover the failing input plus a nearby valid case. Add lasting coverage when it protects a real contract. Run required suites and widen checks for shared or consequential changes. Stop once the remaining uncertainty cannot affect the decision. Avoid one-off frameworks, benchmark scripts and reports for routine edits.
-
-For disputed scope, compare [local and shared fixes](implementation.md#choose-the-scope-from-the-failure). A short diff can omit a caller or erase a necessary distinction. For simplification, [test the direct path](implementation.md#review-code-complexity). For a change review, [select the right revision](review.md#review-staged-changes-and-other-revisions).
+For disputed scope, compare [local and shared fixes](implementation.md#choose-the-scope-from-the-failure). For simplification, [test the direct path](implementation.md#review-code-complexity).
 

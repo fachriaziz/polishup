@@ -40,6 +40,21 @@ Before adding a color, compare it with resolved roles from the same project, the
 
 Supply 1 to 64 roles without pairs or harmony fields. Keep the source alias and location beside each role in your notes. The tool ranks up to three candidates by OKLab distance. Zero means equal measured colors. Equal colors can serve different purposes, and even the closest candidate may be unsuitable. Check consumers and contrast before substitution. Unresolved colors produce incomplete coverage and exit 3. A ranked result does not establish a contrast pass.
 
+### Filter tokens by contrast
+
+To filter color tokens for one resolved background, add a `contrast` object to the match input. Use a minimum appropriate to the role. For example, run `node scripts/color.mjs match "#888" --input tokens.json --json` with the following normal-text candidates.
+
+```json
+{
+  "roles": { "soft": { "color": "#888" }, "body": { "color": "#767676" } },
+  "contrast": { "background": "#fff", "minimum": 4.5 }
+}
+```
+
+Here the exact color misses the target and `body` qualifies. The helper filters all resolved candidates using [unrounded ratios](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) before ranking. `contrast.excluded` counts below-target roles. `omitted` counts eligible candidates beyond the first three. A complete search with no qualifying role returns `no-match` and exit 1. Unresolved inputs return exit 3, even if some roles qualify.
+
+Recheck the mapped role in every relevant state. For [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), identify the information needed to recognize a component or state and the actual adjacent colors. A qualifying label alone cannot verify a checkmark or focus ring.
+
 ## Generate candidates
 
 Use single-line role names without control characters. Provide UTF-8 JSON through `--input <file>`, or pipe it with `--input -`. The 1 MiB input, 64-role and 128-pair limits bound execution, not palette design. Unknown fields and invalid role/pair references are rejected.

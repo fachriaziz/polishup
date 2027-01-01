@@ -106,6 +106,12 @@ Keep optional feedback proportionate, controllable, and consistent with preferen
 
 Inspect repetition and competing audio. Let people understand or preview a consequential optional sound choice without startling them. Sound production and hardware alarm design remain specialist work.
 
+## Haptic feedback
+
+Choose a tactile cue only when the event benefits from feedback without looking, such as crossing a meaningful selection boundary. Reuse [platform haptics](https://developer.android.com/develop/ui/views/haptics/haptics-principles) and respect settings. Coordinate the cue with the visible change. Avoid buzzing on every frame, stacking duplicate signals or implying success before confirmation.
+
+Test rapid repeats, cancellation and a device with haptics unavailable or disabled. Keep the result perceivable through text, state and accessibility feedback. A recording cannot establish how the vibration feels. Check on a supported device before claiming timing or intensity works.
+
 ## Balance media quality and loading
 
 Prioritize useful content and controls. Optional media or third-party players should not block unrelated work. A poster/static alternative can keep a page useful while media is deferred.

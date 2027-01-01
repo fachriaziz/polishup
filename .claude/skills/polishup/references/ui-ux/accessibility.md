@@ -57,6 +57,10 @@ Inspect relevant states, themes, images behind text, and user settings. A dark p
 
 ## Specify accessible structure and labels
 
+Compare the visual hierarchy with headings and [landmark regions](https://www.w3.org/WAI/tutorials/page-structure/regions/). If a reader jumps to the main content, will they encounter the page title, relevant controls and first meaningful item? For an article, keep its title and introduction with its body inside the main region. Check the actual reading order when a wide table changes into narrow records. Preserve the association between each label and value.
+
+Inspect the accessible name, role and state before and after a change. If a quantity sits inside a button, verify whether the control name includes it or a separate status conveys it clearly. Check the actual announcement when possible. An accessibility tree can expose a mismatch but cannot prove what a screen reader says.
+
 Specify what each important element is, its name, state/value, relationships, and changes. Headings, regions, groups, lists, tables, field instructions, and errors need meaningful delivered structure. Bold text is not automatically a heading. Aligned numbers do not automatically form an accessible table.
 
 Prefer suitable native controls and HTML semantics for web work. Add ARIA where needed to express missing meaning, rather than putting roles and labels on everything. A custom control needs its expected name, role, state, relationships, keyboard behavior, and compatibility checks. [ARIA APG](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/) explains that a role alone does not add behavior and overrides can remove useful meaning. Its examples require testing with the relevant browsers, assistive technologies, and touch/mobile conditions before production use.
@@ -72,13 +76,15 @@ Follow [APG keyboard conventions](https://www.w3.org/WAI/ARIA/apg/practices/keyb
 - Keep exposed states synchronized with actual expansion, selection, checking, or operation. An annotation or ARIA attribute does not implement the behavior.
 - Give controls a usable name and associate needed help or errors. Avoid overriding visible wording with an unrelated or unnecessarily verbose name, or hiding a usable control from assistive technology while leaving it keyboard-focusable.
 
-For updates, distinguish routine status from an urgent alert. Preserve a way to inspect important messages, avoid announcing every increment, and do not move focus merely to announce progress. Use [Interaction Design](interaction-design.md#give-accurate-feedback) for feedback and deliberate focus changes. Check actual accessibility information and behavior. Annotations describe intended support.
+For updates in a live region, distinguish routine status from an urgent alert. Preserve a way to inspect important messages, avoid announcing every increment, and do not move focus merely to announce progress. Use [Interaction Design](interaction-design.md#give-accurate-feedback) for feedback and deliberate focus changes. Check actual accessibility information and behavior. Annotations describe intended support.
 
 These semantics apply to the web. Native interfaces need equivalent platform support. UI/UX specifies meaning, operation, and focus behavior. Engineering implements them. A mockup can describe requirements but cannot prove they work.
 
 ## Support input and focus
 
-Provide required functions through supported keyboard and alternative input paths. A hidden gesture, hover, precision, or rapid sequence should not be the sole route. Reuse [Interaction's criteria](interaction-design.md#accessibility-requirements-and-pattern-guidance) and [Input methods](responsive-design.md#support-different-input-methods).
+Tab into the busiest state, including sticky headers, open toolbars and temporary notices. Check where focus returns when a selected record disappears. [WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) concerns complete obstruction of the focused component by author-created content. Check focus visibility separately. Partial obstruction can still impair use.
+
+Check keyboard focus order and visibility after opening, dismissing and recovering from an error. Provide required functions through supported keyboard and alternative input paths. A hidden gesture, hover, precision, or rapid sequence should not be the sole route. Reuse [Interaction's criteria](interaction-design.md#accessibility-requirements-and-pattern-guidance) and [Input methods](responsive-design.md#support-different-input-methods).
 
 Keep focus perceivable and logically managed when elements open, close, disappear, or change presentation. Focus is not selection or activation. Do not trigger an unexpected consequential context change merely on focus.
 

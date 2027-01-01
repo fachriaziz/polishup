@@ -129,7 +129,8 @@ export async function notify(agent, scope, send, {
     const key = createHash('sha256').update(root + ':' + agent).digest('hex');
     const file = path.join(cache, key + '.json');
     const required = ['SKILL.md', 'references/writing/rules.md', 'references/code/rules.md',
-      'references/ui-ux/rules.md', 'references/ui-ux/visual-defaults.md'];
+      'references/ui-ux/rules.md', 'references/ui-ux/visual-defaults.md',
+      'references/live.md', 'references/live-editor.md', 'references/live-replies.md'];
     const missing = required.find(name => !fs.statSync(path.join(skill, name), { throwIfNoEntry: false })?.isFile());
     await withClaim(file, async () => {
       const seen = read(file);

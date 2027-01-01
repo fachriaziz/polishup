@@ -1,13 +1,17 @@
 # Writing rules
 
-Apply to authored deliverables and prose reviews, including documents, interface text, translations and comments. Brief status and completion notes follow the shared rules, including both punctuation bans. Match reader, purpose, language, medium and voice.
+Apply the [required checks](#required) to the requested text. For [anti-slop editing](#anti-slop-defaults), preserve the author's intent.
 
 ## Required
 
-- Never use em dashes (U+2014) or semicolons (U+003B) in authored or revised prose. This includes asides, lists, headings and creative work. Recast the clause, split independent thoughts, use parentheses for a short aside or turn a complex series into a list. Do not substitute a double hyphen, en dash or comma splice.
-- Preserve exact quotations, immutable strings, data and required syntax. Apply the rule to editable text inside code or markup. Review reports violations without modifying source. Avoid quoting a violation when a location suffices.
-- Preserve actors, negation, dates, units, numbers, scope, conditions, certainty and attribution. Keep a proposal distinct from a shipped feature. Never invent experience, opposing views, consensus, credentials, citations or examples presented as facts.
-- Check what each source actually supports, including implied benefits. State what remains unknown. Do not agree to please the reader or manufacture a debate around a settled fact.
+Write for the intended reader, medium and locale. For a revision, preserve the author's voice and approved wording outside the requested change. In review, leave the original intact. Reuse context to establish the reader's next decision, language, relationship, channel, format and hard limits. Ask only when a missing fact changes the message or commitment. Keep effective wording unchanged.
+
+- Compare actors, negation, quantities, dates, conditions, attribution and certainty with the source. Keep proposals distinct from shipped features. Check implied promises against the product's actual behavior.
+- By default, avoid em dashes (U+2014) and semicolons (U+003B) in editable prose. Follow explicit user or project style. Preserve exact quotations, immutable strings, data and required syntax. Recast the sentence where needed.
+- Keep exact control labels, commands and translation placeholders. Read the result on its own, then compare it with the source. A clean punctuation scan cannot verify a claim or translation.
+- For a [button](product-copy.md#name-the-action-and-its-consequence), name the action. For an [error or status](product-copy.md#write-an-error-message-or-status-update), explain what is known and what the reader can safely do next. Never invent a recovery option.
+- Before drafting and on delivery, check each [writing task](writing-tasks.md#choose-a-writing-task) for unsupported claims, formulaic padding and misplaced tone. For [humanization](editing-patterns.md#humanize-a-draft), fix a specific reader problem and [compare the result](editing-patterns.md#verify-the-rewrite) to the original. No style cue proves authorship.
+- Apply [language conventions](language-conventions.md#choose-a-language-standard) for the deliverable. Use [locale research](language-conventions.md#research-the-target-locale) for new campaigns, other languages, unfamiliar usage or consequential ambiguity. Go straight to that guide if local search misses the language. Check each language in a bilingual piece on its own.
 
 ## Make the first sentence useful
 
@@ -17,7 +21,7 @@ When revising one line across turns, keep the wording the user approved and chan
 
 ## Anti-slop defaults
 
-Apply anti-slop writing checks to the intended voice and audience. Keep a phrase or structure that expresses a real distinction, matches the intended voice or supports navigation. Mandatory rules above still apply.
+For copywriting, check the offer, audience and next step. For prose, try removing the suspect phrase. Keep it if the edit changes who acts, what is promised, the author's rhythm or how people find the next step. “You can cancel until 18:00” already gives a useful condition. Replacing it with “Cancel anytime” changes the promise. For a whole page, [audit the promise and evidence](writing-tasks.md#audit-copy-in-context). For a specific problem, compare [paired examples and exceptions](editing-patterns.md#humanize-a-draft).
 
 | Watch for | Repair |
 | --- | --- |
@@ -40,6 +44,6 @@ Apply anti-slop writing checks to the intended voice and audience. Keep a phrase
 
 ## Check the result
 
-Compare the revision to its source. Keep reasoning, exceptions, technical precision and examples that teach a distinct case. Expand a missing step when brevity would leave the reader guessing. Scan final editable prose for both prohibited characters, including tables and labels. For longer artifacts, see the [optional text check](../tools.md#optional-text-check). Repair only affected passages.
+Compare the revision to its source. Keep reasoning, exceptions, technical precision and examples that teach a distinct case. Expand a missing step when brevity would leave the reader guessing. Check editable prose, tables and labels against the chosen style. For longer artifacts, see the [optional text check](../tools.md#optional-text-check). Repair only affected passages.
 
-Use [product copy](product-copy.md) for offers and feedback, [language and style](language-and-style.md) for sentence repairs or the [index](index.md) for other decisions. [Humanizer](https://github.com/blader/humanizer) and [Paralect](https://www.paralect.com/blog/signs-of-ai-slop-in-writing) provide editing examples. [Pew](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) describes aggregate patterns. The punctuation ban is PolishUp house style. No detector target or vocabulary quota applies.
+Use [product copy](product-copy.md) for offers and feedback, [language and style](language-and-style.md) for sentence repairs or the [index](index.md) for other decisions. [Humanizer](https://github.com/blader/humanizer) and [Paralect](https://www.paralect.com/blog/signs-of-ai-slop-in-writing) provide editing examples. [Pew](https://www.pewresearch.org/data-labs/2026/08/20/how-much-of-the-internet-is-written-with-ai/) describes aggregate patterns. Punctuation is a house style choice. No detector target or vocabulary quota applies.

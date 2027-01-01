@@ -6,10 +6,27 @@ Use for controls, action scope, states, validation, feedback, recovery, and inte
 
 - [Actions and consequences](#define-actions-and-consequences), [controls](#make-controls-recognizable), and [priority](#set-action-priority)
 - [States](#define-relevant-states) and [feedback](#give-accurate-feedback)
+- [Onboarding](#onboarding-and-permission-denial) and [AI assistance](#ai-interaction-and-user-control)
 - [Validation](#prevent-errors-and-validate-input) and [recovery](#provide-useful-recovery)
 - [Safe retries](#retry-without-duplicating-consequences) and [cancel, undo, and compensation](#distinguish-cancel-undo-and-compensation)
-- [Notifications and confirmations](#choose-notifications-and-confirmations), [background work](#keep-complex-and-background-work-understandable)
+- [Notifications and confirmations](#choose-notifications-and-confirmations), [destructive actions](#destructive-actions-and-delete-confirmation), [background work](#keep-complex-and-background-work-understandable)
 - [Behavior checks](#check-interaction-behavior) and [accessibility requirements](#accessibility-requirements-and-pattern-guidance)
+
+## Onboarding and permission denial
+
+Start with the first useful outcome. Let people attempt the task with the minimum required setup. Explain unfamiliar actions where they occur. Keep optional tours skippable and accessible later. Check [onboarding](https://developer.android.com/design/ui/mobile/guides/patterns/onboarding) from a fresh start, a deep link and a returning session.
+
+Request [access](design-ethics.md#explain-permissions-and-data-use) when the capability is needed. If location access is denied, offer a manual search where supported. If access is indispensable, explain the blocked step, preserve work and show how to proceed without an automatic prompt loop. Test refusal, later revocation, account changes and return after setup.
+
+Follow the first success through repeat use, interruption and exit. Resume the right draft for the right account. A reminder should reopen the relevant item and handle stale or missing content. Make optional reminders easy to stop. Check what remains after sign-out or cancellation.
+
+## AI interaction and user control
+
+Identify what assistance adds to the existing task and keep a direct path when possible. Explain what context is used, what the system can change and which outputs need review. Distinguish a suggestion, a partial response, an approved action and a confirmed result. Avoid unsupported confidence scores.
+
+Before a consequential action, show the target, scope and changes. Respect existing authorization. Let people inspect, edit, dismiss or stop where supported. Explain any work that continues. Preserve manual edits across retries and make it possible to [correct a bad result](https://learn.microsoft.com/en-us/agents/design-guidelines/human-centered-design) without starting over.
+
+Test a plausible wrong suggestion, a stale source and an interrupted action. If a draft was generated but delivery failed, keep the draft and show the delivery state. Check for duplicates before resending. Never treat generated prose as evidence of an external effect.
 
 ## Define actions and consequences
 
@@ -63,6 +80,8 @@ Choose the distinctions relevant to this task. States can coexist. Refreshing on
 
 Unloaded content is not empty. A filtered result describes only that subset. Keep useful read-only data visible where authorized. A lost connection leaves transaction status uncertain until reconciled.
 
+For a [handoff](ux-research.md#service-blueprints-and-user-flows), separate the request, acceptance and completed result. For example, a return can be approved while a refund is still pending. Show the amount, destination and expected update only when confirmed. Let people find the same record after leaving. [Baymard's research on account self-service](https://baymard.com/research-articles/accounts-and-self-service-ux-research-2026) covers tracking and returns. Verify local policies separately.
+
 Keep the affected region local. If one panel fails, preserve usable neighbors. When a filter returns no matches, leave the filter visible and easy to change. Distinguish denied access from an empty collection without revealing protected records. See [Carbon empty states](https://www.carbondesignsystem.com/building-blocks/core/patterns/empty-states) and [state-specific copy](../writing/product-copy.md#name-the-action-and-its-consequence).
 
 ## Give accurate feedback
@@ -74,6 +93,8 @@ Make feedback available through relevant access modes, not only color, sound, an
 An optimistic update shows the expected result before server confirmation. Use it for low-risk, reversible actions only when failure can be handled. Define pending feedback, rollback, retained input, and an explanation. If two edits overlap, failure of the first must not restore a snapshot over the second. Reconcile affected records and filtered lists. Prefer confirmed updates when predicting the server result would duplicate complex policy. See [concurrent optimistic updates](https://tkdodo.eu/blog/concurrent-optimistic-updates-in-react-query). Wait for confirmation when a false success could mislead an important decision. Progress measurement and waiting patterns belong in [Performance](performance.md).
 
 ## Prevent errors and validate input
+
+Start with the decisions the form asks people to make. [Baymard's checkout research](https://baymard.com/blog/checkout-flow-average-form-fields) supports reducing unnecessary fields before compressing steps. In a delivery flow, keep the address until pickup actually replaces shipping. Reconfirm any change in price or delivery time. For several errors on one page, consider the [W3C guidance on listing errors](https://www.w3.org/WAI/tutorials/forms/notifications/) with matching inline messages and links to the affected fields. A single local edit may need only its own error and correction.
 
 Expose important requirements before commitment. Distinguish required input, accept legitimate formats, and preserve meaningful names or identifiers when normalizing presentation.
 
@@ -89,6 +110,18 @@ For inline editing, distinguish leaving a field from committing a change. Blurri
 
 Place correctable errors near their controls. A summary can help locate multiple errors but does not replace local explanation. Preserve valid entries and useful focus. Explain what a positive check proves: valid syntax does not establish deliverability, authorization, or successful payment.
 
+### Booking dates and time slots
+
+For a future visit or pickup, test a past date, an earlier time today, the last valid slot and a closed day in the service's time zone. Check the end time where duration matters. A field can accept a valid date that the service cannot use. Keep historical entry available in tasks that need it.
+
+Recheck availability and cutoffs when committing or exporting. On changes, invalidate stale selections and downloads, explain what changed and retain unrelated input. Distinguish a venue being open from a specific event being available. A saved personal plan does not reserve capacity.
+
+### Sample data and personal records
+
+Use an empty state or keep demo data in a separate preview. A badge alone cannot prevent examples from changing personal results. Keep sample rows out of live balances, counts, reminders, filters and exports. If a sandbox intentionally mixes examples with edits, make that scope explicit and keep it separate from the live workspace.
+
+Test the transition from a fresh start to one real record using disposable local data. Predict the totals from that record alone. Save, reload, edit and remove it. Check the list, summary, detail and any export against the same scope. An intentionally empty list should stay empty after reload. Never discard existing records based on guessed sample names.
+
 ## Provide useful recovery
 
 Explain what is affected, what remains intact, and the useful next action. A service failure, expired session, forbidden action, invalid entry, and edit conflict need different recovery. Avoid unsupported causes, blame, or recovery-time promises.
@@ -97,7 +130,7 @@ Offer an action that can change the situation: correct input, reauthenticate, re
 
 ### Retry without duplicating consequences
 
-For an unconfirmed consequential request, provide a way to check or reconcile its status before another commitment. Loss of payment confirmation does not establish a failed payment. [Safe-retry guidance](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) explains the underlying uncertainty. Verify [duplicate protection and conflict handling](../code/correctness.md#retries-and-concurrent-edits) before promising a safe retry.
+For an unconfirmed consequential request, provide a way to check or reconcile its status before another commitment. Check payment status after a timeout before allowing a retry. A missing confirmation can hide a successful charge. Test both outcomes to avoid a duplicate payment. [Safe-retry guidance](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) explains the underlying uncertainty. Verify [duplicate protection and conflict handling](../code/correctness.md#retries-and-concurrent-edits) before promising a safe retry.
 
 When automatic retries are supported, limit them, show waiting status, prevent overlapping submissions, and offer a stop or next action where feasible. Choose retry timing for the service. Disabling a button alone cannot guarantee that an action runs only once.
 
@@ -129,7 +162,25 @@ Group repetitive low-priority notices without hiding distinct important events. 
 
 Use a modal for a focused task or decision that justifies blocking the current view. Frequent work, long comparisons, or tasks needing background context may fit an inline region, panel, or page better. Scrolling alone does not make a modal wrong. [Carbon's modal guidance](https://www.carbondesignsystem.com/building-blocks/core/components/modal/guidelines) illustrates task and sizing choices. Preserve focus, dismissal, return context, and access under the chosen pattern.
 
-For destructive actions, show affected objects, scope, cascading effects and reversibility. Separate destructive actions from routine ones. Repeated trivial confirmations train automatic clicks. Keep promotions and misleading emphasis out of confirmation dialogs. Frequent actions with reliable undo usually need little interruption. For irreversible commitments, help people spot the mistake before acting. Name the action and give cancellation a clear route. See [Apple alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) and [Design Ethics](design-ethics.md).
+### Destructive actions and delete confirmation
+
+Trace each destructive action to the moment data changes. Deleting one saved record, clearing a collection, replacing a draft and removing access can have different consequences even on the same screen. An editor with a Delete button is not itself a confirmation dialog.
+
+| Consequence | Protection | Verify |
+| --- | --- | --- |
+| A reversible local choice | Apply it directly and show the new state | Reversing it restores the previous value |
+| Recoverable removal | Offer an accessible undo or a discoverable restore path. Explain any expiry | Restore the item, its relationships and derived values. A notice alone cannot undo deletion |
+| Irreversible loss, uncertain recovery or a serious effect on others | Before committing, identify the object, scope, consequences and whether recovery is possible. Use a specific action label and a clear cancel path | Cancel leaves the original intact. Confirm applies once to the reviewed scope |
+
+Choose protection proportional to the cost of a mistake. [Google Drive](https://support.google.com/drive/answer/2375102?hl=en) distinguishes moving to trash from permanent deletion. Check the actual product's recovery guarantees. Avoid repeated prompts for routine edits.
+
+For cart removal, test an item with a nondefault quantity or configuration. Reopening the catalog and rebuilding the choice is not undo. Restore the item, options, quantity and recalculated total together. If that cannot be guaranteed, offer a specific inline confirmation with a safe cancel path. Check the last row and any alternate route through quantity controls.
+
+Use a [danger button](https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines) for destructive choices. A lower-emphasis danger color, often red, can distinguish a row action from routine edits. Reserve stronger emphasis for the final destructive commitment. Pair color with explicit wording and a visible focus cue. Keep destructive actions away from repeated taps.
+
+For a [confirmation dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), direct initial focus to a safe choice for hard-to-reverse actions. Prevent an accidental Enter or second tap from accepting the destructive choice. Keep dismissal safe before commitment. If an editor is already open, consider an inline review step that preserves the draft.
+
+Use disposable data. Test cancel, confirm or undo, then reopen or reload if persistence is promised. Check related results, remaining focus and failure feedback. For example, removing one entry can change a shared total. Verify that cancellation preserves both and restoration recalculates the total. See [error prevention](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html) for the scope of the accessibility requirement.
 
 ## Keep complex and background work understandable
 

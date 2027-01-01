@@ -65,7 +65,7 @@ jobs:
           run_id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs" \
             -f "head_sha=$sha" -f branch=main -f event=push -f status=success \
             --jq '.workflow_runs[0].id // empty')
-          test -n "$run_id" || { echo "Run Checks on main before publishing."; exit 1; }
+          test -n "$run_id" || { echo "Checks must pass for the push to main at $sha. Wait for or rerun that push workflow. Manual runs do not qualify."; exit 1; }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"

@@ -68,7 +68,7 @@ test('source plugin contains one portable skill and ready native resources', asy
   assert.ok(claudeMarketplace.description?.trim(), 'Claude marketplace needs a description');
   assert.equal(claudeMarketplace.plugins[0].description, metadata.description);
   assert.equal(payload.files['LICENSE.txt'].toString('utf8'), license);
-  assert.deepEqual(metadata.dependencies, { '@clack/core': '1.6.0', '@clack/prompts': '1.9.0' }, 'Only the CLI prompt libraries are runtime dependencies; the skill and helper remain self-contained');
+  assert.deepEqual(metadata.dependencies, { '@clack/core': '1.6.0', '@clack/prompts': '1.9.0', 'playwright-core': '1.66.1' });
 });
 
 test('npm packs the complete installer directly from source without development files', async t => {
@@ -95,11 +95,20 @@ test('npm packs the complete installer directly from source without development 
   const core = Object.keys(loadPayload(root).files).map(file => 'skills/polishup/' + file);
   const expected = [...core, 'README.md', 'LICENSE', 'package.json', '.opencode/commands/polishup.md',
     'assets/readme/mark.svg', 'PRIVACY.md', 'SECURITY.md',
+    'cli/plus-jakarta-sans.woff2', 'cli/plus-jakarta-sans-OFL.txt',
     'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
     '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
     'cli/plugins.mjs', 'cli/discovery.mjs', 'cli/notices.mjs', 'cli/inventory.mjs', 'hooks/hooks.json', 'hooks/notify.mjs',
-    'cli/index.mjs', 'cli/hosts.mjs', 'cli/detection.mjs', 'cli/menu.mjs', 'cli/prompts.mjs', 'cli/installations.mjs', 'cli/update.mjs'];
+    'cli/index.mjs', 'cli/live.mjs', 'cli/live-runtime.mjs', 'cli/live-session.mjs', 'cli/live-editor.mjs', 'cli/live-agent.mjs', 'cli/live-verification.mjs', 'cli/live.css',
+    'cli/hosts.mjs', 'cli/detection.mjs', 'cli/menu.mjs', 'cli/prompts.mjs', 'cli/installations.mjs', 'cli/update.mjs'];
   assert.deepEqual(packed.files.map(file => file.path).sort(), expected.sort());
+  const guides = ['live.md','live-editor.md','live-replies.md'].map(name =>
+    fs.readFileSync(path.join(root,'skills/polishup/references',name),'utf8'));
+  const [entry] = guides;
+  for (const guide of ['live-editor.md','live-replies.md']) assert.ok(entry.includes(guide));
+  assert.ok(Buffer.byteLength(entry) <= 8700, 'Keep the Live entry at least 40% below the original 14,626 bytes');
+  const live = guides.join('\n');
+  for (const term of ['--browser', 'Copy selected comments', 'OKLCH', 'Review code changes', 'Queue for agent', 'Finish review', 'Additional instructions', 'Critique', 'Copy request', 'Verify changes', 'Save as comment', 'Use option']) assert.ok(live.includes(term), term);
   const included = new Set(packed.files.map(file => file.path));
   const ui = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'))).extensions['com.openai'].interface;
   for (const file of [ui.logo, ui.composerIcon]) assert.ok(included.has(path.posix.normalize(file)), file);

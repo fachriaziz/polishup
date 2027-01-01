@@ -28,6 +28,25 @@ function run(args, input, expected, entry = script) {
   return report;
 }
 
+test('a requested grapheme budget counts clusters and preserves spaces and newlines', () => {
+  const args = ['check', '-', '--max-graphemes', '3', '--guidance'];
+  const sample = 'e\u0301 👩🏽‍💻';
+  const pass = run(args, sample, 0);
+  assert.deepEqual(pass.graphemes, { count: 3, limit: 3 });
+  assert.ok(pass.checks.includes('graphemes'));
+  const over = run(['text', ...args], sample + '\r\n', 1, cli);
+  assert.deepEqual(over.findings.graphemes, { count: 4, limit: 3 });
+  assert.match(over.guidance.graphemes.guide, /#copy-length-and-interface-constraints$/);
+  for (const value of ['0', '4.2', '1e4', '9007199254740992']) run(['check', '-', '--max-graphemes', value], sample, 2);
+  for (const flags of [['--markdown'], ['--baseline', 'x']]) run([...args, ...flags], sample, 2);
+});
+
+test('a clear scan identifies its checks even when the statement is contradictory', () => {
+  const report = run(['check', '-'], 'Payment succeeded but the outcome is unknown.', 0);
+  assert.deepEqual(report.checks, ['emDash', 'semicolon', 'citationResidue']);
+  assert.deepEqual(report.findings, {});
+});
+
 test('CLI and standalone copies give bounded, excerpt-free raw locations', t => {
   const dir = workspace(t);
   const copy = path.join(dir, 'text.mjs');
@@ -53,7 +72,9 @@ test('named variables can move but counts and delimiters matter', t => {
   fs.writeFileSync(source, 'Hello {confidential} {{count}} {{count}} $' + '{item.name}');
   const args = ['check', '-', '--source', source];
   const valid = '$' + '{item.name} {{count}} {confidential} {{count}}';
-  assert.equal(run(args, valid, 0).comparedPlaceholders, true);
+  const matched = run(args, valid, 0);
+  assert.equal(matched.comparedPlaceholders, true);
+  assert.deepEqual(matched.checks, ['emDash', 'semicolon', 'citationResidue', 'placeholders']);
   const changed = run(args, '{count} {{count}} {confidential} {extra}', 1);
   assert.deepEqual(changed.findings.placeholders, { missing: 2, added: 2 });
   assert.ok(!('guidance' in changed));
@@ -64,6 +85,22 @@ test('named variables can move but counts and delimiters matter', t => {
   run(args, '\\{count}', 2);
   fs.writeFileSync(source, 'No variables');
   run(args, 'No tokens', 2);
+});
+
+test('placeholder guidance locates mismatched names without exposing message text', t => {
+  const source = path.join(workspace(t), 'original.txt');
+  const args = ['check', '-', '--source', source, '--guidance'];
+  fs.writeFileSync(source, 'Hi {ok}\r\n\u{1F600} {confidential} {confidential} {old}');
+  const translated = '{confidential} {ok}\n{new} {new}';
+  const report = run(args, translated, 1);
+  assert.deepEqual(report.placeholderLocations.source, [
+    { line: 2, column: 3, missing: 1 }, { line: 2, column: 33, missing: 1 },
+  ]);
+  assert.deepEqual(report.placeholderLocations.target, [{ line: 2, column: 1, added: 2 }]);
+  assert.deepEqual(run(['text', ...args], translated, 1, cli), report);
+  const many = Array.from({length: 12}, (_, i) => '{item' + i + '}').join('');
+  assert.equal(run(args, many, 1).placeholderLocations.target.length, 8);
+  assert.equal(run(args, '{old} {confidential} {confidential} {ok}', 0).placeholderLocations, undefined);
 });
 
 test('guidance keeps review signals distinct and leaves protected code alone', () => {
@@ -110,6 +147,10 @@ test('Markdown scope preserves visible labels, blockquotes and original Unicode 
 test('Markdown ignores balanced syntax and leaves ambiguous punctuation for review', () => {
   const args = ['check', '-', '--markdown'];
   run(args, '[Save &amp; exit](doc;a) `&mdash;` [x](a&#59;b)', 0);
+  run(args, '&ldquo;It&rsquo;s ready&hellip;&rdquo; &ndash; Pro&trade; &bull; &copy;', 0);
+  run(args, 'Harga &euro;9, &pound;8 atau &yen;1200.', 0);
+  assert.deepEqual(run(args, '&euro;9;', 1).findings.semicolon.locations, [{ line: 1, column: 8 }]);
+  assert.deepEqual(run(args, '&hellip;&semi;', 1).findings.semicolon.locations, [{line:1,column:9}]);
   const encoded = run(args, '😀&#8212;x&#x3B;y;\n&mdash;&semi;', 1).findings;
   assert.deepEqual(encoded.emDash.locations, [{ line: 1, column: 2 }, { line: 2, column: 1 }]);
   assert.deepEqual(encoded.semicolon.locations, [
@@ -136,6 +177,43 @@ test('revision comparison matches moved lines beyond the location cap without hi
   assert.equal(run(args, 'Clean', 0).delta.semicolon.removed, 11);
   run(['check', '-', '--baseline', '-'], 'x', 2);
   run(['check', '-', '--baseline', baseline, '--source', baseline], 'x', 2);
+});
+
+test('literal checks allow reordering and report changed figures and quotations without excerpts', t => {
+  const source = path.join(workspace(t), 'source.txt');
+  const before = '😀 12,5% dan 12,5%\r\n“confidential” pukul 08.00. "ok" ٢';
+  fs.writeFileSync(source, before);
+  const args = ['check', '-', '--baseline', source, '--check-literals', '--guidance'];
+  const clean = run(args, '"ok" ٢ 08.00 “confidential” 12,5% dan 12,5%', 0);
+  assert.deepEqual(clean.checks.slice(-2), ['numbers', 'quotations']);
+  const after = '12,5% dan 13,5%\n“confidential!” pukul 08.00. "ok" ٢';
+  const changed = run(['text', ...args], after, 1, cli);
+  assert.deepEqual(changed.findings.numbers, { missing: 1, added: 1 });
+  assert.deepEqual(changed.findings.quotations, { missing: 1, added: 1 });
+  assert.deepEqual(changed.numbersLocations.source, [{ line: 1, column: 3, missing: 1 }]);
+  assert.deepEqual(changed.quotationsLocations.target, [{ line: 2, column: 1, added: 1 }]);
+  assert.equal(changed.guidance.quotations.classification, 'review');
+  assert.equal(changed.guidance.numbers.classification, 'review');
+  assert.equal(fs.readFileSync(source, 'utf8'), before);
+  assert.deepEqual(run(['check', '-', '--baseline', source], after, 0).findings, {});
+});
+
+test('literal checks flag signs, exact punctuation and repeated quotes but cannot detect swapped roles', t => {
+  const source = path.join(workspace(t), 'source.txt');
+  const args = ['check', '-', '--baseline', source, '--check-literals'];
+  fs.writeFileSync(source, '"yes" "yes" -2.5% ٤٥');
+  const changed = run(args, '“yes” +2.5 ٤٦', 1);
+  assert.deepEqual(changed.findings.quotations, { missing: 2, added: 1 });
+  assert.deepEqual(changed.findings.numbers, { missing: 2, added: 2 });
+  fs.writeFileSync(source, '7 arrived and 3 left.');
+  assert.deepEqual(run(args, '3 arrived and 7 left.', 0).findings, {});
+  fs.writeFileSync(source, 'Posisi Anda nomor 7.');
+  assert.deepEqual(run(args, 'Anda berada di urutan ke-7.', 0).findings, {});
+  assert.deepEqual(run(args, 'Nilai Anda -7.', 1).findings.numbers, { missing: 1, added: 1 });
+  for (const bad of ['“open', '"two\nlines"', '“mismatch"', 'close”']) run(args, bad, 2);
+  run([...args, '--markdown'], 'plain', 2);
+  run(['check', '-', '--check-literals'], 'plain', 2);
+  run(['check', '-', '--check-literals', '--source', source], 'plain', 2);
 });
 
 test('unsupported inputs and usage errors cannot produce clean reports', t => {

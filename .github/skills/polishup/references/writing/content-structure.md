@@ -99,7 +99,7 @@ Avoid "first", "second", and "third" narration when it merely forces related ide
 
 Place an example where readers can connect it to the principle. Use a contrasting example only when it explains a meaningful boundary. Diagrams and charts can help, but preserve essential interpretation and appropriate text alternatives. Do not require a new visual for every explanation.
 
-Apply [Writing rules](rules.md) to formatting. Retain emphasis that improves selection or meaning. Remove it when it makes no useful difference.
+Apply [Writing rules](rules.md#required) to formatting. Retain emphasis that improves selection or meaning. Remove it when it makes no useful difference.
 
 ## Remove repetition and check structure
 

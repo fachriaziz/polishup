@@ -45,7 +45,7 @@ Explain recommendations when the basis matters: “For teams with shared approva
 
 Distinguish platform permission, product preference, and legal basis for processing. Technical access does not itself establish legal consent. A product toggle cannot override platform denial.
 
-Connect requests to the task, practical scope, purpose, and material sharing or retention consequences. Request necessary access without unrelated collection. For optional access, permit refusal. Explain affected functionality and genuine alternatives without repeated prompts.
+Connect requests to the task, practical scope, purpose, and material sharing or retention consequences. Request necessary access without unrelated collection. For optional access, permit refusal. Explain affected functionality and genuine alternatives without repeated prompts. Check [the path after denial](interaction-design.md#onboarding-and-permission-denial).
 
 Time requests so their purpose is understandable. A preceding click or extra dialog does not prove comprehension.
 

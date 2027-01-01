@@ -1,6 +1,6 @@
 # Code Implementation
 
-Use the sections relevant to the current decision. They support creation, refinement, and review without prescribing a coding workflow. Apply [Code rules](rules.md). Review findings do not authorize edits.
+Use the sections relevant to the current decision. They support creation, refinement, and review without prescribing a coding workflow. Apply [Code rules](rules.md#scope-and-correctness). Review findings do not authorize edits.
 
 For tracing failures and checking retries, see [Diagnosis and review](review.md).
 
@@ -30,7 +30,7 @@ If a test fails outside the change, establish whether it is related before expan
 
 ### Review code complexity
 
-Trace each proposed wrapper, option or dependency to the caller that needs it. Check registrations, public exports and configuration before declaring it unused. Try the direct path against one ordinary input and the failure the extra layer claims to handle. Remove the layer only when both paths preserve the contract and removal is in scope.
+To spot an unnecessary abstraction, trace each wrapper, option or dependency to the caller that needs it. Check registrations, public exports and configuration before declaring it unused. Try the direct path against one ordinary input and the failure the extra layer claims to handle. Remove the layer only when both paths preserve the contract and removal is in scope.
 
 For example, a copy button can call the existing clipboard helper directly. Keep the rejection handler. Show success only after the write resolves, and keep the value available for manual copy when permission is denied.
 
@@ -48,9 +48,13 @@ For a distributed helper, trace the command to its source, build step and instal
 
 **Abstraction and configuration.** Choose the smallest design that meets the actual requirements and remains understandable. A direct function may suffice where a factory and registry add no present capability. Introduce a shared abstraction when it clarifies ownership, prevents inconsistent policy, or supports required variation. An option needs a real consumer or operating requirement. Inline a constant when its name adds no meaning, but retain names that communicate units, domain concepts, or coordinated values. Judge the information gained, not the number of uses.
 
-**Dependencies.** Compare existing, native, and external solutions by behavior, compatibility, maintenance, security, and implementation cost. A maintained dependency can be simpler than custom protocol or parsing code. Before recommending or installing a package, match the import to the distribution and publisher using official installation docs and available project records. A registry hit alone cannot resolve a [hallucinated dependency](https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen). For added or changed dependencies, check relevant security advisories and supported releases with available tools. A clean scan is not a safety guarantee. Update affected manifests and lockfiles through project conventions without unrelated upgrades. Identify material checks that could not be performed.
+#### Dependency management
 
-**Generated files.** Update the owning source and regenerate affected artifacts through the project's existing process when required. Do not hand-edit output contrary to project policy or regenerate unrelated artifacts. If regeneration is unavailable, identify the affected deliverable and what remains incomplete or unverified.
+Compare existing, native, and external solutions by behavior, compatibility, maintenance, security, and implementation cost. A maintained dependency can be simpler than custom protocol or parsing code. Before recommending or installing a package, match the import to the distribution and publisher using official installation docs and available project records. A registry hit alone cannot resolve a [hallucinated dependency](https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen). For added or changed dependencies, check relevant security advisories and supported releases with available tools. A clean scan is not a safety guarantee. Update affected manifests and lockfiles through project conventions without unrelated upgrades. Identify material checks that could not be performed.
+
+#### Generated files
+
+Update the owning source and regenerate affected artifacts through the project's existing process when required. Do not hand-edit output contrary to project policy or regenerate unrelated artifacts. If regeneration is unavailable, identify the affected deliverable and what remains incomplete or unverified.
 
 ## Correctness
 

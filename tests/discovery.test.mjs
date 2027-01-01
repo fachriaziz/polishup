@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { apply, getTarget, loadPayload, plan } from '../cli/installations.mjs';
+import { discover } from '../cli/discovery.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -22,6 +23,46 @@ function fixture(t) {
   };
   return { home, cwd, env, preview };
 }
+
+test('discovery respects project, nested, launch-only and personal skill locations', t => {
+  const { home, cwd: project } = fixture(t);
+  const cwd = path.join(project, 'app', 'src');
+  const context = { home, cwd, env: {} };
+  const shared = ['.agents', '.agent', '.claude', '.codex', '.opencode', '.windsurf', '.clinerules'];
+  for (const base of [home, project, path.dirname(cwd), cwd]) {
+    for (const folder of [...shared, '.github']) {
+      const dir = path.join(base, folder, 'skills', 'polishup');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'SKILL.md'), 'other');
+    }
+  }
+  const { hashes } = loadPayload(root);
+  function check(agent, expected) {
+    const target = getTarget({ ...context, agent, scope: 'project' });
+    const copies = discover(target, hashes, context);
+    const paths = copies.map(copy => path.relative(home, path.dirname(path.dirname(copy.skillDir))).split(path.sep).join('/'));
+    assert.deepEqual(paths.sort(), expected.sort(), agent);
+    assert.ok(copies.every(copy => !copy.identical && !copy.error &&
+      copy.scope === (copy.skillDir.startsWith(project + path.sep) ? 'project' : 'user')));
+  }
+  const nested = folder => ['project/app/' + folder, 'project/app/src/' + folder];
+  const ancestors = folder => ['project/' + folder, ...nested(folder)];
+  check('omp', ['.agents', '.agent', ...ancestors('.agents'), ...ancestors('.agent'),
+    ...ancestors('.claude'), 'project/app/src/.codex', 'project/app/src/.opencode']);
+  check('pi', ['.agents', ...ancestors('.agents')]);
+  check('claude', ['.claude', ...nested('.claude')]);
+  check('cline', ['project/.claude', 'project/.clinerules']);
+  check('devin', ['.agents', 'project/.agents', 'project/.windsurf']);
+  check('cursor', ['.agents', '.claude', '.codex', 'project/.agents', 'project/.claude', 'project/.codex']);
+  check('copilot', ['.agents', 'project/.agents', 'project/.claude', ...nested('.github')]);
+  check('codex', ['.agents', ...nested('.agents')]);
+});
+
+test('a legacy .clinerules file is not a skill directory', t => {
+  const { cwd, preview } = fixture(t);
+  fs.writeFileSync(path.join(cwd, '.clinerules'), 'Keep existing conventions.');
+  assert.doesNotMatch(preview('--agent', 'cline', '--scope', 'project'), /Warning.*clinerules/);
+});
 
 test('Gemini warns on different shared contents, even with an older receipt, without writing', t => {
   const context = fixture(t);

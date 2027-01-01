@@ -103,19 +103,42 @@ function roleEntries(roles) {
 }
 
 export function matchRoles(literal, input) {
-  fields(input, ['schemaVersion', 'mode', 'roles'], 'token');
+  fields(input, ['schemaVersion', 'mode', 'roles', 'contrast'], 'token');
   validateContext(input);
   const target = parseLiteral(literal);
+  // A distance cutoff first could hide the nearest usable role.
+  const filter = input.contrast;
+  let surface;
+  if (filter !== undefined) {
+    fields(filter, ['background', 'minimum'], 'contrast');
+    validateMinimum(filter.minimum);
+    surface = parseLiteral(filter.background);
+  }
   const matches = [], unresolved = [];
+  let excluded = 0;
   for (const [role, { color }] of roleEntries(input.roles)) {
     const candidate = parseLiteral(color);
     if (candidate.reason) unresolved.push({ role, reason: candidate.reason });
-    else if (target.color) matches.push({ role, color, distance: candidate.color.deltaEOK(target.color) });
+    else if (target.color && !surface?.reason) {
+      const item = { role, color, distance: candidate.color.deltaEOK(target.color) };
+      if (filter) {
+        item.ratio = candidate.color.contrastWCAG21(surface.color);
+        if (item.ratio < filter.minimum) {
+          excluded++;
+          continue;
+        }
+      }
+      matches.push(item);
+    }
   }
   matches.sort((a, b) => a.distance - b.distance || (a.role < b.role ? -1 : 1));
   const limitations = ['Nearest supplied colors only. Verify role, state and contrast before reuse.'];
   if (target.reason) limitations.unshift(target.reason);
-  return { status: target.reason || unresolved.length ? 'incomplete' : 'ranked',
+  if (surface?.reason) limitations.push('Background: ' + surface.reason);
+  if (filter) limitations.push('Contrast covers the supplied background only. Verify other surfaces and states.');
+  const incomplete = target.reason || surface?.reason || unresolved.length;
+  return { status: incomplete ? 'incomplete' : matches.length ? 'ranked' : 'no-match',
+    ...(filter && { contrast: { ...filter, excluded } }),
     mode: input.mode ?? null, method: 'deltaEOK', target: literal, matches: matches.slice(0, 3),
     omitted: Math.max(0, matches.length - 3), unresolved, checks: [], limitations };
 }

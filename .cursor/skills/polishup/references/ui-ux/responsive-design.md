@@ -4,6 +4,27 @@ Use when space, content, language, orientation, or input changes can affect usab
 
 [Breakpoints](#choose-content-based-breakpoints) · [Variable content](#handle-variable-text-and-data) · [Zoom](#support-text-resizing-and-zoom) · [Input methods](#support-different-input-methods) · [Preserving work](#preserve-work-during-layout-changes)
 
+## Adaptive layout across platforms
+
+Choose by available space, posture, input and task. Verify conventions for the actual platform. A tablet in a narrow window can need the same single pane as a mobile app. A touch screen can also have a keyboard and pointer.
+
+| Context | Decision to test |
+| --- | --- |
+| Phone, tablet or foldable | Keep the primary action reachable with the keyboard open. Avoid placing a task across a hinge. Respect system gestures and [Back behavior](motion-design.md#page-transitions-and-gesture-navigation) |
+| Desktop app or resizable workspace | Check split views, window resizing, focus order, shortcuts and a discoverable pointer path. Preserve selection when panes collapse |
+| TV or remote | Show a single clear [focus position](https://developer.android.com/design/ui/tv/guides/styles/focus-system). Traverse rows, overlays and Back with directional keys alone |
+| Wearable | On a [watch](https://developer.android.com/design/ui/wear/guides/foundations/design-principles), prioritize a glance and a short action. Check what remains visible when the screen wakes |
+| Shared kiosk | Test reach, timeout warning, the chance to continue and clearing personal data between sessions |
+| Spatial interface | Keep essential content comfortably in view. Check [comfort](https://developer.apple.com/design/human-interface-guidelines/immersive-experiences), alternative input and an easy return to a stable view |
+
+Test a real change mid-task. Open a record, edit it, narrow the window and expand it again. Check the same record, draft, selection, focus and Back destination against [adaptive quality guidance](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2). Distinguish an emulator check from evidence on physical hardware.
+
+## Right to left layout
+
+Set the base direction from the language and content. Use logical start and end. Mirror directional navigation and reading sequences where expected. Preserve the meaning of logos, physical directions, numbers and media controls. Check conventions for the target locale before reversing a chart or timeline.
+
+Test a translated row containing a name, an order ID, currency and punctuation. [Isolate mixed-direction runs](https://www.w3.org/International/questions/qa-html-dir) where necessary. Verify truncation, alignment, caret movement, copying and focus order. Compare the original values after [localization](../writing/multilingual-writing.md#preserve-values-and-delivery-requirements).
+
 ## Identify changing conditions
 
 Identify what varies: the available region, task, content, language, enlargement, input, orientation, obstructions, and concurrent work. A desktop can have a narrow split window. A large touch device can use a keyboard. Do not infer exclusive capabilities from a device label.
@@ -87,6 +108,12 @@ Inspect short windows and keyboard-open states. Maintain access to the active fi
 
 Use actual platform obstruction behavior, not a universal fixed inset. Under WCAG, 1.3.4 Orientation, AA, permits restriction only when essential. 2.4.11 Focus Not Obscured (Minimum), AA, addresses focused components not entirely hidden by author-created content, with its notes. It does not guarantee full visibility or specify operating-system keyboard behavior.
 
+### Sticky footer and overlay checks
+
+Trigger the state that reveals the bar. Scroll through the middle and end of the content, then Tab and Shift+Tab across its edge. Check the focus ring, label and pointer target together. Extra padding at the end alone can still leave a focused control behind the bar mid-list.
+
+Prefer a separate layout row when space permits. Otherwise account for the actual bar height, wrapping and safe area in the scroll container. Verify focus scrolling after the bar changes height. If it still covers actions in short windows, let it return to the normal flow.
+
 ## Preserve work during layout changes
 
 Preserve relevant item, values, selections, filters, step, expanded regions, pending work, and reading context within supported limits. Restore the relevant item or section rather than exact pixel coordinates.
@@ -95,7 +122,9 @@ Respect persistence, privacy, authorization, and expiry constraints. Engineering
 
 ## Check responsive behavior
 
-For a screenshot-derived layout, vary one real constraint at a time. Try a width between the supplied views, a fallback font, a long translated label or a different supported browser. Watch for a scaled desktop canvas, clipped text hidden by overflow rules and absolute positions tied to one viewport. Adapt the offending group at its actual constraint. Preserve intentional canvases, maps and technical diagrams with appropriate scaling or navigation.
+For web layouts, [check reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) at the applicable equivalent size, including 320 CSS pixels wide for vertically scrolling content. Try a middle width between the design comps. Compare ordinary and unbroken text. If a long identifier displaces the action, check the track minimum, the text item's minimum width and its [wrapping rules](../tools.md#compare-a-component) before hiding overflow. Limit two-dimensional scrolling to content that genuinely requires it.
+
+For a clipped mobile button, check the label and the containing row at the failing width and just above it. For a screenshot-derived layout, vary one real constraint at a time. Try a width between the supplied views, a fallback font, a long translated label or a different supported browser. Watch for a scaled desktop canvas, clipped text hidden by overflow rules and absolute positions tied to one viewport. Adapt the offending group at its actual constraint. Preserve intentional canvases, maps and technical diagrams with appropriate scaling or navigation.
 
 Exercise useful extremes and transitions: narrow/short regions, enlargement, long or localized text, input changes, open overlays, missing or partial content, and return to a previous size. Combine conditions where they could expose a failure, without a full device matrix for every edit.
 

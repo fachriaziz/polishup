@@ -2,13 +2,41 @@
 
 Use to decide whether movement helps, choose its treatment, or evaluate an effect. [Interaction Design](interaction-design.md) defines action and state meaning. Motion defines how the change is presented.
 
-[Timing](#set-timing-and-response) · [Easing](#choose-easing-and-motion-behavior) · [Scrolling](#keep-scroll-driven-motion-usable) · [Reduced motion](#provide-reduced-motion-alternatives) · [Interruption](#check-animation-and-interruption)
+[Motion checks](#choose-motion-checks) · [Timing](#set-timing-and-response) · [Easing](#choose-easing-and-motion-behavior) · [Scrolling](#keep-scroll-driven-motion-usable) · [Reduced motion](#provide-reduced-motion-alternatives) · [Interruption](#check-animation-and-interruption)
+
+## Choose motion checks
+
+Name the trigger, what changes, what stays recognizable and when the result becomes usable. Prefer a direct change for repeated work when it communicates as well. Preserve purposeful expression. For an open direction, [research the visual language](art-direction.md#research-visual-references) and inspect a [working sequence](design-sources.md#app-flows-and-motion) beyond the supplied examples. A still can establish composition alone.
+
+Follow the relevant path. For [timing](#set-timing-and-response), evaluate input response and total delay. For controls, check [microinteractions](#microinteractions-and-ui-feedback). For [direct manipulation](#keep-gestures-and-repeated-input-responsive), reverse the input. For navigation, check [transitions](#page-transitions-and-gesture-navigation). For scroll effects, check [scroll control](#keep-scroll-driven-motion-usable). For a shared system, check [motion tokens](#motion-tokens). For authored sequences, [storyboard the message](graphic-design.md#motion-graphics-and-storyboards).
+
+Verify the result at normal speed and with [reduced motion](#provide-reduced-motion-alternatives) where applicable. For interactive changes, [interrupt the effect](#check-animation-and-interruption) and check the actual state, focus and next action. For linear media, inspect playback, legibility and the final frame. Report anything the available evidence cannot show.
+
+## Microinteractions and UI feedback
+
+Trace input, acknowledgment, pending work and the [confirmed result or recovery](interaction-design.md#give-accurate-feedback). A press can acknowledge contact. A saved indicator needs evidence of a save. Keep focus, hover, press and persistent selection distinguishable without motion. Coordinate any [sound](audio-and-video.md#use-sound-cues-deliberately) or [haptic feedback](audio-and-video.md#haptic-feedback) with the same event.
+
+Open a panel, close it mid-entry, then reopen it immediately. Continue from the visible position. Make focus and input follow the active layer. An old exit callback must never hide the reopened panel, trap focus or leave an invisible layer intercepting taps. Check the same path with transitions disabled.
+
+For overlapping reads, match results to the current request. For writes, [reconcile the real outcome](interaction-design.md#retry-without-duplicating-consequences) before announcing success or retrying. A reversed animation cannot recall a submitted order.
+
+## Page transitions and gesture navigation
+
+Decide whether this is a peer change, a deeper level or a temporary layer. Use the platform's navigation behavior where available. Carry a recognizable anchor into detail only when both views represent the same item. Return to the originating selection and position if still valid. If it disappeared, choose a nearby logical focus target.
+
+Test preview, cancellation and completion separately. During a back gesture, reveal the actual destination without discarding the current draft. Cancel partway and verify selection, scroll, focus and history. Complete once and check that only one destination opens. Repeat with the platform's Back action. Avoid competing edge targets as in [Android predictive back](https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back).
+
+## Motion tokens
+
+Group repeated behavior by purpose, such as entering a layer, dismissing it or moving an item. Reuse a matching project token. For a shared pattern, specify properties, duration or spring parameters, easing, interruption and reduced behavior together. Test a short and a long journey before sharing values. A one-off adjustment rarely needs a new token.
+
+Compare [Atlassian's semantic categories](https://atlassian.design/foundations/motion/applying-motion) with [Fluent's motion guidance](https://fluent2.microsoft.design/motion) for the same behavior. Choose timing in context. Keep [response time](#set-timing-and-response) separate from the duration of the effect.
 
 ## Define the purpose of motion
 
 Identify what people should notice, understand, control, or experience. Feedback, orientation, explanation, attention, and expression are valid purposes. Match the effect to frequency of use and context.
 
-Use local feedback to acknowledge input without implying success. Movement can show a change of location. Repeated decorative effects can interrupt routine work. Compare static changes, short transitions, or longer sequences only when useful. Apply the [checks for decorative motion](visual-defaults.md) before adding new effects. Retain useful feedback and approved motion patterns.
+Use local feedback to acknowledge input without implying success. Movement can show a change of location. Repeated decorative effects can interrupt routine work. Compare static changes, short transitions, or longer sequences only when useful. Apply the [checks for decorative motion](visual-defaults.md#review-common-presets) before adding new effects. Retain useful feedback and approved motion patterns.
 
 [Carbon's motion guidance](https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview) illustrates productive and expressive roles. Its exact values are system choices. Attracting attention does not prove that users understand an action or can find it again.
 
@@ -28,6 +56,8 @@ Identify meaningful start, intermediate, and end states. Determine what persists
 Do not morph unrelated objects into false equivalence. Scaling text or controls can distort them. Fading can remove needed continuity. Choose for the relationship, not physical realism. If exact before/after comparison matters, keep values, annotations, a trail, replay, or another persistent view.
 
 ## Set timing and response
+
+For a filter change, acknowledge the new selection immediately. Keep pending results distinct from confirmed matches. Interrupt a transition with a second choice and check that the latest selection, count and focus agree. Under reduced motion, keep the same feedback without relying on travel or a delayed reveal. A short animation cannot make a stale response correct.
 
 Check when input is acknowledged, how the effect develops, and when the next action is available. Shortening duration does not fix delayed acknowledgment. A smooth animation can still block work.
 
@@ -66,6 +96,8 @@ Persistent context can reduce the need to remember a disappearing state. Evaluat
 ## Keep gestures and repeated input responsive
 
 During dragging or other direct manipulation, keep movement tied to the input. When the user changes direction, continue from the visible position instead of restarting a preset animation.
+
+For drag and drop, show the source, valid destinations and proposed position. Cancel outside a valid target and restore the original order and focus. Check keyboard use and a [single-pointer alternative](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) such as selecting an item and then its destination when dragging is nonessential. A keyboard shortcut alone cannot serve touch users.
 
 Handle immediate reversal, repeated input, changing targets, resizing, late content, and return from background. Avoid queues of obsolete effects and finishing at stale coordinates. Show current state instead of replaying irrelevant missed animation.
 

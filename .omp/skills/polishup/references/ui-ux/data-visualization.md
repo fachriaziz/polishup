@@ -33,6 +33,8 @@ These are alternatives, not universal chart rankings. Chart and table can comple
 
 Visual encoding maps data to position, length, area, color, or another visual property. Prefer aligned positions or lengths for precise comparisons. Use hues for categories and ordered lightness for ordered values. Add numbers or another view when area, angle, or color lacks the needed precision. Never use color alone for essential meaning.
 
+For [chart colors](design-sources.md#color-systems-and-themes), keep category assignments stable across filters. Use a diverging scale only around a meaningful reference such as a target. A map of total orders needs no artificial midpoint. Show an unavailable region differently from zero and test whether a selected series can be mistaken for an alert.
+
 - **Magnitude bars:** normally start at zero on a linear scale. Floating range bars need clear endpoints. Consider dots or a contextual detail view instead of cropped magnitude bars.
 - **Lines and points:** a focused range can expose meaningful variation. Retain extent and context. An axis-break symbol does not automatically prevent exaggeration.
 - **Multiple panels:** use comparable scales for direct magnitude comparison. Clearly identify independent scales when emphasizing within-series patterns.
@@ -40,7 +42,7 @@ Visual encoding maps data to position, length, area, color, or another visual pr
 - **Proportional symbols:** scale area to quantity when area carries the meaning. Proportional radius implies a different relationship. Avoid distorting perspective or decorative volume.
 - **Dual axes:** independent scaling can manufacture apparent agreement. Prefer aligned panels or a justified common transformation where suitable. Otherwise identify series, units, and scales clearly.
 
-[ONS axis guidance](https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines) distinguishes magnitude encodings from lines and points. Its exact styling is house practice, not a universal appearance rule.
+See Datawrapper's examples of [zero baselines for bars](https://www.datawrapper.de/docs/why-our-column-and-bar-charts-start-at-zero) and [scales for line charts](https://www.datawrapper.de/blog/line-charts). Choose a range that keeps the comparison honest.
 
 ## Label data and comparisons
 

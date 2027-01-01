@@ -2,8 +2,16 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // The caller supplies a stable role/instance locator and non-sensitive context tags.
-const styleKeys = ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'rowGap', 'columnGap',
+const numericStyles = ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'rowGap', 'columnGap',
   'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
+const wrapStyles = {
+  overflowWrap: ['normal', 'break-word', 'anywhere'],
+  wordBreak: ['normal', 'break-all', 'keep-all', 'break-word', 'auto-phrase'],
+  whiteSpace: ['normal', 'nowrap', 'pre', 'pre-wrap', 'pre-line', 'break-spaces',
+    'preserve-breaks nowrap', 'break-spaces nowrap'],
+};
+const wrapKeys = Object.keys(wrapStyles);
+const styleKeys = [...numericStyles, ...wrapKeys];
 
 function snapshot({ target, state, theme, locale, content, zoom, revision, variant }, measurement) {
   return { schemaVersion: 1, target, state, theme, locale, content, zoom, revision, variant, measurement };
@@ -140,10 +148,13 @@ function problem(snapshot) {
   if (!m) return 'measurement';
   if (['missing', 'ambiguous', 'no-layout', 'fonts-loading', 'depth-limit', 'transformed', 'shadow-boundary'].includes(m.unavailable)) return m.unavailable;
   if (m.unavailable !== undefined) return 'measurement';
-  if (m.styles !== undefined && styleKeys.some(key => {
+  if (m.styles !== undefined && numericStyles.some(key => {
     const value = m.styles?.[key];
     return typeof value !== 'string' || value.length > 32 || !/^(?:normal|-?\d+(?:\.\d+)?(?:px|%)?)$/.test(value);
   })) return 'styles';
+  // Older snapshots contain only the original numeric properties.
+  if (m.styles && wrapKeys.some(key => Object.hasOwn(m.styles, key)) &&
+      !wrapKeys.every(key => wrapStyles[key].includes(m.styles[key]))) return 'styles';
   if (!Array.isArray(m.viewport) || m.viewport.length !== 2 || !m.viewport.every(positive) || !positive(m.dpr)) return 'viewport';
   for (const key of metrics) {
     const value = m.metrics?.[key];
@@ -168,12 +179,23 @@ export function compare(before, after) {
   const a = before.measurement, b = after.measurement;
   const mismatch = contextKeys.concat('zoom', 'variant').filter(key => before[key] !== after[key]);
   if (Boolean(a.styles) !== Boolean(b.styles)) mismatch.push('styles');
+  else if (a.styles && Object.hasOwn(a.styles, 'overflowWrap') !== Object.hasOwn(b.styles, 'overflowWrap')) {
+    mismatch.push('wrapping');
+  }
   if (a.dpr !== b.dpr) mismatch.push('dpr');
   if (a.viewport.some((size, i) => size !== b.viewport[i])) mismatch.push('viewport');
   if (mismatch.length) return { ...report, reason: 'mismatch', mismatch };
 
   const changes = metrics.filter(key => a.metrics[key] !== b.metrics[key])
-    .map(key => ({ metric: key, before: a.metrics[key], after: b.metrics[key] }));
+    .map(metric => {
+      const before = a.metrics[metric], after = b.metrics[metric];
+      const change = { metric, before, after };
+      if (distances.includes(metric)) {
+        change.trend = before === 0 ? 'introduced' : after === 0 ? 'cleared' :
+          after > before ? 'increased' : 'reduced';
+      }
+      return change;
+    });
   const styleChanges = a.styles && styleKeys.filter(key => a.styles[key] !== b.styles[key])
     .map(key => ({ property: key, before: a.styles[key], after: b.styles[key] }));
   const remaining = Object.fromEntries(distances.filter(key => b.metrics[key] > 0)
@@ -187,8 +209,16 @@ export function compare(before, after) {
     }
     return result;
   }
+  const prior = constraints(a), next = constraints(b);
+  const constraintChanges = [];
+  for (const [index, axis] of ['X', 'Y'].entries()) {
+    if (prior.self[index] !== next.self[index]) constraintChanges.push('self' + axis);
+    if (prior[axis]?.depth !== next[axis]?.depth || prior[axis]?.mode !== next[axis]?.mode) {
+      constraintChanges.push('ancestor' + axis);
+    }
+  }
   return { ...report, status: 'comparable', viewport: a.viewport, unit: 'css-px', changes, remaining, styleChanges,
-    constraints: { before: constraints(a), after: constraints(b) },
+    constraints: { before: prior, after: next }, constraintChanges,
     limits: 'Measurements only. Check visibility, keyboard access and action outcomes separately.' };
 }
 
@@ -213,7 +243,11 @@ export function runCli(args) {
     else {
       console.log('Comparable layout measurements (CSS px)');
       if (!report.changes.length) console.log('No measured size or overflow changes.');
-      for (const change of report.changes) console.log(`  ${change.metric}: ${change.before} -> ${change.after}`);
+      for (const change of report.changes) {
+        const detail = change.trend ? ' (' + change.trend + ')' : '';
+        console.log('  ' + change.metric + ': ' + change.before + ' -> ' + change.after + detail);
+      }
+      if (report.constraintChanges.length) console.log('Changed constraints:', report.constraintChanges.join(', '));
       for (const change of report.styleChanges || []) console.log(`  ${change.property}: ${change.before} -> ${change.after}`);
       if (Object.keys(report.remaining).length) console.log('Remaining distances:', JSON.stringify(report.remaining));
       console.log('Overflow constraints:', JSON.stringify(report.constraints));

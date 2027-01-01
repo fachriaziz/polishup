@@ -1,6 +1,6 @@
 # Review & Revision
 
-Use to diagnose problems, set priorities, choose changes, evaluate feedback, or check revisions. Select relevant checks and topic references. No fixed editing sequence or full-domain read is required.
+For a writing review or revision, diagnose problems, set priorities and check the result. Select relevant checks and topic references. No fixed editing sequence or full-domain read is required.
 
 ## Confirm the requested work
 

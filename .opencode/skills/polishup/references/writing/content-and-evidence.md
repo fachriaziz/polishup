@@ -14,7 +14,7 @@ Use supplied material to develop ideas. If it cannot answer an important questio
 
 ## Connect claims to support
 
-For an important claim, identify the evidence, how it supports the conclusion, and any required assumptions. Distinguish observations, interpretations, recommendations, personal judgments, and hypothetical examples. Label them only when their status is unclear.
+Verify claims against the original evidence, including the population, period and assumptions. A faster export for one sample file cannot establish a time saving for every customer. Distinguish observations, interpretations, recommendations, personal judgments, and hypothetical examples. Label them only when their status is unclear.
 
 Check common inference errors:
 
@@ -86,4 +86,4 @@ Compare important statements and their relationships: actor, action, recipient, 
 
 Check omissions as well as sentences. Dropping an exception, counterfinding, or condition can make an otherwise supported summary misleading. If the limit cannot preserve the essential meaning, identify the trade-off. An appealing rewrite or fluent translation does not establish fidelity.
 
-For creation, resolve consequential gaps before asserting conclusions. For refinement, repair the unsupported claim, inference, or meaning change and retain sound content. For review, distinguish unsupported, contradicted, and not yet verified. Identify the affected claim and what would resolve it. Confident recall, repeated model agreement, and a genuine citation are not independent verification.
+For creation, resolve consequential gaps before asserting conclusions. For refinement, correct unsupported claims only when substantive changes are in scope. For style alone, retain the author's position and flag material concerns separately. [Check meaning after revision](editing-patterns.md#verify-the-rewrite). For review, distinguish unsupported, contradicted, and not yet verified. Identify the affected claim and what would resolve it. Confident recall, repeated model agreement, and a genuine citation are not independent verification.

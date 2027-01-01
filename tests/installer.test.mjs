@@ -77,6 +77,49 @@ test('reinstalling shows the shortcut without rewriting the skill or claiming ac
   assert.doesNotMatch(removed.stdout, /Use PolishUp|Start a new chat|0 failed/);
 });
 
+test('personal previews disclose Live without creating it and setup gives an offline status command', t => {
+  const f = fixture(t);
+  const args = ['--agent', 'cursor', '--scope', 'user', '--no-input', '--plain'];
+  const home = path.join(f.home, '.polishup', 'live');
+  function preview(action, expected) {
+    const result = run([action, ...args, '--dry-run'], f);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, expected);
+  }
+  preview('install', /Live runtime +Install/);
+  assert.deepEqual(fs.readdirSync(f.home), []);
+  const native = run(['install', '--native', '--agent', 'codex', '--dry-run', '--no-input'], f);
+  assert.equal(native.status, 0, native.stderr);
+  assert.match(native.stdout, /Live runtime +Install/);
+  assert.ok(!fs.existsSync(home));
+  const installed = run(['install', ...args], f);
+  assert.equal(installed.status, 0, installed.stderr);
+  const receipt = path.join(home, 'runtime.json');
+  const original = fs.readFileSync(receipt, 'utf8');
+  const launcher = path.join(home, JSON.parse(original).id, 'live-runtime.mjs');
+  assert.ok(fs.existsSync(launcher));
+  assert.ok(installed.stdout.includes('node "' + launcher + '" status'), installed.stdout);
+  preview('install', /Live runtime +Reuse/);
+  preview('uninstall', /Live runtime +Release/);
+  assert.equal(fs.readFileSync(receipt, 'utf8'), original);
+  const project = run(['install', '--agent', 'cursor', '--scope', 'project', '--dry-run', '--no-input'], f);
+  assert.equal(project.status, 0, project.stderr);
+  assert.doesNotMatch(project.stdout, /Live runtime/);
+});
+
+test('an invalid personal Live receipt is reported without writing during preview', t => {
+  const f = fixture(t);
+  const home = path.join(f.home, '.polishup', 'live');
+  fs.mkdirSync(home, { recursive: true });
+  const receipt = path.join(home, 'runtime.json');
+  fs.writeFileSync(receipt, '{}');
+  const result = run(['install', '--agent', 'cursor', '--scope', 'user', '--dry-run', '--no-input'], f);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Preview unavailable.*Incompatible Live receipt/);
+  assert.equal(fs.readFileSync(receipt, 'utf8'), '{}');
+  assert.deepEqual(fs.readdirSync(home), ['runtime.json']);
+});
+
 test('help uses commands appropriate to the package publication status', async t => {
   const f = fixture(t);
   await fs.promises.cp(path.join(root, 'cli'), path.join(f.source, 'cli'), { recursive: true });

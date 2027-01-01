@@ -102,7 +102,7 @@ const runNative = (executable, args, { cwd = process.cwd(), env = process.env } 
 });
 
 export async function runPlugins({ agents, action, scope = 'user', registered = [] }, {
-  resolve = pluginInvocation, run = runNative, report = () => {}, cwd, env = process.env, platform,
+  resolve = pluginInvocation, run = runNative, report = () => {}, onComplete = () => {}, cwd, env = process.env, platform,
 } = {}) {
   const steps = agents.flatMap(agent => pluginCommands(agent, action, scope, env, registered.includes(agent)).map(args => ({ agent, args })));
   let index = 0;
@@ -121,6 +121,7 @@ export async function runPlugins({ agents, action, scope = 'user', registered = 
       }
       index++;
       report(agent, args, 'completed');
+      if (steps[index]?.agent !== agent) onComplete(agent);
     }
   } finally {
     for (const { agent, args } of steps.slice(index)) report(agent, args, 'not run');

@@ -2,7 +2,17 @@
 
 Notable user-facing changes only. Release dates use UTC.
 
-## Unreleased
+## [0.10.0] - 2027-01-01
+
+- Warn about competing skill copies in more project and personal folders. Show shortcuts for Cline, Devin Desktop, Hermes and Copilot CLI.
+- Route mixed reviews and edits by target. Coordinate interface states, copy and code while preserving author preferences and checking failure paths.
+- Expand guidance on design research, motion, repeated UI patterns, English and Indonesian editing, ambiguous translations, conflicting sources and shared code boundaries.
+- Improve English and Indonesian guide search across domains. Keep Live controls out of unrelated results, including accessibility queries about live regions. Read multiple guide sections together without repeating overlapping content.
+- Filter nearby color tokens by contrast. Show overflow trends and constraint changes in layout comparisons.
+- Compare numbers and quotations in plain revisions and locate mismatched translation variables without printing their names. Ignore common Markdown punctuation entities while still flagging encoded em dashes and semicolons.
+- Preview PolishUp Live on local pages with element and area selection, comments, temporary edits, agent critique, design options and visual verification. Show audit scope, preserve fractional spacing and line height, and flag hidden targets and increased vertical clipping.
+- Preview shared Live runtime changes during installation and removal. Show an offline status command after personal setup.
+- Continue an active agent conversation with bounded waits, status checks and pickup prompts. Stop stale listeners on navigation and prevent delayed continuations from picking up a different page's work.
 
 ## [0.9.2] - 2026-12-19
 

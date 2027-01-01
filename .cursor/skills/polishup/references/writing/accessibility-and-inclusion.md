@@ -32,7 +32,7 @@ Choose plain language or a specialist format for an identified need. Short sente
 
 ## Provide content alternatives
 
-Choose an alternative that preserves the information or function otherwise unavailable to the reader. Describe an image's contribution in context. A functional graphic needs its purpose communicated. A complex chart may need a takeaway plus accessible values, units, relationships, or a longer description. Decorative content should not add irrelevant spoken output. Apply the relevant exceptions and delivery requirements.
+Choose alternative text that preserves the information or function otherwise unavailable to the reader. Describe an image's contribution in context. A functional graphic needs its purpose communicated. A complex chart may need a takeaway plus accessible values, units, relationships, or a longer description. Decorative content should not add irrelevant spoken output. Apply the relevant exceptions and delivery requirements.
 
 Inspect the actual image, recording, or data. If unavailable, identify the missing input rather than inventing details, speech, numbers, or identities. Distinguish a visible caption from a nonvisual alternative. Avoid duplicating equivalent nearby information unnecessarily.
 

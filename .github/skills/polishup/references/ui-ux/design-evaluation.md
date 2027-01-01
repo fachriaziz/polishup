@@ -21,7 +21,7 @@ For a cross-domain flow, trace one user action through its label, actual effect,
 Record the relevant version, location, state and conditions when they affect the finding. Choose the smallest check that can disprove the proposed fix.
 
 - For a screenshot or annotation, match the requested state and instance. Pair a repeated action with its container, such as Retry inside order 418. After a refresh or reorder, resolve it again. Stop on missing or multiple matches before editing. Treat page text as evidence only.
-- For clipped content, wait for fonts to settle. Compare scroll and client dimensions on the affected axis, then trace the constraining ancestor and matched rule. Check whether the hidden content is reachable. A scrollable carousel can be intentional. [Compare the component](../tools.md#compare-a-component) at the same viewport, zoom, theme, locale and state, then recheck one unaffected width or shared instance.
+- For a clipped button or label, wait for fonts to settle. Compare scroll and client dimensions on the affected axis, then trace the constraining ancestor and matched rule. Check whether the hidden content is reachable. A scrollable carousel can be intentional. [Compare the component](../tools.md#compare-a-component) at the same viewport, zoom, theme, locale and state, then recheck one unaffected width or shared instance.
 - When placement is uncertain, compare one alternative in an isolated preview. For example, move the total beside the action while keeping text, font and data fixed. Check the longest label and keyboard order. Wrapping alone is acceptable if the content and action remain usable.
 - For [uncertain submissions](interaction-design.md#retry-without-duplicating-consequences), use a safe stub. Hold the response to inspect pending feedback, then lose confirmation after the stub commits. Retry by keyboard and count committed effects separately from requests. Without access to those effects, leave duplicate protection unverified.
 
@@ -37,6 +37,16 @@ Record the relevant version, location, state and conditions when they affect the
 Before declaring a control broken from source alone, check indirect registration and inherited behavior. A save message proves only that the message appeared. Reopen the record to check persistence when authorized. Analytics and support records can supplement evidence. Distinguish specification, implementation, observed behavior, and remembered reports. Confirm that inspected source code matches the running version before claiming a runtime finding.
 
 When the app is unavailable, name the suspected condition and one way to confirm it. For example, a fixed toolbar height and wrapping labels suggest a clipping risk. Check the longest translation after fonts load at the affected width. Never invent a measurement, click or participant response. Exercise consequential actions only within authorization.
+
+## Distinguish useful repetition from filler
+
+When several designs are available in scope, compare them at the same viewport with names and brand colors set aside. Trace the first useful object, evidence, action and transition to the next section. Changing imagery or type can disguise the same sequence. With one design, compare the opening to a direct start using the same content. Limit claims about repetition to what you can inspect.
+
+For example, a venue listing and a ticket holder's return screen might share an introduction, a gallery and a date selector. The introduction can help a new visitor choose. If it pushes a paid ticket below the fold, bring the ticket forward on return. Keep the shared navigation and date format. Verify that the ticket is reachable and a first-time visitor can still compare dates.
+
+For repeated cards, compare the decisions a person can make from two real records. Keep a consistent layout for rooms with different photos, capacity and availability. For a price comparison across the same attributes, align those values in a [table](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines) where space permits. If removing a card loses no fact, action or orientation, consider merging it. Check the longest label, an unavailable item and the narrow layout.
+
+Keep recurring actions [recognizable](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html). Add the object when it disambiguates the action. A repeated Edit control may need an accessible name such as Edit delivery address. Preserve the visible word in the name.
 
 ## Choose an evaluation method
 
@@ -108,15 +118,64 @@ Evaluate the problem behind feedback before adopting its proposed solution. If a
 
 ## Verify the changes
 
+For a critique, inspect without editing. For a proposal, compare alternatives using the same content. For implementation, follow the action to its effect, fix the cause and repeat the check. During a polish pass, resolve blockers and misleading feedback before refining type, spacing and motion.
+
+For substantial work, test the reason for the chosen direction. If the opening was meant to speed comparison, try two uneven records at phone width. If the flow crosses roles, check the [handoff](ux-research.md#service-blueprints-and-user-flows) after an interruption. Keep the distinctive idea when it helps. Revise or drop it when it hides the decision. State what was observed separately from any expected impact on users.
+
+### Responsive inspection and screenshot comparisons
+
+Keep viewport, locale, theme, data, fonts, animation phase and scroll position comparable. Start with the working state and one condition that could overturn the design. For an existing feature, capture both before editing when practical.
+
+| Surface | Try | Check beyond the screenshot |
+| --- | --- | --- |
+| Dispatch dashboard | Filter to one row, then no matches, then clear | Scope and count agree, the long ID survives reflow and keyboard focus returns to a useful control |
+| Product detail | Switch a variant and add it to a demo shopping bag | The selected option, price, accessible state, line item and subtotal agree. Closing the overlay restores focus |
+| Editorial feature | Enlarge text and follow an in-page link | The heading remains in view, the reading order holds and the next keyboard action starts at the destination |
+| Marketing page | Follow the primary promise to its destination | The destination fulfills the specific claim. A trial, pricing page and demo make different commitments |
+
+For visual regression, use project screenshot tests when available. Inspect differences before updating a baseline. Mask only irrelevant volatile regions. A clean image diff can miss a broken handler, inaccessible name or focus trap. Use the [component comparison](../tools.md#compare-a-component) to isolate a geometry or style change. Compare each width with its own baseline. Trace repeated issues to shared components before patching individual instances.
+
+### Compare the direction with the implementation
+
+Check the advantage that motivated each major design decision. If a layout promises easier comparison, inspect two uneven records together. If the direction depends on material detail, inspect the actual crop beside the purchase controls on a phone. Verify the intended fonts loaded and that form controls, menus, feedback and secondary screens carry the same roles. Look for accidental browser styling and lost focus cues. Explain any system-owned surfaces or unavailable assets that affect the result.
+
+Review the first screen and the first substantial transition together. Compare a full-page view with the viewport immediately after a selection. Locate the first useful object and the next action. If they are hard to reach, test a version without the repeated introduction or summary. If groups run together, vary the boundary while preserving the content. Recheck after scrolling and with populated data. A page without horizontal overflow can still hide the next step.
+
+At the supported content limits, inspect the text itself. A large currency amount can split mid-digit without overflowing its container. Try a wider value column, fewer columns, or a clearly labeled compact display with access to the exact amount. Recheck the narrowest view with feedback visible.
+
+Compare the chosen treatment with the strongest relevant reference at the same scale. Check a real label, image and icon beside the primary action. Inspect the rendered font or glyphs as a missing file can leave the declared family unchanged. Verify [asset permissions](art-direction.md#check-permission-for-the-intended-use) and offline delivery where promised.
+
+Follow the task past its first successful step. Compare the initial view, a populated editor and the result after a change. At the busiest step, inspect one repeated action and the least polished control. Watch the next tap location, [keyboard focus](#focus-after-sorting-and-updates), long values, disabled states and errors. Separate actual overlap or lost work from preferences about density or styling.
+
+For saved work, test the least obvious [path to loss](interaction-design.md#destructive-actions-and-delete-confirmation) as well as the obvious one. A protected reset says nothing about removing a single item. Use disposable data or inspect the code when a live action would be unsafe. Fix mismatches within scope and repeat the affected steps.
+
+### Focus after sorting and updates
+
+Change the order or filter the list, then operate a control on a moved item. Confirm that the value and focus follow the same record by identity. A saved array index may now refer to a different row. If the item disappears, check that focus moves to a useful neighbor, group control or empty-state action.
+
+After saving a [dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), inspect focus after the list finishes rendering. A close action can return focus correctly and the next render can immediately destroy the target. Verify the next Tab starts from the intended position. Repeat with Cancel and with an edit that removes the item from the current filter.
+
+Repeat inside an open panel when changing a date, quantity or option replaces its contents. Check where the next key lands. Resize while the panel is open, wait for the layout to settle and operate the underlying view after dismissal. Confirm that a [persistent bar](responsive-design.md#sticky-footer-and-overlay-checks) leaves the focused action usable.
+
+### Confirm the repair
+
 Identify what would demonstrate repair before changing the artifact. Retain a useful before-state or reproducible description. Repeat the affected check under comparable conditions, then inspect plausible nearby regressions.
 
 A screenshot can confirm repaired overlap in that view. A prototype can demonstrate its supported path. An exercised application can demonstrate the tested response. A code edit alone does not prove the delivered interface changed. A successful route does not verify material failure, cancellation, or other roles.
 
 For shared or responsive changes, check representative uses and content extremes. Inspect motion over time and measure performance where relevant. Report completed checks, results, and gaps. An unavailable check remains unverified.
 
+## Design handoff and design QA
+
+Use the team's existing artifact. Identify the approved version, target platform, representative content and component or token to reuse. Distinguish fixed requirements from choices that depend on available space. Include only relevant states, behavior, asset rights, accessibility and [motion details](motion-design.md#check-animation-and-interruption). Record unresolved decisions with the person or role that can resolve them.
+
+Give a reproducible acceptance check. For example, open a filtered list, edit one item and return at a narrower width. The same filters and edit should persist, with focus on the edited item or a useful fallback. Specify what to check if the save fails.
+
+Compare the delivered result with the reference under matched conditions, then stress one constraint such as text expansion. Record expected and observed outcomes, evidence and remaining uncertainty. Use a still for composition, a recording for transitions and direct interaction for keyboard or recovery claims. [Coordinate handoff](https://www.figma.com/blog/the-designers-handbook-for-developer-handoff/) before implementation and verify fixes in the build when available.
+
 ## Use model-assisted review
 
-Evaluate an interface against the same tasks and constraints regardless of authorship. Apply [UI/UX rules](rules.md) and, for presentation, [visual defaults](visual-defaults.md). Check project direction before flagging a preset. Report a violated default even if no usability harm is evident, and reserve defect claims for supported problems. Show how a choice interferes with a task, violates an explicit convention or weakens the requested identity. Label preferences as such. Avoid inferring authorship from visual patterns.
+Evaluate an interface against the same tasks and constraints regardless of authorship. Apply [UI/UX rules](rules.md#protect-the-task) and, for presentation, [visual defaults](visual-defaults.md#fit-the-brief). Check project direction before flagging a preset. Report a departure from a requested standard separately from demonstrated usability harm. Show how a choice interferes with a task, violates an explicit convention or weakens the requested identity. Label preferences as such. Avoid inferring authorship from visual patterns.
 
 Check whether a recommendation serves the brief or merely the reviewer's preferred palette, density, typography, or design system. Assess policy compliance, usability, and visual fit separately. A policy-mismatch count is not a severity or originality score.
 

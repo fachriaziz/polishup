@@ -9,13 +9,13 @@ export const HOSTS = {
   opencode: { projectDir: '.opencode', label: 'OpenCode', invocation: '/polishup review ...' },
   antigravity: { projectDir: '.agents', label: 'Antigravity', invocation: '/polishup review ...' },
   cursor: { projectDir: '.cursor', label: 'Cursor', invocation: '/polishup review ... (select the skill in Agent chat)' },
-  hermes: { projectDir: '.agents', label: 'Hermes', invocation: '/skill polishup (then state the task and target)' },
+  hermes: { projectDir: '.agents', label: 'Hermes', invocation: '/polishup review ...' },
   omp: { projectDir: '.omp', label: 'Oh My Pi (OMP)', invocation: '/skill:polishup review ... (when skill commands are enabled)' },
   pi: { projectDir: '.pi', exportCopy: false, label: 'Pi', invocation: '/skill:polishup review ...' },
-  cline: { projectDir: '.cline', userDir: '.cline', exportCopy: false, label: 'Cline', invocation: 'Ask for PolishUp by name' },
-  devin: { projectDir: '.devin', userDir: '.config/devin', exportCopy: false, label: 'Devin Desktop (Windsurf)', invocation: 'Ask for PolishUp by name' },
+  cline: { projectDir: '.cline', userDir: '.cline', exportCopy: false, label: 'Cline', invocation: '/polishup review ...' },
+  devin: { projectDir: '.devin', userDir: '.config/devin', exportCopy: false, label: 'Devin Desktop (Windsurf)', invocation: '/polishup review ...' },
   gemini: { projectDir: '.gemini', label: 'Gemini CLI', invocation: 'Use the polishup skill to review ...; approve native activation when prompted.' },
-  copilot: { projectDir: '.github', label: 'GitHub Copilot', invocation: 'Use the polishup skill to review ...' },
+  copilot: { projectDir: '.github', label: 'GitHub Copilot', invocation: '/polishup review ... (CLI) or ask for PolishUp by name' },
   manual: { label: 'Manual destination', invocation: 'Read the installed SKILL.md and follow its linked references.' },
 };
 

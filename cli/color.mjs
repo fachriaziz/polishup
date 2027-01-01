@@ -57,7 +57,7 @@ export function makeReport(operation, details) {
 }
 
 function reportExitCode(report) {
-  if (report.checks.some(check => check.result === 'fail')) return 1;
+  if (report.status === 'no-match' || report.checks.some(check => check.result === 'fail')) return 1;
   if (report.status === 'incomplete' || report.checks.some(check => check.result === 'incomplete')) return 3;
   return 0;
 }
@@ -92,8 +92,13 @@ export function terminalText(value) {
 function printReport(report, json) {
   if (json) { console.log(JSON.stringify(report)); return; }
   console.log(`${report.operation}: ${report.status}`);
+  if (report.contrast) {
+    const { background, minimum, excluded } = report.contrast;
+    console.log('  Against ' + terminalText(background) + ', minimum ' + minimum + ':1, excluded ' + excluded + ' below target.');
+  }
   for (const item of report.matches || []) {
-    console.log(`  ${terminalText(item.role)}: ${terminalText(item.color)} (deltaEOK ${item.distance.toPrecision(4)})`);
+    const ratio = report.contrast ? ', contrast ' + displayRatio({ ratio: item.ratio, minimum: report.contrast.minimum }) + ':1' : '';
+    console.log(`  ${terminalText(item.role)}: ${terminalText(item.color)} (deltaEOK ${item.distance.toPrecision(4)}${ratio})`);
   }
   if (report.omitted) console.log(`  ${report.omitted} more candidates omitted.`);
   for (const item of report.unresolved || []) console.log(`  ${terminalText(item.role)}: ${item.reason}`);
@@ -110,7 +115,7 @@ function printReport(report, json) {
 }
 
 export async function runColorCommand(args) {
-  const help = 'Usage: color check <foreground> <background> [--minimum <ratio>] [--json]\n       color check --input <file|-> [--json]\n       color match <color> --input <file|-> [--json]\n       color generate --input <file|-> [--preview <new-html-file>] [--json]';
+  const help = 'Usage: color check <foreground> <background> [--minimum <ratio>] [--json]\n       color check --input <file|-> [--json]\n       color match <color> --input <file|-> [--json] (optional input field: contrast with background and minimum)\n       color generate --input <file|-> [--preview <new-html-file>] [--json]';
   if (args.length === 0 || ['--help', '-h'].includes(args[0])) { console.log(help); return 0; }
   const action = args[0];
   const { values, positionals } = parseArgs({ args: args.slice(1), allowPositionals: true, options: {

@@ -50,11 +50,33 @@ Do not impose a three-click rule, a fixed menu-item count, or a memory-based max
 | Complete dependent decisions | Guided sequence | Order has a purpose. Comparison and revision remain possible |
 | Complete independent or recurring work | Task overview or workspace | Prerequisites and completion states are clear |
 
-Retain useful project and platform conventions. A small page may need only section links. A large product may combine several scopes.
+Retain useful project and platform conventions. A large product may combine several scopes. Test a small page with only the destinations people actually use.
 
 Support arrival through notifications, search, saved links, and shared resources. Identify the destination, relevant object or workspace, and useful next routes. Handle missing prerequisites, changed permissions, or unavailable resources without an unrelated restart.
 
 Distinguish a destination from an action and an account/workspace switch from movement within it. Breadcrumbs describe containment. Browser Back retraces visits. “Back to results” should restore relevant result context. They need not lead to the same place.
+
+### Single page navigation
+
+List distinct destinations and frequent actions. If the only link targets the current page or duplicates an adjacent jump, try a header with just the identity and essential utilities. Leave the middle open. Keep a shortcut that saves a meaningful scroll. Preserve landmarks, skip links, deep links and orientation for people arriving partway down the page.
+
+Test from the point of use. After adding an item near the end of a list, can someone reach the basket and return without losing position? After choosing an option, can they find the next step? Compare a compact sticky utility, a local action and a static header. Use [icon-only controls](design-systems.md#icon-only-buttons) only when their purpose is recognizable.
+
+### Back to top
+
+Choose a back to top control when people need the start of a long page. If the real need is to adjust a filter, review a selection or reach an account action, keep that action accessible instead. A short page may need neither. Compare a footer link with a floating button that appears after meaningful scrolling. Check keyboard focus at the destination, reduced motion, zoom and overlap with bottom actions. [Nielsen Norman Group](https://www.nngroup.com/articles/back-to-top/) illustrates when a persistent menu can replace the jump.
+
+Test from partway down the longest realistic page with panels expanded. If a footer is the only route back, measure how much more scrolling it requires. Try a compact sticky route for repeat navigation, a contextual shortcut when the next task is clear, or a labeled floating return control for repeated long jumps. Avoid stacking several persistent shortcuts for the same need. Ensure new content does not hide a focused control or overlap the last action.
+
+### Sticky header and navigation
+
+Keep a navbar focused on destinations, orientation and recurring actions. Move background information into the page when the heading already supplies it. Distinguish the current section from hover and keyboard focus.
+
+Consider a [sticky header](https://www.nngroup.com/articles/sticky-headers/) when people repeatedly move between distant sections, compare a long list or need a frequent action after scrolling. Try a compact persistent route against a normal header with a contextual action. Prefer the version that preserves the task and enough room to read. A short page or focused exercise may need no persistent navigation.
+
+Test a deep link, a section jump, Back and keyboard navigation midway down the page. Account for the rendered header height when text wraps or zoom changes. Check [obstructions](responsive-design.md#handle-orientation-and-obstructions) with a short viewport and any footer visible. Keep headings, focused controls, errors and popup menus clear of both edges.
+
+For in-page navigation used to track position, derive the current section from what is actually in view. A hash can outlive a manual scroll. Update after expanding content and at the end of the page. Pair a persistent visible cue with `aria-current="location"` on the matching link. Keep simple jump links stateless when they do not represent a current location. Never move keyboard focus on passive scrolling.
 
 ## Integrate browsing, search, and refinement
 

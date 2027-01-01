@@ -50,6 +50,12 @@ test('startup shares one lookup, suppresses repeats and reports a missing file w
   await check();
   assert.equal(fetch.mock.callCount(), 1);
   assert.equal(messages.length, 2);
+  fs.unlinkSync(path.join(skill,'references/live-replies.md'));
+  await check();
+  await check();
+  assert.equal(messages.length,3);
+  assert.match(messages[2], /missing references\/live-replies\.md/);
+  assert.equal(fetch.mock.callCount(),1);
 });
 
 function nativeFixture(t) {

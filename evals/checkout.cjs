@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
 
 const original = fs.readFileSync(path.join(__dirname, 'fixtures/checkout.html'), 'utf8');
 const faults = {
@@ -71,6 +71,31 @@ async function observe(browser, html, width) {
 test('checkout controls and isolated faults', { timeout: 30000 }, async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   t.after(() => browser.close());
+  await t.test('a wrapping change can precede visible overflow on a longer identifier', async () => {
+    const { observe, compare } = await import('../skills/polishup/scripts/layout.mjs');
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 560 } });
+    try {
+      await page.setContent('<div style="font:16px monospace;width:130px;overflow:hidden">S-42</div>');
+      const id = page.locator('div');
+      const capture = async revision => {
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        return observe(id, { target: 'shipment.id', state: 'open', theme: 'light', locale: 'en',
+          content: 'identifier', zoom: 1, revision, styles: true });
+      };
+      for (const long of [false, true]) {
+        if (long) await id.evaluate(el => { el.textContent = 'SHIPMENT20268810097770234209'; });
+        const originalStyle = await page.addStyleTag({ content: 'div { overflow-wrap: anywhere }' });
+        const base = await capture('base');
+        await originalStyle.evaluate(el => el.remove());
+        const result = compare(base, await capture('candidate'));
+        assert.deepEqual(result.styleChanges, [{ property: 'overflowWrap', before: 'anywhere', after: 'normal' }]);
+        assert.equal(result.changes.some(c => c.metric === 'overflowX' && c.trend === 'introduced'), long);
+        if (!long) assert.deepEqual(result.changes, []);
+      }
+    } finally {
+      await page.close();
+    }
+  });
   await t.test('layout comparison separates ancestor clipping from label overflow and scrolling', async () => {
     const { measure, compare, observe: capture } = await import('../skills/polishup/scripts/layout.mjs');
     const page = await browser.newPage({ offline: true });
@@ -94,7 +119,7 @@ test('checkout controls and isolated faults', { timeout: 30000 }, async t => {
         if (width === 390) {
           assert.deepEqual(report.constraints.before.X, { depth: 1, mode: 'hidden' });
           assert.deepEqual(report.changes.find(c => c.metric === 'overhangX'),
-            { metric: 'overhangX', before: 138, after: 0 });
+            { metric: 'overhangX', before: 138, after: 0, trend: 'cleared' });
           assert.deepEqual(report.remaining, {});
           const scroll = await snapshot(faulty.replace('overflow: hidden', 'overflow: auto'), 'scroll');
           assert.equal(compare(before, scroll).constraints.after.X.mode, 'auto');

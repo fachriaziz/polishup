@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rak sore</title>
+<style>
+body{font:1rem/1.55 system-ui;color:#26333a;background:#fffaf1;margin:4vw auto;padding:0 16px;max-width:42rem}
+button{font:inherit;color:inherit;border:1px solid currentColor;padding:10px;background:transparent}
+button[aria-pressed=true]{background:#26333a;color:white}output{display:block;margin-block:1rem}
+li{padding-block:.75rem}
+</style>
+<h1>Rak sore</h1>
+<button aria-pressed="true">Semua</button>
+<button aria-pressed="false">Belum tercatat</button>
+<output></output><ul></ul>
+<script>
+const items = [['Senja',0],['Hujan',null],['Senja',3],['Pagi',null]];
+const buttons = document.querySelectorAll('button');
+function render(second) {
+  const rows = second ? items.filter(([,qty])=>!qty) : items;
+  const ul = document.querySelector('ul');
+  ul.replaceChildren();
+  for (const [title,qty] of rows) {
+    const entry=document.createElement('li');
+    entry.textContent=title+' · '+(qty ? qty+' buku' : 'Data terkait ketersediaan belum dapat diinformasikan.');
+    ul.append(entry);
+  }
+  document.querySelector('output').textContent=items.length+' judul';
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed', String(Boolean(i)===second)));
+}
+buttons.forEach((b,i)=>b.onclick=()=>render(Boolean(i)));
+render(false);
+</script>
+</html>

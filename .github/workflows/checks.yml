@@ -33,3 +33,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check PolishUp
         run: npm test
+      - name: Run Live browser tests in Chrome
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        env:
+          POLISHUP_TEST_BROWSER: chrome
+        run: xvfb-run -a -s "-screen 0 1440x1000x24" node --test --test-concurrency=1 evals/live/*.test.mjs

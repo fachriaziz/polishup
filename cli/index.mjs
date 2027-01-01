@@ -12,6 +12,7 @@ import { noticesDisabled } from '../hooks/notify.mjs';
 import { nativeInventory, managementGroups, installChoices } from './inventory.mjs';
 import { PLUGIN_HOSTS, pluginCommands, repository, runPlugins } from './plugins.mjs';
 import { discover, recoveryPaths } from './discovery.mjs';
+import { syncLive } from './live.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const metadata = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
@@ -19,32 +20,40 @@ const helpCommand = metadata.private ? 'node "<path-to-polishup>/cli/index.mjs"'
 const actionTitles = { install: 'Installation', update: 'Update', uninstall: 'Removal' };
 const scopeLabel = scope => scope === 'user' ? 'Personal' : 'Project';
 const nativeShortcut = agent => ({
-  codex: '$polishup:polishup', claude: '/polishup:polishup', hermes: '/skill polishup',
+  codex: '$polishup:polishup', claude: '/polishup:polishup', hermes: '/polishup',
 })[agent] ?? 'Ask for PolishUp by name';
 const HELP = `PolishUp ${metadata.version}
 
-Usage: ${helpCommand} [install|update|uninstall|status|color|text|search|guide|compare] [options]
+Usage: ${helpCommand} [install|update|uninstall|status|live|color|text|search|guide|compare] [options]
 
   install                  Guided setup (the default for a new installation)
   update                   Update an existing installation
   uninstall                Remove an installation
   status                   Inspect this project and personal installations
+  live status              Check the personal browser runtime and show its offline command
+  live start <local-url>   Select, preview and annotate a running local website
+  live agent <session> ... Check status, listen, watch, pick up, reply, cancel or resolve
+  live check               Open and close an isolated browser for a local check
+  live install-browser     Download a Playwright browser [chromium|firefox|webkit]
+  live start / check       Optional --browser auto|chrome|edge|chromium|firefox|webkit
   --check                  Also compare the CLI version with npm
   color <action>           Check contrast, match tokens or generate colors
   text check <file|->      Scan prose or compare with --source or --baseline
+                           Add --guidance for locations or --check-literals with --baseline
   search "<query>"         Find up to three local guide sections
-  guide <id>               Read a section from search or text --guidance
+  guide <id> [more-ids...] Read selected sections from search or text --guidance
   compare <before> <after> Compare two saved layout observations
 
 Guided setup recommends a method per agent. Use Customize to change it.
 Supplying both --agent and --scope defaults to standalone installation.
-Codex, Claude Code, OpenCode 2, Pi, Oh My Pi and Gemini CLI get session notices.
+Codex, Claude Code, OpenCode 2, Pi, Oh My Pi and Gemini CLI support session notices.
+For new standalone project hooks, set POLISHUP_PROJECT_NOTICES=1 during setup.
 Set POLISHUP_NO_NOTICES=1 in your agent environment to disable them.
 
   --agent <id[,id...]>      Select one or more agents (for example codex,claude)
   --scope project|user     Install for this project or your account
   --native                 Use a host manager (${Object.keys(PLUGIN_HOSTS).join(', ')})
-  --standalone             Install directly into the skill folder
+  --standalone             Install directly into the skill folder (install only)
   --plugin                 Alias for --native
   --profile <name>         Select an existing Hermes user profile
   --destination <path>     Set a custom manual skill folder (must end in polishup)
@@ -143,6 +152,11 @@ async function showInstallerCheck() {
 }
 
 async function main() {
+  if (process.argv[2] === 'live') {
+    const { runLive } = await import('./live-runtime.mjs');
+    await runLive(process.argv.slice(3));
+    return;
+  }
   if (process.argv[2] === 'compare') {
     const { runCli } = await import('../skills/polishup/scripts/layout.mjs');
     process.exitCode = runCli(process.argv.slice(3));
@@ -184,6 +198,31 @@ async function main() {
   if (values.profile && !values.scope) values.scope = 'user';
   if (values.destination && agents.length && !agents.includes('manual')) throw new Error('--destination requires --agent manual.');
   const ui = await createPrompts({ plain: values.plain, noInput: values['no-input'] });
+  const nativeTarget = (agent, scope) => ({ ...getTarget({ agent, scope }), native: true });
+  function previewRuntime(targets) {
+    let plan;
+    try {
+      plan = syncLive(targets, action, metadata, undefined, { dryRun: true });
+    } catch (error) {
+      ui.field('Live runtime', 'Preview unavailable. ' + error.message, 'yellow');
+      if (values['dry-run']) process.exitCode = 1;
+      return;
+    }
+    if (!plan) return;
+    const detail = plan.consumers ? 'shared personal setup' : 'after active sessions close';
+    ui.field('Live runtime', plan.kind + ' · ' + detail);
+  }
+  function updateRuntime(targets) {
+    try {
+      const state = syncLive(targets, action, metadata);
+      if (!state) return;
+      ui.field('Live runtime', state.consumers ? state.version + ' · shared personal setup' : 'Released');
+      if (action !== 'uninstall' && state.launcher) ui.field('Offline status', 'node "' + state.launcher + '" status');
+    } catch (error) {
+      ui.field('Live runtime', 'Check setup. ' + error.message, 'yellow');
+      process.exitCode = 1;
+    }
+  }
 
   try {
     ui.intro('PolishUp', metadata.version, 'Help your AI agent improve writing, design and code.', 'https://github.com/' + repository);
@@ -231,15 +270,20 @@ async function main() {
           } catch (error) { ui.field('Standalone check', error.message, 'yellow'); }
         }
       }
+      if (!inventory) previewRuntime(selected.map(agent => nativeTarget(agent, scope)));
       if (values['dry-run']) { console.log('Dry run: no native changes were made.'); return; }
       ui.gap();
       ui.close();
-      await runPlugins({ agents: selected, action, scope, registered: hosts.registered }, {
-        env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env,
-        report: (agent, args, status) => {
-          if (status !== 'completed') ui.field(AGENTS[agent], `${status}. ${args.join(' ')}`, 'yellow');
-        },
-      });
+      const completed = [];
+      try {
+        await runPlugins({ agents: selected, action, scope, registered: hosts.registered }, {
+          env: values.plain ? { ...process.env, NO_COLOR: '1' } : process.env,
+          report: (agent, args, status) => {
+            if (status !== 'completed') ui.field(AGENTS[agent], `${status}. ${args.join(' ')}`, 'yellow');
+          },
+          onComplete: agent => completed.push(nativeTarget(agent, scope)),
+        });
+      } finally { updateRuntime(completed); }
       if (!inventory) {
         ui.section(actionTitles[action] + ' complete', scopeLabel(scope));
         for (const agent of selected) ui.field(AGENTS[agent], 'Native plugin', 'green');
@@ -422,6 +466,9 @@ async function main() {
             console.log(`Antigravity requires a reinstall. Save local changes and run ${helpCommand} install --native --agent antigravity.`);
             if (groups.length === 1) return;
           }
+          previewRuntime(selection.selected
+            .filter(({ native, target }) => !(action === 'update' && native && target.agent === 'antigravity'))
+            .map(({ native, target }) => native ? nativeTarget(target.agent, target.scope) : target));
           if (!values['dry-run']) {
             const decision = await ui.choose(action === 'uninstall' ? 'Remove selected installations?' : 'Update selected installations?', [
               { value: 'cancel', label: 'Cancel' }, { value: 'continue', label: action === 'uninstall' ? 'Remove' : 'Update' },
@@ -568,6 +615,12 @@ async function main() {
         if (action !== 'uninstall') for (const item of targets) showDiscovery(item, payload.hashes);
       }
 
+      const previewSelected = replace => previewRuntime([
+        ...nativeAgents.map(agent => nativeTarget(agent, scope)),
+        ...valid.filter(({ operation }) => !operation.conflicts.length || replace)
+          .flatMap(entry => entry.targets),
+      ]);
+      if (values['dry-run']) previewSelected(values.replace);
       if (action === 'update' && valid.length) {
         const release = await checkUpdate(metadata);
         if (release.kind === 'local') console.log('Local build: checking bundled files. Public registry updates are disabled until publication.');
@@ -611,6 +664,7 @@ async function main() {
         if (choice === 'cancel') { console.log('Cancelled. No files changed.'); return; }
         replace = choice === 'replace';
       }
+      previewSelected(replace);
       const pending = valid.filter(entry => entry.operation.kind !== 'none' && (!entry.operation.conflicts.length || replace));
       if (ui.interactive && selection.canGoBack && (pending.length || failedBeforeApply.length || nativeOption)) {
         ui.gap();
@@ -641,6 +695,7 @@ async function main() {
       }
       ui.section(actionTitles[action] + ' results', scopeLabel(scope));
       const shortcuts = [];
+      const completed = [];
       for (const agent of nativeAgents) {
         ui.field(AGENTS[agent], 'Installed (native)', 'green');
         shortcuts.push([agent, nativeShortcut(agent)]);
@@ -673,9 +728,11 @@ async function main() {
             continue;
           }
         }
+        completed.push(...targets);
         for (const target of targets) notices(target, action, false, () => { hookChanges++; });
         if (action !== 'uninstall') for (const target of targets) shortcuts.push([target.agent, target.invocation]);
       }
+      updateRuntime(completed);
       const totals = Object.entries({ changed: changed + nativeAgents.length, unchanged, skipped, failed: failedCount });
       if (totals.filter(([, count]) => count > 0).length > 1 || failed) {
         ui.field('Summary', totals.filter(([, count]) => count > 0).map(([label, count]) => `${count} ${label}`).join(' · '));

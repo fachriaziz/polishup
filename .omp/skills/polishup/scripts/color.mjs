@@ -5426,16 +5426,27 @@ function roleEntries(roles) {
   return entries;
 }
 function matchRoles(literal, input) {
-  fields(input, ["schemaVersion", "mode", "roles"], "token"), validateContext(input);
-  let target = parseLiteral(literal), matches = [], unresolved = [];
+  fields(input, ["schemaVersion", "mode", "roles", "contrast"], "token"), validateContext(input);
+  let target = parseLiteral(literal), filter = input.contrast, surface;
+  filter !== void 0 && (fields(filter, ["background", "minimum"], "contrast"), validateMinimum(filter.minimum), surface = parseLiteral(filter.background));
+  let matches = [], unresolved = [], excluded = 0;
   for (let [role, { color }] of roleEntries(input.roles)) {
     let candidate = parseLiteral(color);
-    candidate.reason ? unresolved.push({ role, reason: candidate.reason }) : target.color && matches.push({ role, color, distance: candidate.color.deltaEOK(target.color) });
+    if (candidate.reason) unresolved.push({ role, reason: candidate.reason });
+    else if (target.color && !surface?.reason) {
+      let item = { role, color, distance: candidate.color.deltaEOK(target.color) };
+      if (filter && (item.ratio = candidate.color.contrastWCAG21(surface.color), item.ratio < filter.minimum)) {
+        excluded++;
+        continue;
+      }
+      matches.push(item);
+    }
   }
   matches.sort((a2, b3) => a2.distance - b3.distance || (a2.role < b3.role ? -1 : 1));
   let limitations = ["Nearest supplied colors only. Verify role, state and contrast before reuse."];
-  return target.reason && limitations.unshift(target.reason), {
-    status: target.reason || unresolved.length ? "incomplete" : "ranked",
+  return target.reason && limitations.unshift(target.reason), surface?.reason && limitations.push("Background: " + surface.reason), filter && limitations.push("Contrast covers the supplied background only. Verify other surfaces and states."), {
+    status: target.reason || surface?.reason || unresolved.length ? "incomplete" : matches.length ? "ranked" : "no-match",
+    ...filter && { contrast: { ...filter, excluded } },
     mode: input.mode ?? null,
     method: "deltaEOK",
     target: literal,
@@ -5589,7 +5600,7 @@ function makeReport(operation, details) {
   };
 }
 function reportExitCode(report) {
-  return report.checks.some((check) => check.result === "fail") ? 1 : report.status === "incomplete" || report.checks.some((check) => check.result === "incomplete") ? 3 : 0;
+  return report.status === "no-match" || report.checks.some((check) => check.result === "fail") ? 1 : report.status === "incomplete" || report.checks.some((check) => check.result === "incomplete") ? 3 : 0;
 }
 async function readInput(file) {
   let stream;
@@ -5621,9 +5632,14 @@ function printReport(report, json) {
     console.log(JSON.stringify(report));
     return;
   }
-  console.log(`${report.operation}: ${report.status}`);
-  for (let item of report.matches || [])
-    console.log(`  ${terminalText(item.role)}: ${terminalText(item.color)} (deltaEOK ${item.distance.toPrecision(4)})`);
+  if (console.log(`${report.operation}: ${report.status}`), report.contrast) {
+    let { background, minimum, excluded } = report.contrast;
+    console.log("  Against " + terminalText(background) + ", minimum " + minimum + ":1, excluded " + excluded + " below target.");
+  }
+  for (let item of report.matches || []) {
+    let ratio = report.contrast ? ", contrast " + displayRatio({ ratio: item.ratio, minimum: report.contrast.minimum }) + ":1" : "";
+    console.log(`  ${terminalText(item.role)}: ${terminalText(item.color)} (deltaEOK ${item.distance.toPrecision(4)}${ratio})`);
+  }
   report.omitted && console.log(`  ${report.omitted} more candidates omitted.`);
   for (let item of report.unresolved || []) console.log(`  ${terminalText(item.role)}: ${item.reason}`);
   for (let item of report.harmony || []) console.log(`  ${item.name}: ${terminalText(item.color)}`);
@@ -5639,7 +5655,7 @@ function printReport(report, json) {
 async function runColorCommand(args) {
   let help = `Usage: color check <foreground> <background> [--minimum <ratio>] [--json]
        color check --input <file|-> [--json]
-       color match <color> --input <file|-> [--json]
+       color match <color> --input <file|-> [--json] (optional input field: contrast with background and minimum)
        color generate --input <file|-> [--preview <new-html-file>] [--json]`;
   if (args.length === 0 || ["--help", "-h"].includes(args[0]))
     return console.log(help), 0;
@@ -5685,7 +5701,7 @@ async function runColorCommand(args) {
 var toolVersion, engineVersion, init_color2 = __esm({
   "cli/color.mjs"() {
     init_src();
-    toolVersion = "0.9.2", engineVersion = "0.7.1";
+    toolVersion = "0.10.0", engineVersion = "0.7.1";
   }
 });
 

@@ -1,6 +1,6 @@
 # Writing foundations
 
-Use when sound writing goals conflict. Apply [Writing rules](rules.md). Keep the requested scope and voice. A review proposes changes without applying them.
+Use when sound writing goals conflict. Apply [Writing rules](rules.md#required). Keep the requested scope and voice. A review proposes changes without applying them.
 
 | Tension | Decision |
 | --- | --- |
